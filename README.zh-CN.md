@@ -6,9 +6,9 @@
 
 [English](README.md) · **简体中文**
 
-**你的私人动画媒体库。**
+**你的私人动画媒体库，自动帮你追番。**
 
-在桌面端或自托管服务器上发现新番、自动下载、播放并同步追番进度。
+自动下载新集、整理媒体库，并将观看进度同步到 AniList、Bangumi 或 MyAnimeList。
 
 [![Latest release](https://img.shields.io/github/v/release/qw0er/Anishelf?style=flat-square&color=22283F)](https://github.com/qw0er/Anishelf/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/qw0er/Anishelf/total?style=flat-square&color=BA5720)](https://github.com/qw0er/Anishelf/releases)
@@ -20,6 +20,8 @@
 [使用指南](docs/guide/README.md) ·
 [常见问题](#常见问题) ·
 [更新日志](CHANGELOG.md)
+
+Windows · macOS · Linux · Web · Docker
 
 </div>
 

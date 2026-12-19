@@ -6,9 +6,9 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-**Your anime library, all in one place.**
+**Your personal anime library, on autopilot.**
 
-Discover, download, watch, and track anime on your desktop or self-hosted server.
+Automatically download new episodes, organize your collection, and sync your progress with AniList, Bangumi, or MyAnimeList.
 
 [![Latest release](https://img.shields.io/github/v/release/qw0er/Anishelf?style=flat-square&color=22283F)](https://github.com/qw0er/Anishelf/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/qw0er/Anishelf/total?style=flat-square&color=BA5720)](https://github.com/qw0er/Anishelf/releases)
@@ -20,6 +20,8 @@ Discover, download, watch, and track anime on your desktop or self-hosted server
 [User guide](docs/guide/README.md) ·
 [FAQ](#faq) ·
 [Changelog](CHANGELOG.md)
+
+Windows · macOS · Linux · Web · Docker
 
 </div>
 
