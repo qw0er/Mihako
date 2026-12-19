@@ -1,65 +1,77 @@
+<div align="center">
+
+<img src="apps/desktop/assets/app-icon.png" width="112" alt="">
+
 # Anishelf
 
-A personal anime library for finding, watching and keeping track of your collection.
-Run it as a desktop app with a local library, or host it on a server and connect
-from a browser or desktop client.
+**Your anime library, all in one place.**
 
-[Get the desktop app](https://github.com/qw0er/Anishelf/releases/latest) ·
-[Deploy a server](docs/guide/deployment.md) ·
+Discover, download, watch, and track anime on your desktop or self-hosted server.
+
+[![Latest release](https://img.shields.io/github/v/release/qw0er/Anishelf?style=flat-square)](https://github.com/qw0er/Anishelf/releases/latest)
+[![License](https://img.shields.io/badge/license-AGPL--3.0-blue?style=flat-square)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/qw0er/Anishelf?style=flat-square)](https://github.com/qw0er/Anishelf/stargazers)
+
+[**Download desktop app**](https://github.com/qw0er/Anishelf/releases/latest) ·
+[Self-host](#self-hosted-server) ·
 [User guide](docs/guide/README.md) ·
 [Changelog](CHANGELOG.md)
 
+</div>
+
+<!-- Add the library screenshot and uncomment the image below.
+
+![Anishelf library with anime posters and viewing progress](docs/screenshots/library.png)
+
+-->
+
 ## Features
 
-- **Organize your library.** Scan multiple media directories, browse files,
-  posters and related works, and automatically identify anime and episodes.
-  Review uncertain matches and choose between available versions.
-  Use AniList, Bangumi or MyAnimeList as your metadata source.
-- **Watch your way.** Play supported media in Web and desktop with
-  libmedia-react-player and its bundled software decoding fallback. Select audio
-  and subtitle tracks, jump to chapters, and resume from saved progress. Use
-  styled ASS/SSA subtitles, prepare a compatible copy, or open the original in
-  an external player.
-- **Keep track of viewing.** Store viewing status and episode progress on your
-  Anishelf server with Local tracking, or connect AniList, Bangumi or MyAnimeList to
-  synchronize them with your account. Browse upcoming broadcasts in the
-  14-day [airing schedule](docs/guide/README.md#airing-schedule). Playback history
-  is shared by clients connected to the same server.
-- **Find and download releases.** Search configured sources, choose release
-  preferences, subscribe to works (including selective season-pack downloads) or
-  download individual episodes. Connect qBittorrent to follow downloads through
-  verification and library import.
-- **Automate what you choose.** Optionally create subscriptions from your connected
-  account's Watching list. Monitor activity and review items that need attention.
+Follow a show from its first broadcast to the season finale. Anishelf can turn
+your Watching list into subscriptions, download new episodes as they appear,
+and import them into your library. When you finish an episode, sync your progress
+with your tracking account.
 
-Anishelf supports one connected tracking account at a time. Playback compatibility
-depends on the media and client. See the [playback guide](docs/guide/README.md#playback)
-for details.
+- **Organize your collection.** Scan multiple folders, automatically identify shows
+  and episodes, and review uncertain matches.
+- **Choose your releases.** Set download preferences, pick individual episodes,
+  or select the episodes you need from a season pack.
+- **Watch with the built-in player.** Switch audio tracks, use styled ASS/SSA
+  subtitles, jump to chapters, and resume where you left off.
+- **Plan your week.** See what airs over the next 14 days in the
+  [airing schedule](docs/guide/README.md#airing-schedule).
+- **Watch across devices.** Connect desktop and web clients to the same server
+  to share your library and playback history.
 
-## Desktop app
+<!-- Add the four screenshots and uncomment this section.
 
-Download a package from [GitHub Releases](https://github.com/qw0er/Anishelf/releases/latest):
-Linux x64 (AppImage, deb or rpm), Windows x64 (installer), or macOS arm64 (DMG).
-The builds are unsigned, and the macOS build is not notarized.
+## Screenshots
 
-1. Install and open Anishelf. It starts its bundled backend and signs in locally.
-2. In **Settings → Library → Resource directories**, choose your media folders.
-   Anishelf scans them and adds recognized works to the library.
-3. Browse your library and review uncertain matches. In Account settings, enable
-   Local tracking or connect a tracking account.
+| Anime details | Player |
+| --- | --- |
+| ![Episode list and viewing progress](docs/screenshots/anime-details.png) | ![Playback controls and subtitles](docs/screenshots/player.png) |
+| **Airing schedule** | **Downloads** |
+| ![Upcoming episodes by day](docs/screenshots/airing-schedule.png) | ![Download and import progress](docs/screenshots/downloads.png) |
 
-To use an existing server instead, open **Settings → Desktop → Server connection**
-and choose **External server**. Enter its address and password. Remote connections
-require HTTPS; HTTP is available for loopback addresses. Web and desktop clients
-connected to the same server share the library and playback history.
+-->
 
-Install FFmpeg and FFprobe separately for media probing and transcoding. Desktop
-settings also offer command-based external players, offline video caching,
-launch at login, background operation, and an optional tray icon. See the
-[desktop guide](apps/desktop/README.md) for configuration, platform details and
-troubleshooting.
+## Getting started
 
-## Server quick start
+### Desktop app
+
+[Download Anishelf](https://github.com/qw0er/Anishelf/releases/latest) for
+Windows x64, macOS arm64, or Linux x64 (AppImage, deb, or rpm).
+Builds are unsigned, and the macOS build is not notarized.
+
+1. Open Anishelf. The app starts its own local server and signs you in.
+2. Add your folders under **Settings → Library → Resource directories**.
+3. Open your library to start watching. In **Account** settings, enable local
+   tracking or connect a tracking account.
+
+Install FFmpeg and FFprobe separately for media probing and transcoding.
+To connect to an existing server, see the [desktop guide](apps/desktop/README.md).
+
+### Self-hosted server
 
 Install Docker with Compose v2, then run the deployment CLI (Python 3.9+ required):
 
@@ -77,49 +89,27 @@ Jackett services, or a backend-only deployment, see the
 [deployment guide](docs/guide/deployment.md). From a source checkout, you can run
 `python3 scripts/install.pyz install` instead.
 
-## Updates
+## Integrations
 
-[Back up data and configuration](docs/guide/deployment.md#backup-and-recovery)
-first. Keep Web and Backend on matching tags.
-For 3.0.0, see the
-[upgrade guide](docs/guide/deployment.md#upgrading-from-233-to-300).
+| Service | What it does |
+| --- | --- |
+| AniList, Bangumi, MyAnimeList | Fetch metadata and sync viewing status and episode progress. |
+| Jackett | Search configured indexers for releases. |
+| qBittorrent | Download releases and let Anishelf verify and import them. |
 
-### Docker Compose
-
-From the deployment folder, with `ANISHELF_TAG` set in `.env`:
-
-```sh
-docker compose pull backend web
-docker compose up -d backend web
-```
-
-A bare `docker compose pull` also upgrades enabled optional services.
-
-### Rootless Podman Quadlet
-
-Run as the service account:
-
-```sh
-podman pull ghcr.io/qw0er/anishelf-backend:latest ghcr.io/qw0er/anishelf-web:latest
-systemctl --user restart anishelf-backend.service anishelf-web.service
-```
-
-`anishelf.target` uses `Wants=`; refresh older `Requires=` units before relying
-on app-only restarts. Use the target only for a full-stack stop. See
-[Deployment](docs/guide/deployment.md#updates) for details.
+You can connect one tracking account at a time or keep your progress on your
+own Anishelf server with local tracking.
 
 ## Documentation
 
-| Task | Start here |
-| --- | --- |
-| Use Anishelf and configure services | [User guide](docs/guide/README.md) |
-| Install and configure the desktop app | [Desktop guide](apps/desktop/README.md) |
-| Deploy, maintain, update or uninstall a server | [Deployment](docs/guide/deployment.md) |
-| Configure paths, logs and preparation | [Configuration](docs/guide/operations.md) |
-| Contribute and run checks | [Development](docs/development/README.md) |
-| Understand modules and data flow | [Architecture](docs/development/architecture.md) |
-| Change UI / storage / images | [UI design](docs/development/design-system.md) · [Database](docs/development/database-design.md) · [Deployment assets](deployment/README.md) |
-| Review scope and completed work | [Requirements](docs/requirements.md) · [History](docs/history.md) |
+- [User guide](docs/guide/README.md) · [Playback and compatibility](docs/guide/README.md#playback) · [Desktop settings](apps/desktop/README.md)
+- [Server deployment](docs/guide/deployment.md) · [Configuration](docs/guide/operations.md) · [Backups](docs/guide/deployment.md#backup-and-recovery) · [Updates](docs/guide/deployment.md#updates)
+
+## Contributing
+
+Start with the [development guide](docs/development/README.md) to run Anishelf
+locally and check your changes. The [architecture overview](docs/development/architecture.md)
+explains how the modules work together.
 
 ## License
 
