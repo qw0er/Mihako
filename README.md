@@ -23,11 +23,7 @@ Discover, download, watch, and track anime on your desktop or self-hosted server
 
 </div>
 
-<!-- Add the library screenshot and uncomment the image below.
-
-![Anishelf library with anime posters and viewing progress](docs/screenshots/library.png)
-
--->
+![Anishelf library with anime posters and viewing progress](docs/screenshots/library.webp)
 
 ## Features
 
@@ -47,17 +43,13 @@ with your tracking account.
 - **Watch across devices.** Connect desktop and web clients to the same server
   to share your library and playback history.
 
-<!-- Add the four screenshots and uncomment this section.
-
 ## Screenshots
 
 | Anime details | Player |
 | --- | --- |
-| ![Episode list and viewing progress](docs/screenshots/anime-details.png) | ![Playback controls and subtitles](docs/screenshots/player.png) |
-| **Airing schedule** | **Downloads** |
-| ![Upcoming episodes by day](docs/screenshots/airing-schedule.png) | ![Download and import progress](docs/screenshots/downloads.png) |
-
--->
+| ![Anime details with AniList progress and automatic subscription](docs/screenshots/anime-details.webp) | ![Playback controls and chapter markers](docs/screenshots/player.webp) |
+| **Airing schedule** | **Episodes and versions** |
+| ![Upcoming episodes by day](docs/screenshots/airing-schedule.webp) | ![Watched episodes and the next episode to play](docs/screenshots/episodes.webp) |
 
 ## Getting started
 

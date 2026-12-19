@@ -23,11 +23,7 @@
 
 </div>
 
-<!-- 添加媒体库截图后取消注释。
-
-![动画海报与观看进度](docs/screenshots/library.png)
-
--->
+![动画海报与观看进度](docs/screenshots/library.webp)
 
 ## 主要功能
 
@@ -39,17 +35,13 @@
 - **查看放送日历**。通过[放送日历](docs/guide/README.md#airing-schedule)查看未来 14 天的更新安排。
 - **跨设备观看**。桌面端和浏览器连接同一台服务器，即可共享媒体库和播放历史。
 
-<!-- 添加四张截图后取消本节注释。
-
 ## 界面预览
 
 | 动画详情 | 播放器 |
 | --- | --- |
-| ![剧集列表与观看进度](docs/screenshots/anime-details.png) | ![播放控件与字幕](docs/screenshots/player.png) |
-| **放送日历** | **下载管理** |
-| ![每日放送安排](docs/screenshots/airing-schedule.png) | ![下载和导入进度](docs/screenshots/downloads.png) |
-
--->
+| ![动画详情、AniList 观看进度与自动订阅](docs/screenshots/anime-details.webp) | ![播放控件与章节标记](docs/screenshots/player.webp) |
+| **放送日历** | **剧集与版本** |
+| ![每日放送安排](docs/screenshots/airing-schedule.webp) | ![已看剧集与下一集播放入口](docs/screenshots/episodes.webp) |
 
 ## 快速开始
 
