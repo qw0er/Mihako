@@ -4,17 +4,21 @@
 
 # Anishelf
 
+**English** · [简体中文](README.zh-CN.md)
+
 **Your anime library, all in one place.**
 
 Discover, download, watch, and track anime on your desktop or self-hosted server.
 
-[![Latest release](https://img.shields.io/github/v/release/qw0er/Anishelf?style=flat-square)](https://github.com/qw0er/Anishelf/releases/latest)
-[![License](https://img.shields.io/badge/license-AGPL--3.0-blue?style=flat-square)](LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/qw0er/Anishelf?style=flat-square)](https://github.com/qw0er/Anishelf/stargazers)
+[![Latest release](https://img.shields.io/github/v/release/qw0er/Anishelf?style=flat-square&color=22283F)](https://github.com/qw0er/Anishelf/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/qw0er/Anishelf/total?style=flat-square&color=BA5720)](https://github.com/qw0er/Anishelf/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/qw0er/Anishelf/check.yml?branch=main&style=flat-square&label=CI)](https://github.com/qw0er/Anishelf/actions/workflows/check.yml)
+[![License](https://img.shields.io/badge/license-AGPL--3.0-22283F?style=flat-square)](LICENSE)
 
 [**Download desktop app**](https://github.com/qw0er/Anishelf/releases/latest) ·
 [Self-host](#self-hosted-server) ·
 [User guide](docs/guide/README.md) ·
+[FAQ](#faq) ·
 [Changelog](CHANGELOG.md)
 
 </div>
@@ -57,10 +61,19 @@ with your tracking account.
 
 ## Getting started
 
+Choose a package from the [latest release](https://github.com/qw0er/Anishelf/releases/latest)
+or deploy a server to share a library across devices.
+
+| Platform | Architecture | Package or setup |
+| --- | --- | --- |
+| Windows | x64 | `.exe` |
+| macOS | Apple silicon (arm64) | `.dmg` |
+| Linux | x64 | `.AppImage`, `.deb` or `.rpm` |
+| Self-hosted | Server | [Docker Compose](#self-hosted-server) or [Podman Quadlet](docs/guide/deployment.md#rootless-podman-quadlet) |
+
 ### Desktop app
 
-[Download Anishelf](https://github.com/qw0er/Anishelf/releases/latest) for
-Windows x64, macOS arm64, or Linux x64 (AppImage, deb, or rpm).
+
 Builds are unsigned, and the macOS build is not notarized.
 
 1. Open Anishelf. The app starts its own local server and signs you in.
@@ -99,6 +112,50 @@ Jackett services, or a backend-only deployment, see the
 
 You can connect one tracking account at a time or keep your progress on your
 own Anishelf server with local tracking.
+
+## FAQ
+
+<details>
+<summary>Do I need a separate server?</summary>
+
+No. The desktop app starts a local server for you. Self-host if you want to
+open the same library in a browser or on another computer.
+
+</details>
+
+<details>
+<summary>Can I track my progress without an account?</summary>
+
+Yes. Choose Local tracking in Account settings to keep your watchlist and
+episode progress on your Anishelf server without signing in to a tracking service.
+
+</details>
+
+<details>
+<summary>Does Anishelf provide anime?</summary>
+
+Anishelf comes without videos or a streaming catalog. Add your own files or
+configure sources and a download client for releases you have permission to download.
+
+</details>
+
+<details>
+<summary>Can I use my existing collection?</summary>
+
+Yes. Add your folders as resource directories. Anishelf scans them in place
+and lets you review uncertain matches. For Docker, configure
+[media directories](docs/guide/deployment.md#media-directories) during setup.
+
+</details>
+
+<details>
+<summary>Can the desktop app connect to a self-hosted server?</summary>
+
+Yes. Open **Settings → Desktop → Server connection**, choose **External server**,
+and enter the server address and password. Remote connections require HTTPS.
+The desktop app and browser then share the same library and playback history.
+
+</details>
 
 ## Documentation
 

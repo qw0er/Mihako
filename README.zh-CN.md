@@ -1,0 +1,148 @@
+<div align="center">
+
+<img src="apps/desktop/assets/app-icon.png" width="112" alt="">
+
+# Anishelf
+
+[English](README.md) · **简体中文**
+
+**你的私人动画媒体库。**
+
+在桌面端或自托管服务器上发现新番、自动下载、播放并同步追番进度。
+
+[![Latest release](https://img.shields.io/github/v/release/qw0er/Anishelf?style=flat-square&color=22283F)](https://github.com/qw0er/Anishelf/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/qw0er/Anishelf/total?style=flat-square&color=BA5720)](https://github.com/qw0er/Anishelf/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/qw0er/Anishelf/check.yml?branch=main&style=flat-square&label=CI)](https://github.com/qw0er/Anishelf/actions/workflows/check.yml)
+[![License](https://img.shields.io/badge/license-AGPL--3.0-22283F?style=flat-square)](LICENSE)
+
+[**下载桌面端**](https://github.com/qw0er/Anishelf/releases/latest) ·
+[自托管部署](#自托管服务器) ·
+[使用指南](docs/guide/README.md) ·
+[常见问题](#常见问题) ·
+[更新日志](CHANGELOG.md)
+
+</div>
+
+<!-- 添加媒体库截图后取消注释。
+
+![动画海报与观看进度](docs/screenshots/library.png)
+
+-->
+
+## 主要功能
+
+从开播追到完结，你可以让 Anishelf 根据关联账号的「在看」列表自动创建订阅。新集发布后，Anishelf 可以自动下载并导入媒体库。看完一集，还能将进度同步到追番平台。
+
+- **整理媒体库**。扫描多个目录，自动识别动画和剧集，手动核对不确定的匹配结果。
+- **选择下载版本**。设置资源偏好，下载单集，或从整季合集中挑选需要的剧集。
+- **内置播放器**。切换音轨，使用 ASS/SSA 特效字幕，按章节跳转，或从上次的位置继续播放。
+- **查看放送日历**。通过[放送日历](docs/guide/README.md#airing-schedule)查看未来 14 天的更新安排。
+- **跨设备观看**。桌面端和浏览器连接同一台服务器，即可共享媒体库和播放历史。
+
+<!-- 添加四张截图后取消本节注释。
+
+## 界面预览
+
+| 动画详情 | 播放器 |
+| --- | --- |
+| ![剧集列表与观看进度](docs/screenshots/anime-details.png) | ![播放控件与字幕](docs/screenshots/player.png) |
+| **放送日历** | **下载管理** |
+| ![每日放送安排](docs/screenshots/airing-schedule.png) | ![下载和导入进度](docs/screenshots/downloads.png) |
+
+-->
+
+## 快速开始
+
+在[最新发行版](https://github.com/qw0er/Anishelf/releases/latest)的 **Assets** 中选择对应的安装包。想在多台设备间共享媒体库，也可以自行部署服务器。
+
+| 平台 | 架构 | 安装包或部署方式 |
+| --- | --- | --- |
+| Windows | x64 | `.exe` |
+| macOS | Apple 芯片（arm64） | `.dmg` |
+| Linux | x64 | `.AppImage`、`.deb` 或 `.rpm` |
+| 自托管 | 服务器 | [Docker Compose](#自托管服务器) 或 [Podman Quadlet](docs/guide/deployment.md#rootless-podman-quadlet) |
+
+### 桌面端
+
+安装包未经签名，macOS 版本也未经 Apple 公证。
+
+1. 打开 Anishelf，应用会自动启动内置服务器并在本机登录。
+2. 前往 **设置 → 媒体库 → 资源目录**，添加存放动画的文件夹。
+3. 打开媒体库即可观看。在账户设置中启用本地追踪，或关联追番平台账号。
+
+媒体探测和转码需要单独安装 FFmpeg 和 FFprobe。连接已有服务器的步骤见[桌面端指南](apps/desktop/README.md)。
+
+### 自托管服务器
+
+安装 Docker、Compose v2 和 Python 3.9 或更高版本后，运行以下命令。
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/qw0er/Anishelf/main/scripts/install.pyz -o /tmp/anishelf-install.pyz
+python3 /tmp/anishelf-install.pyz install --engine docker --deploy-dir "$HOME/anishelf"
+```
+
+安装程序默认使用托管媒体卷，完成后会显示访问地址和管理命令。从后端日志中获取初始密码，登录后在设置中添加媒体并配置服务。
+
+如需挂载宿主机目录、使用无根模式的 Podman Quadlet、启用 qBittorrent 和 Jackett，或仅部署后端，请参阅[部署指南](docs/guide/deployment.md)。从源码安装也可以直接运行 `python3 scripts/install.pyz install`。
+
+## 服务集成
+
+| 服务 | 用途 |
+| --- | --- |
+| AniList、Bangumi、MyAnimeList | 获取动画元数据，同步观看状态和剧集进度。 |
+| Jackett | 通过已配置的索引器搜索资源。 |
+| qBittorrent | 下载资源，完成后由 Anishelf 校验并导入媒体库。 |
+
+一次只能关联一个追番账号。也可以使用本地追踪，将进度保存在自己的 Anishelf 服务器上。
+
+## 常见问题
+
+<details>
+<summary>需要单独部署服务器吗？</summary>
+
+不需要。桌面端自带本地服务器。想在浏览器或其他电脑上访问同一个媒体库时，可以选择自托管部署。
+
+</details>
+
+<details>
+<summary>不关联追番账号也能记录进度吗？</summary>
+
+可以。在账户设置中选择本地追踪，即可将追番列表和剧集进度保存在自己的 Anishelf 服务器上。
+
+</details>
+
+<details>
+<summary>Anishelf 提供片源吗？</summary>
+
+Anishelf 不附带视频或在线片库。你可以添加自己的文件，也可以自行配置资源来源和下载客户端，下载有权获取的内容。
+
+</details>
+
+<details>
+<summary>可以直接使用已有的动画收藏吗？</summary>
+
+可以。将已有文件夹添加为资源目录，Anishelf 会原地扫描文件，识别不确定的条目可手动核对。使用 Docker 时，请在部署时配置[媒体目录](docs/guide/deployment.md#media-directories)。
+
+</details>
+
+<details>
+<summary>桌面端可以连接自托管服务器吗？</summary>
+
+可以。在 **设置 → 桌面 → 服务器连接** 中选择外部服务器，填写地址和密码。远程连接需要 HTTPS。连接后，桌面端和浏览器共享媒体库和播放历史。
+
+</details>
+
+## 文档
+
+以下文档为英文。
+
+- [使用指南](docs/guide/README.md) · [播放与兼容性](docs/guide/README.md#playback) · [桌面端设置](apps/desktop/README.md)
+- [服务器部署](docs/guide/deployment.md) · [配置](docs/guide/operations.md) · [备份](docs/guide/deployment.md#backup-and-recovery) · [更新](docs/guide/deployment.md#updates)
+
+## 参与开发
+
+请先阅读[开发指南](docs/development/README.md)，了解如何在本地运行项目并检查改动。[架构概览](docs/development/architecture.md)介绍了各模块如何协作。
+
+## 许可证
+
+[GNU Affero General Public License v3.0](LICENSE)。
