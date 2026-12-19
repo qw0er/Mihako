@@ -1,0 +1,407 @@
+:root {
+	--ink: #22283f;
+	--muted: #595c6a;
+	--paper: #fff8ec;
+	--line: #22283f25;
+	--accent: #d45a21;
+	--btn: #ffa467;
+	font-family: "DM Sans Variable", system-ui, sans-serif;
+	color: var(--ink);
+	background: var(--paper);
+}
+* {
+	box-sizing: border-box;
+}
+body,
+h1,
+p,
+figure,
+fieldset {
+	margin: 0;
+}
+a {
+	color: inherit;
+	text-decoration: none;
+}
+a,
+summary,
+label {
+	transition:
+		background 0.2s,
+		color 0.2s;
+	cursor: pointer;
+}
+header,
+footer,
+nav,
+.links,
+.links a,
+.brand,
+.actions,
+.actions a {
+	display: flex;
+	align-items: center;
+}
+header,
+footer {
+	max-width: 1180px;
+	width: 90%;
+	margin: auto;
+	gap: 26px;
+	padding: 22px 0;
+	font-size: 15px;
+	font-weight: 600;
+}
+header {
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
+	border-bottom: 1px solid var(--line);
+}
+.brand {
+	font-size: 27px;
+	font-weight: 850;
+	letter-spacing: -1.3px;
+	gap: 7px;
+	justify-self: start;
+}
+nav,
+.links {
+	gap: 32px;
+}
+.links {
+	justify-content: end;
+	gap: 22px;
+}
+.links a {
+	gap: 7px;
+}
+.links :where(a + a) {
+	border-left: 1px solid var(--line);
+	padding-left: 22px;
+}
+a svg,
+.hero > svg {
+	width: 18px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.9;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.hero {
+	text-align: center;
+	position: relative;
+	max-width: 1080px;
+	margin: auto;
+	padding: clamp(50px, 5vw, 80px) 20px 36px;
+}
+.hero > svg {
+	position: absolute;
+	stroke-width: 3;
+}
+.hero .stars {
+	width: 8%;
+	top: 26%;
+	left: 7%;
+	fill: var(--btn);
+	transform: rotate(-9deg);
+}
+.hero .plane {
+	width: 16%;
+	top: 31%;
+	right: 2%;
+	stroke-width: 2.6;
+}
+h1 {
+	font-size: clamp(40px, 6.65vw, 92px);
+	font-weight: 810;
+	letter-spacing: -0.072em;
+	line-height: 1.01;
+}
+em {
+	display: inline-block;
+	font:
+		italic 1.06em / 1 Georgia,
+		"Times New Roman",
+		serif;
+	letter-spacing: -0.058em;
+	color: var(--accent);
+	position: relative;
+}
+em :where(svg) {
+	position: absolute;
+	left: 1%;
+	width: 100%;
+	height: 0.18em;
+	bottom: -0.12em;
+	color: var(--btn);
+}
+:lang(zh-CN) h1 {
+	letter-spacing: -0.04em;
+	line-height: 1.2;
+	font-size: clamp(33px, 6vw, 76px);
+}
+:lang(zh-CN) em {
+	font: inherit;
+}
+p,
+figcaption {
+	color: var(--muted);
+	line-height: 1.6;
+	text-wrap: pretty;
+}
+.hero p {
+	margin: 32px auto 24px;
+	font-size: clamp(16px, 1.5vw, 20px);
+	max-width: 555px;
+	text-wrap: balance;
+}
+.actions {
+	justify-content: center;
+	gap: 14px;
+}
+.actions a {
+	justify-content: center;
+	padding: 0 25px;
+	height: 53px;
+	gap: 10px;
+	font-weight: 740;
+	border-radius: 14px;
+	border: 1.5px solid var(--ink);
+}
+.actions svg {
+	width: 21px;
+}
+.actions a.primary {
+	background: var(--btn);
+	color: #22283f;
+	border-color: #22283f;
+	box-shadow: 0 3px #22283f;
+}
+a:hover,
+summary:where(:hover) {
+	color: var(--accent);
+}
+.actions a:hover {
+	background: var(--ink);
+	color: var(--paper);
+}
+small {
+	display: block;
+	color: var(--muted);
+	margin-top: 19px;
+	font-size: 14px;
+	word-spacing: 4px;
+}
+#features {
+	background: radial-gradient(ellipse at center, #ffa46742, transparent 70%);
+	scroll-margin-top: 20px;
+}
+fieldset {
+	display: flex;
+	justify-content: center;
+	flex-wrap: wrap;
+	min-width: 0;
+	padding: 0;
+	border: 0;
+	gap: 4px;
+}
+legend,
+input {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	opacity: 0;
+}
+label {
+	border-radius: 24px;
+	padding: 9px 18px;
+	font-size: 15px;
+	font-weight: 650;
+	color: var(--muted);
+}
+label:hover {
+	background: var(--line);
+}
+input:checked + label {
+	background: var(--ink);
+	color: var(--paper);
+}
+input:focus-visible + label {
+	outline: 3px solid var(--accent);
+	outline-offset: 2px;
+}
+figure {
+	display: none;
+	order: 1;
+	flex-basis: 100%;
+	text-align: center;
+	min-width: 0;
+}
+input:checked + label + figure {
+	display: block;
+}
+figure :where(a) {
+	display: block;
+	max-width: 1120px;
+	width: 96%;
+	margin: -5px auto 0;
+	cursor: zoom-in;
+}
+figure img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+figcaption {
+	margin: -3% auto 0;
+	padding: 0 20px;
+	max-width: 680px;
+	text-wrap: balance;
+}
+#faq {
+	margin: 90px auto;
+	width: 88%;
+	max-width: 750px;
+	scroll-margin-top: 24px;
+}
+h2 {
+	text-align: center;
+	font-size: clamp(32px, 4vw, 48px);
+	letter-spacing: -0.05em;
+}
+details,
+footer {
+	border-top: 1px solid var(--line);
+}
+details:last-child {
+	border-bottom: 1px solid var(--line);
+}
+summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	font-size: 18px;
+	font-weight: 680;
+	gap: 12px;
+	padding: 19px 0;
+}
+summary::-webkit-details-marker {
+	display: none;
+}
+summary::after {
+	content: "+";
+	font-size: 24px;
+}
+details[open] summary::after {
+	content: "−";
+}
+#faq p {
+	margin-bottom: 20px;
+}
+footer {
+	padding: 32px 0;
+	flex-wrap: wrap;
+}
+footer strong {
+	margin-right: auto;
+	font-size: 20px;
+}
+@media (max-width: 800px) {
+	header {
+		display: flex;
+		justify-content: space-between;
+		gap: 8px;
+		padding: 14px 0;
+	}
+	nav,
+	.hero > svg {
+		display: none;
+	}
+	.brand {
+		font-size: 22px;
+	}
+	.brand img {
+		width: 34px;
+		height: 34px;
+	}
+	.links {
+		gap: 12px;
+		font-size: 14px;
+	}
+	.links :where(a + a) {
+		padding-left: 12px;
+	}
+	h1 {
+		font-size: 9.5vw;
+	}
+	:lang(zh-CN) h1 {
+		font-size: 9vw;
+	}
+	label {
+		padding: 9px 1.9vw;
+		font-size: clamp(12px, 3.3vw, 15px);
+	}
+	figure :where(a) {
+		width: 100%;
+		margin-top: 6px;
+	}
+	figcaption {
+		font-size: 15px;
+	}
+	.actions a {
+		padding: 0 16px;
+		font-size: 15px;
+		gap: 7px;
+	}
+	#faq {
+		margin: 60px auto;
+	}
+	footer {
+		gap: 14px;
+		font-size: 13px;
+	}
+}
+@media (max-width: 420px) {
+	.links svg {
+		display: none;
+	}
+	.actions a {
+		padding: 0 11px;
+	}
+	fieldset {
+		gap: 0;
+	}
+	label {
+		padding: 10px 1.5vw;
+	}
+	.hero {
+		padding-inline: 10px;
+	}
+}
+@media (prefers-color-scheme: dark) {
+	:root {
+		--paper: #191c2b;
+		--ink: #fff7e9;
+		--muted: #c3c4cf;
+		--accent: #ffad75;
+		--line: #fff7e933;
+	}
+	.brand img {
+		border-radius: 25%;
+	}
+	.hero > svg {
+		color: #ffe7c6;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	figure img {
+		animation: appear 0.38s ease-out;
+	}
+	@keyframes appear {
+		from {
+			opacity: 0;
+			transform: translateY(8px);
+		}
+	}
+}

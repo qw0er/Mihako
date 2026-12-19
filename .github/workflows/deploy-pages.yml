@@ -1,9 +1,14 @@
-name: Deploy MAL callback
+name: Deploy website and MAL callback
 
 on:
   push:
     branches: [main]
     paths:
+      - apps/website/**
+      - docs/screenshots/**
+      - docs/assets/social-preview.png
+      - apps/web/public/favicon.svg
+      - package-lock.json
       - apps/web/public/mal-callback.html
       - apps/web/public/mal-callback.js
       - .github/workflows/deploy-pages.yml
@@ -25,13 +30,20 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Package only the standalone callback
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Build static website
         run: |
-          mkdir site
-          cp apps/web/public/mal-callback.html apps/web/public/mal-callback.js site/
+          npm ci --workspace @anishelf/website
+          npm run build --workspace @anishelf/website
+      - name: Include the standalone MyAnimeList callback
+        run: |
+          cp apps/web/public/mal-callback.html apps/web/public/mal-callback.js apps/website/dist/
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: site
+          path: apps/website/dist
 
   deploy:
     needs: build

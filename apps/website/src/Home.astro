@@ -1,0 +1,235 @@
+---
+import "@fontsource-variable/dm-sans";
+import "./site.css";
+import social from "../../../docs/assets/social-preview.png?url";
+import schedule from "../../../docs/screenshots/airing-schedule.webp?url";
+import details from "../../../docs/screenshots/anime-details.webp?url";
+import episodes from "../../../docs/screenshots/episodes.webp?url";
+import library from "../../../docs/screenshots/library.webp?url";
+import player from "../../../docs/screenshots/player.webp?url";
+import logo from "../../web/public/favicon.svg?url";
+
+interface Props {
+	lang: "en" | "zh-CN";
+}
+const { lang } = Astro.props;
+const zh = lang === "zh-CN";
+const t = (en: string, cn: string) => (zh ? cn : en);
+const base = import.meta.env.BASE_URL;
+const repo = "https://github.com/qw0er/Anishelf";
+const guide = `${repo}/blob/main/docs/guide/`;
+const download = `${repo}/releases/latest`;
+const description = t(
+	"Automatically download new episodes, organize your collection, and sync your progress across devices.",
+	"新集自动下载，收藏有序归档。在不同设备上接着看，追番进度随时同步。",
+);
+const slides = [
+	[
+		library,
+		t("Library", "媒体库"),
+		t(
+			"Browse your collection by title or viewing status. Anishelf identifies shows and episodes across your folders.",
+			"自动识别多个目录中的动画和剧集，按标题或观看状态浏览收藏。",
+		),
+	],
+	[
+		details,
+		t("Details", "详情"),
+		t(
+			"Turn your Watching list into subscriptions and send new releases to qBittorrent.",
+			"把在看列表变成自动订阅，新集发布后交给 qBittorrent 下载。",
+		),
+	],
+	[
+		player,
+		t("Player", "播放"),
+		t(
+			"Switch audio tracks, choose styled subtitles, and jump straight to the next chapter.",
+			"随时切换音轨和特效字幕，按章节跳转到想看的段落。",
+		),
+	],
+	[
+		schedule,
+		t("Schedule", "日历"),
+		t(
+			"See what airs over the next 14 days in your local time zone.",
+			"按本地时区查看未来 14 天的放送安排。",
+		),
+	],
+	[
+		episodes,
+		t("Episodes", "剧集"),
+		t(
+			"Pick a version and resume where you left off. Sync progress with AniList, Bangumi, or MyAnimeList.",
+			"选择剧集版本，接着上次的进度播放。支持同步到 AniList、Bangumi 或 MyAnimeList。",
+		),
+	],
+];
+const questions = [
+	[
+		t("Do I need a server?", "需要自己部署服务器吗？"),
+		t(
+			"The desktop app runs its own local server. To share a library and playback history across computers and browsers, connect them to a self-hosted server.",
+			"桌面端自带本地服务器。要在多台电脑和浏览器间共享媒体库和播放历史，可以连接到同一台自托管服务器。",
+		),
+	],
+	[
+		t("Where does the anime come from?", "动画资源从哪里来？"),
+		t(
+			"Anishelf comes without videos. Add folders you already own or configure sources and qBittorrent to download releases you have permission to use.",
+			"Anishelf 不提供片源。你可以添加已有的动画目录，或配置资源来源和 qBittorrent 下载有权使用的内容。",
+		),
+	],
+	[
+		t("Do I need a tracking account?", "必须关联追番账号吗？"),
+		t(
+			"No. Keep your watchlist and episode progress locally, or connect one account from AniList, Bangumi, or MyAnimeList.",
+			"不需要。可以在本地记录追番列表与观看进度，也可以关联 AniList、Bangumi 或 MyAnimeList 中的一个账号。",
+		),
+	],
+	[
+		t("Which installer should I choose?", "应该下载哪个安装包？"),
+		t(
+			"Use .exe for Windows x64, .dmg for Apple silicon, or AppImage, .deb or .rpm for Linux x64. Builds are unsigned and the macOS app is not notarized.",
+			"Windows x64 选择 .exe，Apple 芯片的 Mac 选择 .dmg，Linux x64 选择 AppImage、.deb 或 .rpm。安装包未经签名，macOS 版本未经 Apple 公证。",
+		),
+	],
+];
+---
+
+<!doctype html>
+<html lang={lang}>
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>
+			Anishelf — {t("Your personal anime library", "你的私人动画媒体库")}
+		</title>
+		<meta name="description" content={description}>
+		<meta property="og:image" content={new URL(social, Astro.site).href}>
+		<link rel="icon" href={logo}>
+		<link rel="alternate" hreflang="en" href={base}>
+		<link rel="alternate" hreflang="zh-CN" href={`${base}zh-cn/`}>
+	</head>
+	<body>
+		<header>
+			<a class="brand" href={base + (zh ? "zh-cn/" : "")}
+				><img src={logo} width="44" height="44" alt="">Anishelf</a
+			>
+			<nav>
+				<a href="#features">{t("Features", "功能")}</a>
+				<a href={`${guide}README.md`}>{t("Docs", "文档")}</a>
+				<a href="#faq">{t("FAQ", "常见问题")}</a>
+			</nav>
+			<div class="links">
+				<a href={zh ? base : `${base}zh-cn/`} lang={zh ? "en" : "zh-CN"}
+					><svg aria-hidden="true" viewBox="0 0 24 24">
+						<circle cx="12" cy="12" r="10" />
+						<ellipse cx="12" cy="12" rx="4" ry="10" />
+						<path d="M2 12h20" />
+					</svg>{t("简体中文", "English")}</a
+				>
+				<a href={repo}
+					>GitHub
+					<svg aria-hidden="true" viewBox="0 0 24 24">
+						<path d="M5 19 19 5M6 5h13v13" />
+					</svg></a
+				>
+			</div>
+		</header>
+		<main>
+			<section class="hero">
+				<svg class="stars" viewBox="0 0 110 110" aria-hidden="true">
+					<path d="M38 10Q41 44 71 49Q41 53 38 88Q34 54 6 49Q34 44 38 10Z" />
+					<path
+						d="M86 2Q87 21 102 23Q87 26 86 43Q84 26 70 23Q84 20 86 2Z"
+						fill="currentColor"
+					/>
+					<path d="M75 76v20m-10-10h20" />
+				</svg>
+				<svg class="plane" viewBox="0 0 200 160" aria-hidden="true">
+					<path
+						stroke-dasharray="6 8"
+						d="M3 149C85 165 114 87 81 99S96 161 153 65"
+					/>
+					<path fill="#ffb16d" d="M92 37 191 6 152 85 134 57Z" />
+					<path fill="var(--paper)" d="m134 57 57-51-70 45 4 25Z" />
+					<path d="m125 76 16-9" />
+				</svg>
+				<h1>
+					{t("Your anime library,", "你的动画媒体库，")}<br><em
+						>{t("on autopilot.", "自动追新番。")}<svg
+							aria-hidden="true"
+							viewBox="0 0 400 20"
+							preserveAspectRatio="none"
+						>
+							<path
+								fill="currentColor"
+								d="M1 17Q136 -10 397 11Q402 15 393 15Q184 4 5 20Z"
+							/>
+						</svg></em
+					>
+				</h1>
+				<p>{description}</p>
+				<div class="actions">
+					<a class="primary" href={download}
+						><svg aria-hidden="true" viewBox="0 0 24 24">
+							<path d="M12 2v13m-5-5 5 5 5-5M3 15v5h18v-5" />
+						</svg>{t("Download", "下载桌面端")}</a
+					>
+					<a href={`${guide}deployment.md`}
+						><svg aria-hidden="true" viewBox="0 0 24 24">
+							<rect x="2" y="3" width="20" height="7" rx="2" />
+							<rect x="2" y="14" width="20" height="7" rx="2" />
+							<path d="M6 6.5h1M6 17.5h1" />
+						</svg>{t("Self-host", "自托管部署")}</a
+					>
+				</div>
+				<small>macOS · Windows · Linux · Web</small>
+			</section>
+			<section id="features" aria-label={t("Features", "功能")}>
+				<fieldset>
+					<legend>{t("Explore Anishelf", "浏览 Anishelf")}</legend>
+					{slides.map(([src, title, caption], i) => (
+						<Fragment>
+							<input
+								id={`view-${i}`}
+								type="radio"
+								name="view"
+								checked={i === 0}
+							/>
+							<label for={`view-${i}`}>{title}</label>
+							<figure>
+								<a href={src} aria-label={t("Enlarge ", "查看大图 · ") + title}>
+									<img
+										src={src}
+										width="2722"
+										height="1824"
+										alt={title}
+										loading={i === 0 ? "eager" : "lazy"}
+									/>
+								</a>
+								<figcaption>{caption}</figcaption>
+							</figure>
+						</Fragment>
+					))}
+				</fieldset>
+			</section>
+			<section id="faq">
+				<h2>{t("Common questions", "常见问题")}</h2>
+				{questions.map(([q, a]) => (
+					<details>
+						<summary>{q}</summary>
+						<p>{a}</p>
+					</details>
+				))}
+			</section>
+		</main>
+		<footer>
+			<strong>Anishelf</strong><a href={download}>{t("Download", "下载")}</a
+			><a href={`${guide}README.md`}>{t("Docs", "文档")}</a
+			><a href={repo}>GitHub</a
+			><a href={`${repo}/blob/main/LICENSE`}>AGPL-3.0</a>
+		</footer>
+	</body>
+</html>

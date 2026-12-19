@@ -44,3 +44,4 @@ __pycache__/
 /apps/desktop/build-info.json
 
 /apps/desktop/release/
+/apps/website/.astro/
