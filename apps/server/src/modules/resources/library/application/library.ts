@@ -1,5 +1,6 @@
+import { sep } from "node:path";
 import { canonicalPath } from "../../../../platform/canonical-path.js";
-import { pathContains } from "../../../../platform/paths.js";
+import { pathContains, relativePathParts } from "../../../../platform/paths.js";
 import { DomainError } from "../../../../shared/errors.js";
 import type { DeepReadonly } from "../../../../shared/policy.js";
 import type {
@@ -118,11 +119,9 @@ export class LibraryApplication<
 		role: "video" | "subtitle" = "video",
 	) {
 		if (
-			!path ||
-			path.includes("\0") ||
-			path.includes("\\") ||
 			path.length > 4096 ||
-			path.split("/").some((part) => !part || part === "." || part === "..")
+			(sep === "/" && path.includes("\\")) ||
+			!relativePathParts(path)
 		)
 			throw new DomainError("INVALID_REQUEST", "Invalid download file path.");
 		const epoch = this.sources.accessRevision;
