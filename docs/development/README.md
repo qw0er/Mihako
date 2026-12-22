@@ -196,6 +196,7 @@ Normal status reads do not emit business events.
 | Dependency boundaries | `npm run architecture:check` and `npm run architecture:test` |
 | Backend suite | `npm run test --workspace @anishelf/backend` |
 | React client suite | `npm run test --workspace @anishelf/client-ui` |
+| Install Chromium for Web E2E | `npm run install:chromium` |
 | All end-to-end suites | `npm run test:e2e` |
 | Web browser end-to-end suite | `npm run test:e2e:web` |
 | Electron desktop end-to-end suite | `npm run test:e2e:desktop` |
@@ -227,7 +228,7 @@ With FFmpeg including `libx264` and FFprobe available, install Chromium once and
 run the opt-in suite:
 
 ```sh
-npx playwright install chromium
+npm run install:chromium
 npm run test:e2e:web
 ```
 
