@@ -8,6 +8,9 @@ test("completes YAML fields for both profile catalogs and applies an edited prof
 }) => {
 	await signIn(page, "/settings", backend.password);
 	await page.getByRole("link", { name: "Playback", exact: true }).click();
+	// Loading the catalog probes FFmpeg on a fresh backend.
+	const profiles = page.getByRole("radiogroup", { name: "Choose a profile" });
+	await expect(profiles).toBeVisible({ timeout: 30_000 });
 	const trigger = page.getByRole("button", { name: "Edit custom profiles" });
 	await trigger.click();
 	const editor = page.getByRole("textbox", { name: "YAML content" });
@@ -40,7 +43,9 @@ test("completes YAML fields for both profile catalogs and applies an edited prof
 	);
 	await dialog.getByRole("button", { name: "Save and apply" }).click();
 	await expect(dialog).toBeHidden();
-	await expect(page.getByRole("radio", { name: /Custom Copy/ })).toBeVisible();
+	await expect(
+		profiles.getByRole("radio", { name: /Custom Copy/ }),
+	).toBeVisible();
 
 	await page.getByRole("link", { name: "Downloads", exact: true }).click();
 	await page.getByRole("heading", { name: "Subscription defaults" }).waitFor();
