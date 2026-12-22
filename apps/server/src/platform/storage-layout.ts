@@ -21,6 +21,17 @@ export function resolveStorageLayout(
 	cacheOverride: string | undefined,
 	system: boolean,
 ): StorageLayout {
+	const cacheDir = cacheOverride ?? defaultCacheDirectory(dataDir, system);
+	return {
+		dataDir,
+		cacheDir,
+		preparedMediaDir: join(dataDir, "prepared-media"),
+		processingDir: join(cacheDir, "media-processing"),
+		artworkDir: join(cacheDir, "metadata-artwork"),
+	};
+}
+
+function defaultCacheDirectory(dataDir: string, system: boolean): string {
 	const defaultData = system
 		? "/var/lib/anishelf"
 		: userDataDir("anishelf", false);
@@ -30,19 +41,9 @@ export function resolveStorageLayout(
 				process.platform === "win32" ? "anishelf-cache" : "anishelf",
 				false,
 			);
+	if (resolve(dataDir) === resolve(defaultData)) return defaultCache;
 	const profile = createHash("sha256").update(resolve(dataDir)).digest("hex");
-	const cacheDir =
-		cacheOverride ??
-		(resolve(dataDir) === resolve(defaultData)
-			? defaultCache
-			: join(`${defaultCache}-instances`, profile));
-	return {
-		dataDir,
-		cacheDir,
-		preparedMediaDir: join(dataDir, "prepared-media"),
-		processingDir: join(cacheDir, "media-processing"),
-		artworkDir: join(cacheDir, "metadata-artwork"),
-	};
+	return join(`${defaultCache}-instances`, profile);
 }
 
 export async function validateCacheSeparation(

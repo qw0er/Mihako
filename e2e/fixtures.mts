@@ -45,6 +45,7 @@ export const test = base.extend<{
 			PATH: process.env.PATH,
 			PATHEXT: process.env.PATHEXT,
 			ANISHELF_DATA_DIR: join(directory, "data"),
+			ANISHELF_CACHE_DIR: join(directory, "cache"),
 			ANISHELF_HOST: "127.0.0.1",
 			ANISHELF_LOG_DESTINATION: "file",
 			ANISHELF_LOG_LEVEL: "debug",
