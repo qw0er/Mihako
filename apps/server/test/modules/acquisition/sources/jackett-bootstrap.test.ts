@@ -118,9 +118,11 @@ test("Jackett owns native config; fresh setup imports a private key and configur
 		expect(
 			(await stat(join(f.directory, "acquisition/jackett.json"))).mode & 0o777,
 		).toBe(0o600);
-	await expect(
-		stat(join(f.directory, "acquisition/jackett-bootstrap.json")),
-	).rejects.toMatchObject({ code: "ENOENT" });
+	expect(
+		JSON.parse(
+			await readFile(join(f.directory, "acquisition/jackett.json"), "utf8"),
+		).bootstrap.phase,
+	).toBe("complete");
 	await first.bootstrap.close();
 	f.request.mockClear();
 	const reopened = await f.open();

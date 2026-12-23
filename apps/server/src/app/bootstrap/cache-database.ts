@@ -9,7 +9,8 @@ import type { Logger } from "pino";
  * SQL DDL changes automatically invalidate the schema fingerprint.
  * v2: metadata airingAt / next_airing_at normalized to epoch milliseconds.
  */
-const cacheSchemaVersion = 2;
+// v3: project snapshots use collaboration evidence arrays exclusively.
+const cacheSchemaVersion = 3;
 
 const cacheSchema = `
 	CREATE TABLE IF NOT EXISTS media_inspections (

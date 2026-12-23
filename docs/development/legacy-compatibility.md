@@ -22,12 +22,8 @@ This document tracks backwards-compatibility shims, one-off migrations, and pers
 
 ## Transitional compatibility shims
 
-| ID | Area | Locations | Legacy behavior supported | Removal condition |
-| --- | --- | --- | --- | --- |
-| `metadata-artwork-key` | Metadata | `apps/server/src/modules/metadata/infrastructure/artwork.ts` | Falls back to unscoped `baseKey` lookup when reading cached `"banner"` artwork. | Remove after artwork cache keys have naturally refreshed under the scoped key format. |
-| `metadata-name-evidence` | Metadata | `apps/server/src/modules/metadata/domain/project-document.ts`, `apps/server/src/modules/metadata/infrastructure/repository.ts` | Normalizes legacy single-peer `ProjectDocument.nameEvidence` cache entries into `CollaborationEvidence[]` when reading cached snapshots from `cache.sqlite`, while writing only `evidences`. | Remove after existing `cache.sqlite` project detail snapshots have naturally expired or been rewritten under `evidences`. |
-| `desktop-cache-index` | Desktop | `apps/desktop/src/main/offline-cache/store.ts` | Retains `STRICT` table definition and `rowid` ordering when opening older offline cache SQLite indexes. | Review on next major offline cache index format change. |
-| `web-external-players-key` | Client UI | `packages/client-ui/src/shared/storage-keys.ts`, `packages/client-ui/src/features/settings/web-external-players.ts` | Reads custom external players from `anishelf.external-players.v1`, writes them to `anishelf:external-players:v1`, and removes the old key. | Remove after sufficient releases for browser clients to have migrated local storage. |
+There are no active transitional shims. Register future exceptions here with
+their ID, area, locations, supported behavior and removal condition.
 
 ## Durable baseline
 
@@ -38,5 +34,6 @@ generated snapshots together for subsequent releases.
 
 ## Explicitly rejected legacy formats
 
+- **Desktop offline index** — initialize an empty index as version 1. Reject unsupported indexes without removing downloaded files.
 - **Earlier SQLite stores** (`apps/server/src/app/bootstrap/database.ts`) — only empty version-zero stores and format-2 stores with a matching migration prefix are accepted.
 - **v1 transcode profile YAML** (`apps/server/src/modules/system/configuration/infrastructure/transcode-profiles.ts`): Rejects `transcode-profiles.yaml` files with `version !== 2` and instructs the user to migrate manually.

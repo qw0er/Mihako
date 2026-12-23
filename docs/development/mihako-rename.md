@@ -1,7 +1,7 @@
 # Mihako rename and clean database baseline
 
 **Target** v4.0.0, fresh installations only. P0 records the pre-refactor
-snapshot. P1 and P2 complete. P3–P7 are pending.
+snapshot. P1–P3 complete. P4–P7 are pending.
 
 ## Scope and release contract
 
@@ -245,14 +245,31 @@ Retain current-format tests and replace any lost coverage of current invariants.
 | `desktop-cache-index` | Build a fresh offline index. Keep required constraints and deterministic ordering. Test download, restart, playback and removal |
 | `web-external-players-key` | Remove the prior dot-delimited key reader. Test save, reload and reset with the new key |
 
-- [ ] Audit remaining `LEGACY_COMPAT` markers and untagged fallback paths.
+- [x] Audit remaining `LEGACY_COMPAT` markers and untagged fallback paths.
       Retain validation for malformed data and unsupported formats. Keep the
       registry policy for future changes and update its schema history.
-- [ ] Log meaningful initialization, validation and failure events at the owning
+- [x] Log meaningful initialization, validation and failure events at the owning
       boundary. Exclude credentials, raw exports and private file inventories.
 
 **Exit** No shipped path depends on an old store. Each of the seven removals has
 current-format coverage and no active registry entry.
+
+### P3 verification
+
+- Cleared the four remaining registry entries. Disposable cache version 3
+  invalidates pre-collection metadata snapshots. Current multi-peer evidence
+  survives restart and a changed peer invalidates the projected titles.
+- Banner lookups use the scoped variant even on upstream failure. Web player
+  preferences use a single read-only lookup and retain validation on reload.
+- The fresh Desktop index uses an explicit insertion sequence. Updating a
+  record preserves its position. Startup logs the index version and rejects
+  unsupported indexes without resetting them.
+- The untagged audit also removed Jackett's separate bootstrap file migration,
+  one-time airing field backfill and reconstruction of missing grouping evidence.
+  Incomplete extraction results remain individual reviews. Current Jackett
+  bootstrap state lives in the validated connection configuration.
+- Keep ordinary recovery paths for provider failures, stale current-format
+  artwork and changed preparation plans. These remain possible on fresh installs.
 
 ## P4 — Rename the product, workspaces and runtime identifiers
 

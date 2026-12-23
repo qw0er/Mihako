@@ -11,11 +11,10 @@ import type {
 	WorkReference,
 	WorkSummary,
 } from "../domain/model.js";
-import {
-	type ArtworkEvidence,
-	type CollaborationEvidence,
-	type ProjectDocument,
-	readDocumentEvidences,
+import type {
+	ArtworkEvidence,
+	CollaborationEvidence,
+	ProjectDocument,
 } from "../domain/project-document.js";
 import { projectDetails, projectSummary } from "../domain/projection.js";
 import type * as Source from "../domain/source-model.js";
@@ -72,8 +71,8 @@ export class MetadataSnapshots {
 		document: ProjectDocument | null,
 		value: CachedMetadata<Source.WorkDetails>,
 	): CachedMetadata<WorkDetails> | null {
-		const evidences = readDocumentEvidences(document);
-		if (document?.project.kind !== "detail" || !evidences.length) return null;
+		const evidences = document?.evidences;
+		if (document?.project.kind !== "detail" || !evidences?.length) return null;
 		const peerEntries: CachedMetadata<Source.WorkDetails>[] = [];
 		for (const proof of evidences) {
 			if (proof.originSnapshotId !== value.snapshotId || !proof.peers.length)

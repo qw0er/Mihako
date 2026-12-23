@@ -311,28 +311,6 @@ test.each([
 	},
 );
 
-test("legacy detail snapshots missing nextAiringEpisode refresh to backfill aired progress", async () => {
-	let now = 1000;
-	const fetcher = vi.fn<typeof fetch>(async () =>
-		Response.json({ data: { Media: media() } }),
-	);
-	const { application, database } = await setup(fetcher, () => now);
-	const first = await application.get(reference);
-	const entry = database.metadata.get(first.snapshotId);
-	if (!entry) throw new Error("Missing cached detail");
-	const { nextAiringEpisode: _removed, ...legacy } = entry.data as Record<
-		string,
-		unknown
-	>;
-	database.metadata.save({ ...entry, data: legacy });
-	now = first.fetchedAt + 1000;
-	expect((await application.get(reference)).stale).toBe(true);
-	await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
-	const refreshed = await application.get(reference);
-	expect(refreshed.stale).toBe(false);
-	expect(refreshed.data.nextAiringEpisode).toBeNull();
-});
-
 test("a subscription can request earlier metadata revalidation without expiring the display cache", async () => {
 	let now = 1000;
 	const fetcher = vi.fn<typeof fetch>(async () =>

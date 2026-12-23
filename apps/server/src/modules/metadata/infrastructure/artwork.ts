@@ -134,19 +134,10 @@ export class MetadataArtworkCache {
 		};
 		const cached = await usable(existing);
 		if (cached && !options.refresh) return cached;
-		const fallback = async () => {
-			const current =
-				cached ?? (await usable(this.options.store.artworkByKey(key)));
-			if (current || kind !== "banner") return current;
-			// LEGACY_COMPAT(metadata-artwork-key): Fall back to unscoped baseKey entries for previously cached banners.
-			return (
-				(await usable(this.options.store.artworkByKey(baseKey, url))) ??
-				usable(this.options.store.artworkByKey(baseKey))
-			);
-		};
+		const fallback = async () =>
+			cached ?? usable(this.options.store.artworkByKey(key));
 		if (options.cachedOnly)
 			return (
-				cached ??
 				(await fallback()) ?? {
 					id: null,
 					status: "missing",

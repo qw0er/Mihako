@@ -48,29 +48,6 @@ type OperationReceipt = { fingerprint: string; result: ConfirmationResult };
 
 const operationCachePolicy = { max: 500, ttl: 10 * 60_000 };
 
-function extractReviewGroupTitles(
-	evidence: StoredReviewResult["evidence"],
-): ReviewGroupCandidate["titles"] {
-	if (evidence.titleSources)
-		return evidence.titleSources.filter(
-			(source) => source.mode === "basename" || source.mode === "ancestor",
-		);
-	const titles: ReviewGroupCandidate["titles"] = [];
-	const sortedInputs = [...evidence.inputs].reverse();
-	for (const input of sortedInputs) {
-		if (input.mode !== "basename" && input.mode !== "ancestor") continue;
-		for (const element of input.elements) {
-			if (element.kind === "title")
-				titles.push({
-					title: element.value,
-					mode: input.mode,
-					distance: 0,
-				});
-		}
-	}
-	return titles;
-}
-
 export class CatalogRepository implements CatalogStore {
 	private readonly operations: LRUCache<string, OperationReceipt>;
 	constructor(
@@ -368,17 +345,20 @@ export class CatalogRepository implements CatalogStore {
 			const cached = cachedMap.get(row.id);
 			if (
 				cached?.evidence.contentKind !== "regular" ||
-				cached.evidence.numbering !== "single"
+				cached.evidence.numbering !== "single" ||
+				!cached.evidence.titleSources ||
+				!cached.evidence.selectedEpisodes
 			)
 				continue;
 			candidates.push({
 				...row,
-				numbers:
-					cached.evidence.selectedEpisodes ?? cached.evidence.rawEpisodes,
+				numbers: cached.evidence.selectedEpisodes,
 				seasons: cached.evidence.seasons,
 				parts: cached.evidence.parts,
 				years: cached.evidence.years,
-				titles: extractReviewGroupTitles(cached.evidence),
+				titles: cached.evidence.titleSources.filter(
+					(source) => source.mode === "basename" || source.mode === "ancestor",
+				),
 			});
 		}
 		return candidates;

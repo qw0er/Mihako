@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { readFile, rm } from "node:fs/promises";
+
 import { join } from "node:path";
 import { Type } from "typebox";
 import { Check } from "typebox/value";
@@ -42,26 +42,12 @@ const jackettConfigurationSchema = Type.Object({
 	]),
 });
 
-function isMissing(error: unknown): boolean {
-	return (
-		Boolean(error) &&
-		typeof error === "object" &&
-		"code" in (error as Record<string, unknown>) &&
-		(error as { code?: unknown }).code === "ENOENT"
-	);
-}
-
 /** Private plaintext credentials and bootstrap state; never part of settings.json. */
 export class JackettConfigurationFile {
 	private readonly path: string;
-	private readonly legacyBootstrapPath: string;
+
 	constructor(dataDir: string) {
 		this.path = join(dataDir, "acquisition", "jackett.json");
-		this.legacyBootstrapPath = join(
-			dataDir,
-			"acquisition",
-			"jackett-bootstrap.json",
-		);
 	}
 	read(): Promise<JackettConfiguration | null> {
 		return readPrivateConfiguration(
@@ -93,24 +79,7 @@ export class JackettConfigurationFile {
 		);
 	}
 	async readBootstrap(): Promise<JackettBootstrapState | null> {
-		const existing = await this.read().catch((error) => {
-			if (isMissing(error)) return null;
-			throw error;
-		});
-		if (existing?.bootstrap) return existing.bootstrap;
-		try {
-			const legacy: unknown = JSON.parse(
-				await readFile(this.legacyBootstrapPath, "utf8"),
-			);
-			if (!Check(bootstrapStateSchema, legacy))
-				throw new Error("Invalid bootstrap state");
-			await this.writeBootstrap(legacy);
-			await rm(this.legacyBootstrapPath, { force: true }).catch(() => {});
-			return legacy;
-		} catch (error) {
-			if (isMissing(error)) return null;
-			throw error;
-		}
+		return (await this.read())?.bootstrap ?? null;
 	}
 	async writeBootstrap(state: JackettBootstrapState): Promise<void> {
 		const existing = await this.read().catch(() => null);
@@ -132,6 +101,5 @@ export class JackettConfigurationFile {
 					"Jackett configuration could not be saved.",
 				),
 		);
-		await rm(this.legacyBootstrapPath, { force: true }).catch(() => {});
 	}
 }

@@ -244,42 +244,6 @@ test.each([undefined, "older-policy"])(
 	},
 );
 
-// LEGACY_COMPAT(metadata-name-evidence): Verify pre-refactor single-peer nameEvidence snapshots remain readable and are rewritten under evidences.
-test("legacy single-peer nameEvidence snapshots are reused when valid and rewritten under evidences on refresh", async () => {
-	const f = await fixture();
-	const reference = f.metadata.resolveReference("one:anime:1");
-	const before = await f.metadata.get(reference);
-	const entry = f.database.metadata.get(before.snapshotId);
-	if (!entry) throw new Error("Missing project fixture");
-	const document = structuredClone(entry.data) as ProjectDocument;
-	const currentEvidence = document.evidences?.[0];
-	const peer = currentEvidence?.peers[0];
-	if (!currentEvidence || !peer)
-		throw new Error("Missing collaboration evidence");
-	document.nameEvidence = {
-		...(currentEvidence.verificationVersion !== undefined
-			? { verificationVersion: currentEvidence.verificationVersion }
-			: {}),
-		originSnapshotId: currentEvidence.originSnapshotId,
-		peerSnapshotId: peer.snapshotId,
-		peer: peer.peer,
-	};
-	delete document.evidences;
-	f.database.metadata.save({ ...entry, data: document });
-	await f.restart();
-	expect(f.metadata.current(reference)?.data.displayTitle).toBe("中文标题");
-	expect(
-		f.database.metadata
-			.titles([{ provider: "one", mediaType: "anime", id: "1" }])
-			.get("one:anime:1"),
-	).toContainEqual({ value: "中文标题", kind: "alias", language: "zh-Hans" });
-	const refreshed = await f.metadata.get(reference, { refresh: true });
-	const refreshedDocument = f.database.metadata.get(refreshed.snapshotId)
-		?.data as ProjectDocument;
-	expect(refreshedDocument.nameEvidence).toBeUndefined();
-	expect(refreshedDocument.evidences?.[0]?.peers).toEqual([peer]);
-});
-
 test("three-provider evidences survive restart and invalidating one peer invalidates persisted project titles", async () => {
 	const directory = await mkdtemp(join(tmpdir(), "anishelf-three-proof-"));
 	const one = work("one");

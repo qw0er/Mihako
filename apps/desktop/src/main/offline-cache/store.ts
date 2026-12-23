@@ -6,7 +6,7 @@ import {
 	type BetterSQLite3Database,
 	drizzle,
 } from "drizzle-orm/better-sqlite3";
-import { sqliteTable, text, unique } from "drizzle-orm/sqlite-core";
+import { integer, sqliteTable, text, unique } from "drizzle-orm/sqlite-core";
 
 export interface CacheFile {
 	name: string;
@@ -33,10 +33,13 @@ export interface CacheRecord {
 	manifest?: CacheManifest;
 }
 
+const indexVersion = 1;
+
 const entries = sqliteTable(
 	"entries",
 	{
-		id: text("id").primaryKey(),
+		sequence: integer("sequence").primaryKey(),
+		id: text("id").notNull().unique(),
 		server: text("server").notNull(),
 		fileId: text("file_id").notNull(),
 		sourceVersion: text("source_version"),
@@ -52,23 +55,36 @@ export class OfflineCacheStore {
 	constructor(path: string) {
 		const connection = new Database(path);
 		try {
+			const version = connection.pragma("user_version", { simple: true });
+			const fresh =
+				version === 0 &&
+				!connection.prepare("SELECT 1 FROM sqlite_schema LIMIT 1").get();
+			if (!fresh && version !== indexVersion)
+				throw new Error("Unsupported offline cache index.");
 			connection.pragma("busy_timeout = 5000");
 			connection.pragma("journal_mode = WAL");
 			const db = drizzle(connection);
-			// LEGACY_COMPAT(desktop-cache-index): Retain the existing strict table and row order when opening older indexes.
-			db.run(sql`
-				CREATE TABLE IF NOT EXISTS entries (
-					id TEXT PRIMARY KEY,
-					server TEXT NOT NULL,
-					file_id TEXT NOT NULL,
-					source_version TEXT,
-					data TEXT NOT NULL,
-					UNIQUE(server, file_id, source_version)
-				) STRICT
-			`);
+			if (fresh)
+				connection.transaction(() => {
+					db.run(sql`
+						CREATE TABLE entries (
+							sequence INTEGER PRIMARY KEY,
+							id TEXT NOT NULL UNIQUE,
+							server TEXT NOT NULL,
+							file_id TEXT NOT NULL,
+							source_version TEXT,
+							data TEXT NOT NULL,
+							UNIQUE(server, file_id, source_version)
+						) STRICT
+					`);
+					connection.pragma(`user_version = ${indexVersion}`);
+				})();
 			this.connection = connection;
 			this.db = db;
-			console.info("desktop.cache_index_opened");
+			console.info("desktop.cache_index_opened", {
+				fresh,
+				version: indexVersion,
+			});
 		} catch (error) {
 			connection.close();
 			throw error;
@@ -79,7 +95,7 @@ export class OfflineCacheStore {
 		return this.db
 			.select({ data: entries.data })
 			.from(entries)
-			.orderBy(sql`rowid`)
+			.orderBy(entries.sequence)
 			.all()
 			.map(({ data }) => data);
 	}

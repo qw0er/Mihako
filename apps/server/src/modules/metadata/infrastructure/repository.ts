@@ -7,11 +7,7 @@ import type { Store } from "../../../platform/database/store.js";
 import type { ProjectLookup } from "../../identity/public.js";
 import { metadataDefaults } from "../defaults.js";
 import type { MetadataTitle } from "../domain/model.js";
-import {
-	type CollaborationEvidence,
-	type LegacyNameEvidence,
-	readDocumentEvidences,
-} from "../domain/project-document.js";
+import type { CollaborationEvidence } from "../domain/project-document.js";
 import type {
 	MetadataFailure,
 	Page,
@@ -169,27 +165,12 @@ export class MetadataRepository implements MetadataStore, MetadataWorkIndex {
 					evidences: sql<
 						string | null
 					>`json_extract(${metadataSnapshots.data}, '$.evidences')`,
-					// LEGACY_COMPAT(metadata-name-evidence): Read pre-refactor single-peer nameEvidence snapshots.
-					legacyProof: sql<
-						string | null
-					>`json_extract(${metadataSnapshots.data}, '$.nameEvidence')`,
 				})
 				.from(metadataSnapshots)
 				.where(inArray(metadataSnapshots.id, batch))
 				.all()) {
-				const parsed = readDocumentEvidences({
-					...(row.evidences
-						? {
-								evidences: JSON.parse(row.evidences) as CollaborationEvidence[],
-							}
-						: {}),
-					// LEGACY_COMPAT(metadata-name-evidence): Fallback to legacy nameEvidence field when evidences is absent.
-					...(row.legacyProof
-						? {
-								nameEvidence: JSON.parse(row.legacyProof) as LegacyNameEvidence,
-							}
-						: {}),
-				});
+				if (!row.evidences) continue;
+				const parsed = JSON.parse(row.evidences) as CollaborationEvidence[];
 				if (parsed.length) proofs.set(row.id, parsed);
 			}
 		}
@@ -306,12 +287,10 @@ export class MetadataRepository implements MetadataStore, MetadataWorkIndex {
 						project: { data: import("../domain/model.js").WorkDetails };
 						sourceIds: string[];
 						evidences?: CollaborationEvidence[];
-						// LEGACY_COMPAT(metadata-name-evidence): Exclude legacy peer snapshot ID from fetchedAt calculation.
-						nameEvidence?: LegacyNameEvidence;
 						artwork: { cover?: WorkSummary };
 					};
 					const peerSnapshotIds = new Set(
-						readDocumentEvidences(document).flatMap((evidence) =>
+						(document.evidences ?? []).flatMap((evidence) =>
 							evidence.peers.map((peer) => peer.snapshotId),
 						),
 					);

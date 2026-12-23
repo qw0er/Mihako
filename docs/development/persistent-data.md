@@ -24,7 +24,7 @@ These files cannot be regenerated and must survive cache clearing and upgrades.
 | `auth.json` | Administrator password hash | `apps/server/src/modules/system/authentication/infrastructure/credentials.ts` |
 | `auth-session.key` | Web session signing key | `apps/server/src/modules/system/authentication/infrastructure/credentials.ts` |
 | `tracking-credentials/<uuid>.json` | AniList / Bangumi tracking credentials referenced by SQLite `tracking_connection` | `apps/server/src/modules/tracking/infrastructure/credentials.ts` |
-| `acquisition/jackett.json` | Jackett connection settings, API key, and bundled container bootstrap state (migrates and removes legacy `acquisition/jackett-bootstrap.json`) | `apps/server/src/integrations/jackett/configuration.ts` |
+| `acquisition/jackett.json` | Jackett connection settings, API key, and bundled container bootstrap state | `apps/server/src/integrations/jackett/configuration.ts` |
 | `acquisition/qbittorrent.json` | qBittorrent connection settings and credentials | `apps/server/src/integrations/qbittorrent/configuration.ts` |
 | `prepared-media/<sha256>.media` | User-managed prepared/transcoded media copies (excluded from disposable cache) | `apps/server/src/modules/media/artifacts/files.ts` |
 | `anishelf.sqlite` (`-wal`, `-shm`) | Primary SQLite database in WAL mode — 29 durable tables (see [Section 2](#2-current-server-sqlite-database)) | `apps/server/src/app/bootstrap/database.ts` |
@@ -79,7 +79,7 @@ The primary database (`anishelf.sqlite`, WAL mode) stores only **29 durable busi
 | `acquisition_source_snapshots` | Cached per-source feed/indexer snapshot JSON |
 | `acquisition_feeds`, `acquisition_feeds_entries` | RSS feed HTTP validators (`etag`, `last_modified`), poll schedules, and retained feed entries. Rebuilt via unconditional fetch if the cache is cleared |
 | `acquisition_candidates_cache` | Memory-first active poll candidates per subscription work key (no 90-day retired candidate history) |
-| `acquisition_source_downloads` | Memory-first LRU (capped at **10,000 rows**) caching resolved torrent/magnet download descriptors across normal restarts and legacy upgrades |
+| `acquisition_source_downloads` | Memory-first LRU (capped at **10,000 rows**) caching resolved torrent/magnet download descriptors across normal restarts |
 
 RSS polling sends conditional headers only when the matching local snapshot is available in `cache.sqlite`. A cache miss triggers an unconditional fetch; if a conditional response has no body and the snapshot is unavailable, polling retries unconditionally before marking the feed checked.
 
@@ -125,7 +125,7 @@ The Electron profile directory (`profileDir`) is resolved from `--user-data-dir`
 
 ### 4.1 `localStorage` (Persistent Across Restarts)
 
-Normalize all keys to the `anishelf:` prefix (migrating `anishelf.external-players.v1` → `anishelf:external-players:v1`) and maintain an explicit client key registry for cleanup:
+Use the registered `anishelf:` keys for client preferences. Reading a preference never rewrites storage.
 
 | Key | Scope | Purpose | Limit |
 | --- | --- | --- | --- |
@@ -134,7 +134,7 @@ Normalize all keys to the `anishelf:` prefix (migrating `anishelf.external-playe
 | `anishelf:playback-rate` | Web + Desktop | Player playback rate (`0.5`–`2`) | Fixed |
 | `anishelf:playback-subtitles` | Web + Desktop | Subtitle toggle, language, and per-asset track | Fixed |
 | `anishelf:playback-seek-step-ms` | Web + Desktop | Seek skip interval in milliseconds | Fixed |
-| `anishelf:external-players:v1` (migrated from `anishelf.external-players.v1`) | Web only | Custom Web external player URL schemes | Max **30** entries |
+| `anishelf:external-players:v1` | Web only | Custom Web external player URL schemes | Max **30** entries |
 
 ### 4.2 `sessionStorage` (Tab-Session Only)
 
@@ -200,7 +200,7 @@ Operators can clear the entire server cache after stopping the backend and waiti
 | --- | --- |
 | **Main DB (`anishelf.sqlite`)** | Keep `foreign_keys = ON`, `busy_timeout`, WAL and `synchronous = FULL` as the baseline. Benchmark `cache_size = -32000` and `temp_store = MEMORY` against peak memory and latency. On graceful shutdown, drain writers before `PRAGMA optimize` and `wal_checkpoint(TRUNCATE)`. |
 | **Cache DB (`cache.sqlite`)** | WAL with `synchronous = OFF` for rebuildable data. Recreate a missing database. Track the schema fingerprint in `PRAGMA user_version` and rebuild the database and its WAL sidecars when the schema changes. On confirmed corruption, close connections before replacing the database and its WAL sidecars. For lock contention, permission errors, I/O failures or a full disk, preserve the files, log the cause and bypass the cache where possible. |
-| **Desktop offline DB (`offline-cache/index.sqlite`)** | Enable `journal_mode = WAL` and `busy_timeout`. |
+| **Desktop offline DB (`offline-cache/index.sqlite`)** | Use WAL and a busy timeout. Version 1 uses a strict table with an integer sequence for insertion order and unique entry IDs. Unsupported indexes remain untouched. |
 
 Set `auto_vacuum = INCREMENTAL` before creating tables in a new main database. Read the existing mode on upgrade. Converting an existing database from `NONE` requires a full `VACUUM` after setting the mode. Schedule this separately from startup, with an exclusive maintenance window, a recoverable backup and space for the rebuild. Defer if these conditions are unavailable. Verify the resulting mode before scheduling bounded `incremental_vacuum` runs. [SQLite auto-vacuum](https://www.sqlite.org/pragma.html#pragma_auto_vacuum)
 
@@ -218,7 +218,7 @@ Moving the main database to `synchronous = NORMAL` under WAL can lose recently a
 ### 6.3 Artwork Compression Policy
 
 - On download (max input **5 MiB**), encode provider artwork as **WebP** before writing to `<cacheDir>/metadata-artwork/`. Cap cover width at **600px** and banner width at **1,440px**. Preserve the dimensions of smaller images.
-- Include the banner variant in cache keys and browser URLs. Rebuild old banners from the provider on demand. A failed rebuild can serve the previous image with immediate browser revalidation. Old content-addressed links remain readable until LRU eviction.
+- Include the banner variant in cache keys and browser URLs. Fetch missing banners from the provider on demand. A failed refresh can serve an earlier image only within the same banner variant, with immediate browser revalidation. Old content-addressed links remain readable until LRU eviction.
 - Check dimensions and decoded pixel count before allocating the image buffer. Bound concurrent decodes and the waiting queue. Limit inputs to **16 megapixels** and use the existing four download slots to bound concurrent decoding and encoding.
 - Enforce a **256 MiB** total LRU disk budget.
 
@@ -241,7 +241,7 @@ For new jobs, keep scratch files in the processing workspace and write the final
 1. **Phase 0 — Measure the baseline.** Use the same library, machine and workload for cold startup, completed scan, single-file update and concurrent cover requests. Record elapsed time and peak and settled server RSS, JavaScript heap and external buffer usage. Include a large-library run to capture the transient allocation when the resource index copies its maps for a small update. Record library size, concurrency, transaction count and WAL bytes written during a fixed playback session.
 2. **Phase 1 — Separate storage and verify recovery.** Introduce `StorageLayout`, the fixed prepared-media directory, and the disposable database. Verify cache recreation and durable storage separation on a fresh profile.
 3. **Phase 2 — Apply retention and bounded caching.** Implement the retention rules in Section 2, including expiration sweeps and removal of retired subtitle tables. Move eligible tracking, metadata, review-result, feed, and candidate caches into `cache.sqlite`, and move ephemeral sessions, command receipts, pins, cooldowns, and diagnostics strictly to memory.
-4. **Phase 3 — Tune measured hot paths.** Implement memory-first hot-read LRU caches (`media_inspections`, `metadata-artwork`, `metadata_works`, `tracking_list_snapshots`), write-behind batching for `playback_progress`, immediate terminal cleanup for `playback_completions` and manual `.torrent` blobs, artwork compression, HTTP validators and compression, Workbox limits, desktop offline DB WAL, and browser key migration.
+4. **Phase 3 — Tune measured hot paths.** Implement memory-first hot-read LRU caches (`media_inspections`, `metadata-artwork`, `metadata_works`, `tracking_list_snapshots`), write-behind batching for `playback_progress`, immediate terminal cleanup for `playback_completions` and manual `.torrent` blobs, artwork compression, HTTP validators and compression, Workbox limits, desktop offline DB WAL, and browser preference storage.
 
 ### 7.4 Upgrade and Cache-Clear Acceptance
 

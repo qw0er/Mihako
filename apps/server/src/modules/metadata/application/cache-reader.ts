@@ -155,8 +155,6 @@ export class MetadataCacheReader {
 			return Math.min(entry.expiresAt, next);
 		}
 		if (entry.kind !== "detail") return entry.expiresAt;
-		// Older snapshots need one refresh to backfill aired progress from nextAiringEpisode.
-		if (!("nextAiringEpisode" in (entry.data as WorkDetails))) return 0;
 		return Math.min(
 			entry.expiresAt,
 			entry.fetchedAt + detailFreshnessMs((entry.data as WorkDetails).status),

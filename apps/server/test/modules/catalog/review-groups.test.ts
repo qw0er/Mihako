@@ -92,7 +92,7 @@ test("the pending queue groups the full season before paging and serves bounded 
 	expect(ungrouped.groups).toBeUndefined();
 });
 
-test("group identity preserves roots, directories, season and part and recovers legacy directory evidence", async () => {
+test("group identity preserves roots, directories, season and part and uses current directory evidence", async () => {
 	const f = await fixture([
 		"shared/Foo S02E01.mkv",
 		"shared/Foo S02E03.mkv",
@@ -109,30 +109,12 @@ test("group identity preserves roots, directories, season and part and recovers 
 		"Downloads/01.mkv",
 		"Downloads/02.mkv",
 	]);
-	const legacy = f.automatic
-		.getResults()
-		.filter((result) => result.source.relativePath.startsWith("Bare"))
-		.map((result) => {
-			const {
-				titleSources: _titles,
-				selectedEpisodes: _numbers,
-				...evidence
-			} = result.evidence;
-			return { ...result, evidence };
-		});
 	const other = join(f.base, "other-root");
 	await mkdir(join(other, "shared"), { recursive: true });
 	await writeFile(join(other, "shared", "Foo S02E02.mkv"), "other root");
 	await updateResourceSettings(f.library, { resourceRoots: [f.root, other] });
 	await f.library.waitForCompletion();
 	await f.automatic.waitForCompletion();
-	await f.catalog.publish(
-		legacy,
-		[required(legacy[0]).source.scopeId],
-		undefined,
-		legacy.map((entry) => entry.source.fileId),
-	);
-
 	const page = await f.catalog.reviews(grouped);
 	expect(page.groups).toHaveLength(2);
 	const foo = required(page.groups?.find((group) => group.title === "Foo"));

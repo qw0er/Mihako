@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+
 import { desktopOrigin } from "@anishelf/contracts/defaults";
 import type { Session, WebContents } from "electron";
 import { afterEach, expect, test, vi } from "vitest";
@@ -276,7 +277,29 @@ test("recovers interrupted entries and discards unpublished media on startup", a
 		});
 });
 
-test("opens an existing offline cache index and preserves media and resume data", async () => {
+test("refuses an unsupported offline index without resetting it", async () => {
+	const directory = await mkdtemp(join(tmpdir(), "anishelf-cache-format-"));
+	directories.push(directory);
+	const path = join(directory, "index.sqlite");
+	const db = new DatabaseSync(path);
+	try {
+		db.exec("PRAGMA user_version = 99");
+	} finally {
+		db.close();
+	}
+	expect(() => new OfflineCacheStore(path)).toThrow(
+		"Unsupported offline cache index",
+	);
+	const check = new DatabaseSync(path, { readOnly: true });
+	try {
+		expect(check.prepare("PRAGMA user_version").get()).toMatchObject({
+			user_version: 99,
+		});
+	} finally {
+		check.close();
+	}
+});
+test("offline index preserves insertion order, uniqueness and resume data across restart", async () => {
 	const directory = await mkdtemp(join(tmpdir(), "anishelf-cache-index-test-"));
 	directories.push(directory);
 	const path = join(directory, "index.sqlite");
@@ -320,35 +343,27 @@ test("opens an existing offline cache index and preserves media and resume data"
 			],
 		},
 	};
-	const legacy = new DatabaseSync(path);
-	try {
-		legacy.exec(`
-			CREATE TABLE entries (
-				id TEXT PRIMARY KEY,
-				server TEXT NOT NULL,
-				file_id TEXT NOT NULL,
-				source_version TEXT,
-				data TEXT NOT NULL,
-				UNIQUE(server, file_id, source_version)
-			) STRICT
-		`);
-		legacy
-			.prepare("INSERT INTO entries VALUES (?, ?, ?, ?, ?)")
-			.run(
-				record.entry.id,
-				record.entry.server,
-				record.entry.fileId,
-				record.entry.sourceVersion,
-				JSON.stringify(record),
-			);
-	} finally {
-		legacy.close();
-	}
-
 	const store = new OfflineCacheStore(path);
+	const second = {
+		...record,
+		entry: { ...record.entry, id: "cache-0", fileId: "another" },
+	};
 	try {
-		expect(store.list()).toEqual([record]);
+		store.save({ ...record, positionMs: 0 });
+		store.save(second);
+		store.save(record);
+		expect(() =>
+			store.save({ ...record, entry: { ...record.entry, id: "duplicate" } }),
+		).toThrow(/UNIQUE/);
 	} finally {
 		store.close();
+	}
+	const reopened = new OfflineCacheStore(path);
+	try {
+		expect(reopened.list()).toEqual([record, second]);
+		reopened.remove(record.entry.id);
+		expect(reopened.list()).toEqual([second]);
+	} finally {
+		reopened.close();
 	}
 });
