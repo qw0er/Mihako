@@ -158,6 +158,67 @@ it("replaces active candidates in disposable cache and prunes expired durable re
 	}
 });
 
+it.each([
+	"DELETE FROM __drizzle_migrations",
+	"UPDATE __drizzle_migrations SET hash = 'different'",
+	"UPDATE __drizzle_migrations SET created_at = 42",
+])("rejects a mismatched ledger before writing (%s)", (statement) => {
+	database.close();
+	const path = join(directory, "anishelf.sqlite");
+	const raw = new Database(path);
+	try {
+		expect(raw.pragma("user_version", { simple: true })).toBe(2);
+		raw.exec(statement);
+		raw.pragma("journal_mode = DELETE");
+	} finally {
+		raw.close();
+	}
+	const original = readFileSync(path);
+	expect(() => ApplicationDatabase.open(directory)).toThrow(
+		"Unsupported database format",
+	);
+	expect(readFileSync(path)).toEqual(original);
+});
+
+it("keeps pending reviews unassigned and timestamps decisions in the repository", () => {
+	const source = database.playback.registerSource(identity, 1);
+	const raw = new Database(join(directory, "anishelf.sqlite"));
+	try {
+		raw
+			.prepare(
+				"INSERT INTO catalog_reviews(id,available,revision,decision) VALUES (?,1,1,'pending')",
+			)
+			.run(source.id);
+		expect(database.catalog.review(source.id)).not.toHaveProperty(
+			"decisionOrigin",
+		);
+		expect(() =>
+			raw.exec("UPDATE catalog_reviews SET decision='confirmed'"),
+		).toThrow("catalog_reviews_origin");
+		const before = Date.now();
+		database.catalog.decide(source.id, 1, "rejected", "declined", "manual");
+		const timestamp = raw
+			.prepare("SELECT decision_at FROM catalog_reviews")
+			.pluck()
+			.get();
+		expect(timestamp).toBeGreaterThanOrEqual(before);
+		expect(database.catalog.review(source.id)?.decisionOrigin).toBe("manual");
+		raw.exec("UPDATE catalog_reviews SET available=0");
+		expect(
+			raw.prepare("SELECT decision_at FROM catalog_reviews").pluck().get(),
+		).toBe(timestamp);
+		expect(
+			raw
+				.prepare(
+					"SELECT name FROM sqlite_schema WHERE type='trigger' AND name='catalog_review_decision_time'",
+				)
+				.get(),
+		).toBeUndefined();
+	} finally {
+		raw.close();
+	}
+});
+
 describe("playback persistence", () => {
 	it("applies migrations once, persists across reopen, and isolates roots and versions", () => {
 		const source = database.playback.registerSource(identity, 1);

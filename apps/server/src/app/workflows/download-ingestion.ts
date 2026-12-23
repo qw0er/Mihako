@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { basename } from "node:path";
 import {
 	type ExtractionEvidence,
@@ -83,12 +82,11 @@ export class AcquisitionIngestion {
 		episode: number,
 		identity: SourceIdentity,
 		signal: AbortSignal,
-		provenance?: AcquisitionProvenance,
+		provenance: AcquisitionProvenance,
 		guard?: AcquisitionCommitGuard,
 	): Promise<"available" | "review"> {
 		signal.throwIfAborted();
-		const target =
-			provenance?.target ?? (await this.captureTarget(key, episode, signal));
+		const target = provenance.target;
 		if (target.workKey !== key || target.episode !== episode)
 			throw new DomainError(
 				"ACQUISITION_CONFLICT",
@@ -139,23 +137,11 @@ export class AcquisitionIngestion {
 			);
 		const warnings = [
 			...new Set([
-				...(provenance?.warnings ?? []),
+				...provenance.warnings,
 				...(filenameMatches ? [] : ["filename_target_unconfirmed"]),
 			]),
 		];
-		const receipt: AcquisitionProvenance = provenance
-			? { ...provenance, warnings }
-			: {
-					intentId: createHash("sha256")
-						.update(JSON.stringify([identity, key, episode]))
-						.digest("hex"),
-					candidateId: "legacy",
-					title: "",
-					hash: "",
-					transfer: null,
-					target,
-					warnings,
-				};
+		const receipt = { ...provenance, warnings };
 		return this.catalog.associateAcquisition(
 			{
 				source: identity,

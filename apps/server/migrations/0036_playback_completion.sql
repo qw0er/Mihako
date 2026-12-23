@@ -1,1 +1,0 @@
-ALTER TABLE `playback_progress` ADD `completed` integer;

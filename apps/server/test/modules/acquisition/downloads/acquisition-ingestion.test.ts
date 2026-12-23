@@ -149,14 +149,32 @@ async function fixture() {
 		parser,
 	};
 }
+async function ingestEpisode(
+	ingestion: AcquisitionIngestion,
+	episode: number,
+	identity: Parameters<AcquisitionIngestion["ingest"]>[2],
+	signal: AbortSignal,
+) {
+	const key = "fixture:anime:1";
+	const target = await ingestion.captureTarget(key, episode, signal);
+	return ingestion.ingest(key, episode, identity, signal, {
+		intentId: `intent-${episode}`,
+		candidateId: `candidate-${episode}`,
+		title: `Frieren ${episode}`,
+		hash: "torrent",
+		transfer: null,
+		target,
+		warnings: [],
+	});
+}
 test("targeted refresh and acquisition ingest create real source associations idempotently", async () => {
 	const f = await fixture(),
 		identity = await f.file();
 	const signal = new AbortController().signal;
-	expect(await f.ingestion.ingest("fixture:anime:1", 3, identity, signal)).toBe(
+	expect(await ingestEpisode(f.ingestion, 3, identity, signal)).toBe(
 		"available",
 	);
-	expect(await f.ingestion.ingest("fixture:anime:1", 3, identity, signal)).toBe(
+	expect(await ingestEpisode(f.ingestion, 3, identity, signal)).toBe(
 		"available",
 	);
 	const source = await f.catalog.source(identity.fileId);
@@ -171,12 +189,7 @@ test("a filename episode contradiction is advisory and the accepted target is in
 	const f = await fixture(),
 		identity = await f.file();
 	expect(
-		await f.ingestion.ingest(
-			"fixture:anime:1",
-			4,
-			identity,
-			new AbortController().signal,
-		),
+		await ingestEpisode(f.ingestion, 4, identity, new AbortController().signal),
 	).toBe("available");
 	expect(
 		(await f.catalog.source(identity.fileId)).associations[0],
@@ -195,7 +208,7 @@ test("manual associations survive acquisition retries for a different episode", 
 	const f = await fixture(),
 		identity = await f.file(),
 		signal = new AbortController().signal;
-	await f.ingestion.ingest("fixture:anime:1", 3, identity, signal);
+	await ingestEpisode(f.ingestion, 3, identity, signal);
 	const review = (await f.catalog.fileReviews([identity.fileId]))[0];
 	if (!review) throw Error();
 	const preview = await f.catalog.preview({
@@ -214,9 +227,7 @@ test("manual associations survive acquisition retries for a different episode", 
 		operationKey: "manual-confirm",
 		replace: true,
 	});
-	expect(await f.ingestion.ingest("fixture:anime:1", 4, identity, signal)).toBe(
-		"review",
-	);
+	expect(await ingestEpisode(f.ingestion, 4, identity, signal)).toBe("review");
 	expect(
 		(await f.catalog.source(identity.fileId)).associations[0]?.number,
 	).toBe("3");
@@ -287,12 +298,7 @@ test("parser failure does not revoke the accepted download target", async () => 
 		throw Error("parse failed");
 	});
 	expect(
-		await f.ingestion.ingest(
-			"fixture:anime:1",
-			3,
-			identity,
-			new AbortController().signal,
-		),
+		await ingestEpisode(f.ingestion, 3, identity, new AbortController().signal),
 	).toBe("available");
 });
 
@@ -370,12 +376,7 @@ test("accepted target corrects an automatic association and a late scan cannot r
 		(await f.catalog.fileReviews([identity.fileId]))[0]?.decisionOrigin,
 	).toBe("identification");
 	expect(
-		await f.ingestion.ingest(
-			"fixture:anime:1",
-			4,
-			identity,
-			new AbortController().signal,
-		),
+		await ingestEpisode(f.ingestion, 4, identity, new AbortController().signal),
 	).toBe("available");
 	await f.catalog.publish([scan], [identity.scopeId]);
 	const review = (await f.catalog.fileReviews([identity.fileId]))[0];
@@ -385,50 +386,32 @@ test("accepted target corrects an automatic association and a late scan cannot r
 		associations: [{ number: "4" }],
 	});
 });
-test.each(["manual", "legacy"])(
-	"%s decisions are protected from accepted-target replacement",
-	async (origin) => {
-		const f = await fixture(),
-			identity = await f.file();
-		await automaticallyAssociate(f, identity);
-		const review = (await f.catalog.fileReviews([identity.fileId]))[0];
-		if (!review) throw Error();
-		f.db.catalog.decide(
-			review.id,
-			review.revision,
-			"confirmed",
-			"Protected decision",
-			origin as "manual" | "legacy",
-		);
-		expect(
-			await f.ingestion.ingest(
-				"fixture:anime:1",
-				4,
-				identity,
-				new AbortController().signal,
-			),
-		).toBe("review");
-		expect(
-			(await f.catalog.source(identity.fileId)).associations[0]?.number,
-		).toBe("3");
-	},
-);
+test("manual decisions are protected from accepted-target replacement", async () => {
+	const f = await fixture(),
+		identity = await f.file();
+	await automaticallyAssociate(f, identity);
+	const review = (await f.catalog.fileReviews([identity.fileId]))[0];
+	if (!review) throw Error();
+	f.db.catalog.decide(
+		review.id,
+		review.revision,
+		"confirmed",
+		"Protected decision",
+		"manual",
+	);
+	expect(
+		await ingestEpisode(f.ingestion, 4, identity, new AbortController().signal),
+	).toBe("review");
+	expect(
+		(await f.catalog.source(identity.fileId)).associations[0]?.number,
+	).toBe("3");
+});
 test("manual rejection and a competing acquisition target remain protected", async () => {
 	const f = await fixture(),
 		identity = await f.file();
-	await f.ingestion.ingest(
-		"fixture:anime:1",
-		3,
-		identity,
-		new AbortController().signal,
-	);
+	await ingestEpisode(f.ingestion, 3, identity, new AbortController().signal);
 	expect(
-		await f.ingestion.ingest(
-			"fixture:anime:1",
-			4,
-			identity,
-			new AbortController().signal,
-		),
+		await ingestEpisode(f.ingestion, 4, identity, new AbortController().signal),
 	).toBe("review");
 	const review = (await f.catalog.fileReviews([identity.fileId]))[0];
 	if (!review) throw Error();
@@ -438,12 +421,7 @@ test("manual rejection and a competing acquisition target remain protected", asy
 		"Do not associate this file",
 	);
 	expect(
-		await f.ingestion.ingest(
-			"fixture:anime:1",
-			3,
-			identity,
-			new AbortController().signal,
-		),
+		await ingestEpisode(f.ingestion, 3, identity, new AbortController().signal),
 	).toBe("review");
 	const target = await f.ingestion.captureTarget(
 		"fixture:anime:1",
@@ -483,12 +461,7 @@ test("selected sidecar verification uses confined subtitle access and reports lo
 test("routine scans reuse a confirmed acquisition without filename recognition or metadata search", async () => {
 	const f = await fixture(),
 		identity = await f.file("video.mkv");
-	await f.ingestion.ingest(
-		"fixture:anime:1",
-		3,
-		identity,
-		new AbortController().signal,
-	);
+	await ingestEpisode(f.ingestion, 3, identity, new AbortController().signal);
 	const identify = vi.fn(async () => {
 		throw Error("Downloaded source must not be identified again");
 	});
@@ -532,12 +505,7 @@ test("a manually changed decision during acquisition preview is fenced", async (
 		},
 	);
 	await expect(
-		f.ingestion.ingest(
-			"fixture:anime:1",
-			3,
-			identity,
-			new AbortController().signal,
-		),
+		ingestEpisode(f.ingestion, 3, identity, new AbortController().signal),
 	).rejects.toMatchObject({ code: "CATALOG_CONFLICT" });
 	expect((await f.catalog.fileReviews([identity.fileId]))[0]).toMatchObject({
 		decision: "rejected",
@@ -569,7 +537,7 @@ test("shutdown while resolving a verified file prevents late catalog publication
 		sources,
 	);
 	await expect(
-		ingestion.ingest("fixture:anime:1", 3, file, controller.signal),
+		ingestEpisode(ingestion, 3, file, controller.signal),
 	).rejects.toMatchObject({ name: "AbortError" });
 	expect(publish).not.toHaveBeenCalled();
 });

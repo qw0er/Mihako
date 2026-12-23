@@ -20,7 +20,6 @@ import {
 import type { ReviewItem } from "../../../src/modules/catalog/public.js";
 import { createTrackingModule } from "../../../src/modules/tracking/create.js";
 import { fixtureIdentities } from "../../support/metadata-identities.js";
-import { openMigrationDatabase } from "../../support/migration-database.js";
 
 const mediaId = "bangumi:anime:42";
 const account = { id: 7, nickname: "Bangumi viewer", username: "viewer" };
@@ -414,36 +413,6 @@ test("confirmation switches provider across restart and recovers partial writes 
 	} finally {
 		await tracking.close();
 		db.close();
-		await rm(directory, { recursive: true, force: true });
-	}
-});
-
-test("migration preserves an AniList connection from the singleton schema", async () => {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-tracking-upgrade-"));
-	try {
-		const raw = openMigrationDatabase(directory, 23);
-		try {
-			raw.exec(`
-				INSERT INTO tracking_connection (id, generation, account_id, account_name, credential_id, state, checked_at)
-				VALUES (1, 'old-generation', 'anilist:7', 'AniList viewer', 'old-credential', 'connected', 123);
-			`);
-		} finally {
-			raw.close();
-		}
-		const upgraded = ApplicationDatabase.open(directory);
-		try {
-			expect(upgraded.tracking.get()).toEqual({
-				providerKey: "anilist",
-				account: { id: "anilist:7", name: "AniList viewer" },
-				generation: "old-generation",
-				credentialId: "old-credential",
-				state: "connected",
-				checkedAt: 123,
-			});
-		} finally {
-			upgraded.close();
-		}
-	} finally {
 		await rm(directory, { recursive: true, force: true });
 	}
 });

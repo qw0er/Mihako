@@ -185,7 +185,6 @@ export async function fixture(
 			repository: database.preparation,
 			profiles,
 			preparedMediaDir: join(dataDir, "prepared-media"),
-			legacyPreparedMediaDir: join(dataDir, "cache", "prepared-media"),
 			logger,
 			policy: {
 				...preparationPolicy,

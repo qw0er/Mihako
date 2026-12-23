@@ -1,9 +1,8 @@
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test, vi } from "vitest";
 import { PreparedMediaFiles } from "../../../../src/modules/media/artifacts/files.js";
 import { preparationPolicy } from "../../../../src/modules/media/preparation/policy.js";
-import * as filesystem from "../../../../src/platform/filesystem.js";
 import { DomainError } from "../../../../src/shared/errors.js";
 
 import {
@@ -22,7 +21,7 @@ setupTestLifecycle();
 test("publication moves the validated output into the prepared cache", async () => {
 	const f = await fixture();
 	const files = new PreparedMediaFiles(join(f.dataDir, "prepared-media"));
-	await files.initialize([], preparationPolicy.minimumFreeBytes);
+	await files.initialize([]);
 	const output = join(f.dataDir, "validated-output");
 	await writeFile(output, "video", { flush: true });
 	const id = "a".repeat(64);
@@ -267,88 +266,4 @@ test("periodic cleanup preserves copies on file access errors and skips an unini
 	vi.spyOn(f.library.sources, "hasSnapshot", "get").mockReturnValue(false);
 	await vi.advanceTimersByTimeAsync(preparationPolicy.cleanupIntervalMs);
 	expect(open).not.toHaveBeenCalled();
-});
-
-test("migrates registered legacy copies and preserves unrelated files", async () => {
-	const f = await fixture();
-	const ready = await completed(
-		f,
-		await taskId(f.preparation.create(await f.input())),
-	);
-	const artifactId = required(ready.artifactId);
-	const directory = join(f.dataDir, "prepared-media");
-	const previous = join(f.dataDir, "cache", "prepared-media");
-	await mkdir(previous, { recursive: true });
-	await rename(
-		join(directory, `${artifactId}.media`),
-		join(previous, `${artifactId}.media`),
-	);
-	await writeFile(join(previous, "keep.txt"), "keep");
-
-	await f.restart();
-	expect((await f.preparation.get(ready.id)).playbackAvailability).toBe(
-		"ready",
-	);
-	await expect(
-		readFile(join(previous, `${artifactId}.media`)),
-	).rejects.toMatchObject({ code: "ENOENT" });
-	await expect(readFile(join(previous, "keep.txt"), "utf8")).resolves.toBe(
-		"keep",
-	);
-});
-
-test("cross-device migration preserves the disk reserve and recovers interrupted copies", async () => {
-	const f = await fixture();
-	const ready = await completed(
-		f,
-		await taskId(f.preparation.create(await f.input())),
-	);
-	const id = required(ready.artifactId);
-	const artifact = required(f.database.preparation.artifact(id));
-	const legacy = join(f.dataDir, "cache", "legacy-migration");
-	const files = new PreparedMediaFiles(
-		join(f.dataDir, "migration-target"),
-		undefined,
-		legacy,
-	);
-	const destination = files.path(id);
-	const pending = `${destination}.migration-pending`;
-	const source = join(legacy, `${id}.media`);
-	const contents = await readFile(
-		join(f.dataDir, "prepared-media", `${id}.media`),
-	);
-	await mkdir(legacy, { recursive: true });
-	await writeFile(source, contents);
-	const move = filesystem.renameFile;
-	vi.spyOn(filesystem, "renameFile").mockImplementation(async (from, to) => {
-		if (from === source)
-			throw Object.assign(new Error("Cross-device rename"), { code: "EXDEV" });
-		await move(from, to);
-	});
-	const reserve = 1024;
-	const free = vi
-		.spyOn(files, "availableBytes")
-		.mockResolvedValue(artifact.sizeBytes + reserve - 1);
-	await expect(files.initialize([artifact], reserve)).rejects.toThrow(
-		"Insufficient space",
-	);
-	expect(await readFile(source)).toEqual(contents);
-	await expect(readFile(destination)).rejects.toMatchObject({ code: "ENOENT" });
-
-	await writeFile(pending, "partial copy");
-	free.mockResolvedValue(artifact.sizeBytes + reserve);
-	await expect(files.initialize([artifact], reserve)).resolves.toEqual(
-		new Set([id]),
-	);
-	expect(await readFile(destination)).toEqual(contents);
-	await expect(readFile(source)).rejects.toMatchObject({ code: "ENOENT" });
-	await expect(readFile(pending)).rejects.toMatchObject({ code: "ENOENT" });
-
-	await writeFile(source, contents);
-	free.mockResolvedValue(0);
-	await expect(files.initialize([artifact], reserve)).resolves.toEqual(
-		new Set([id]),
-	);
-	expect(await readFile(destination)).toEqual(contents);
-	await expect(readFile(source)).rejects.toMatchObject({ code: "ENOENT" });
 });

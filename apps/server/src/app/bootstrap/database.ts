@@ -1,10 +1,10 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { workKey, workReference } from "@anishelf/contracts/references";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { migrate } from "drizzle-orm/better-sqlite3/migrator";
+import { readMigrationFiles } from "drizzle-orm/migrator";
 import type { Logger } from "pino";
 import {
 	type AcquisitionStore,
@@ -37,14 +37,49 @@ import type { DeepReadonly } from "../../shared/policy.js";
 import { createMappingStore } from "../composition/id-mapping.js";
 
 import * as schema from "../schema.js";
-import {
-	copyLegacyInspections,
-	createStagedLegacyCache,
-	openCacheDatabase,
-	stageLegacyCacheRow,
-	writeStagedLegacyCache,
-} from "./cache-database.js";
+import { openCacheDatabase } from "./cache-database.js";
 import { startRetention } from "./retention.js";
+
+const databaseVersion = 2;
+const migrationConfig = {
+	migrationsFolder: fileURLToPath(
+		new URL("../../../migrations/", import.meta.url),
+	),
+};
+
+function isFreshStore(connection: Database.Database): boolean {
+	const version = connection.pragma("user_version", { simple: true });
+	const empty = !connection
+		.prepare("SELECT 1 FROM sqlite_schema LIMIT 1")
+		.get();
+	if (version === 0 && empty) return true;
+	if (
+		version === databaseVersion &&
+		connection
+			.prepare(
+				"SELECT 1 FROM sqlite_schema WHERE type='table' AND name='__drizzle_migrations'",
+			)
+			.get()
+	) {
+		const applied = connection
+			.prepare("SELECT hash, created_at FROM __drizzle_migrations ORDER BY id")
+			.all() as { hash: string; created_at: number }[];
+		// A valid prefix allows newer releases to append migrations.
+		const expected = readMigrationFiles(migrationConfig);
+		if (
+			applied.length &&
+			applied.every(
+				(row, i) =>
+					row.hash === expected[i]?.hash &&
+					row.created_at === expected[i]?.folderMillis,
+			)
+		)
+			return false;
+	}
+	throw new Error(
+		"Unsupported database format or migration history. Existing files were preserved.",
+	);
+}
 
 const databaseBusyTimeoutMs = 5000;
 
@@ -144,109 +179,26 @@ export class ApplicationDatabase {
 	): ApplicationDatabase {
 		let cache: Database.Database | undefined;
 		try {
-			const schemaVersion = connection.pragma("user_version", { simple: true });
-			const existingTables = connection
-				.prepare(
-					"SELECT count(*) AS count FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
-				)
-				.get() as { count: number };
-			if (
-				(schemaVersion !== 0 && schemaVersion !== 1) ||
-				(existingTables.count > 0 && schemaVersion !== 1)
-			)
-				throw new Error(
-					"Unsupported database format. This application requires a new relational database; existing files were preserved.",
-				);
-			if (existingTables.count === 0)
-				connection.pragma("auto_vacuum = INCREMENTAL");
+			const fresh = isFreshStore(connection);
+			if (fresh) connection.pragma("auto_vacuum = INCREMENTAL");
 			connection.pragma("foreign_keys = ON");
 			connection.pragma(`busy_timeout = ${databaseBusyTimeoutMs}`);
 			connection.pragma("journal_mode = WAL");
 			connection.pragma("synchronous = FULL");
 			const store = drizzle(connection, { schema });
-			// LEGACY_COMPAT(sqlite-migration-udfs): Migration-only identity and backfill functions for SQL migrations 0002, 0019, and 0027.
-			connection.function("anishelf_work_key", (provider: string, id: string) =>
-				workKey({ provider, mediaType: "anime", id }),
-			);
-			connection.function(
-				"anishelf_provider",
-				(key: string) => workReference(key).provider,
-			);
-			connection.function(
-				"anishelf_provider_id",
-				(key: string) => workReference(key).id,
-			);
-			const splits: { workId: string; entries: number }[] = [];
-			connection.function(
-				"anishelf_identity_split",
-				(workId: string, entries: number) => {
-					splits.push({ workId, entries });
-					return 1;
-				},
-			);
-			let acquisitionBackfill:
-				| { claims: number; transfers: number; files: number }
-				| undefined;
-			connection.function(
-				"anishelf_acquisition_backfilled",
-				(claims: number, transfers: number, files: number) => {
-					acquisitionBackfill = { claims, transfers, files };
-					return 1;
-				},
-			);
-			cache = openCacheDatabase(cacheDir, logger);
-			// LEGACY_COMPAT(cache-legacy-inspections): Copy legacy inspections out of the main DB before migration 0033 drops the table.
-			try {
-				copyLegacyInspections(cache, connection, logger);
-			} catch (error) {
-				cache.close();
-				cache = openCacheDatabase(undefined, logger);
-				logger?.warn(
-					{ event: "database.inspections_copy_deferred", err: error },
-					"The disk cache could not import its legacy inspections.",
-				);
-				copyLegacyInspections(cache, connection, logger);
-			}
-			const stagedLegacyCache = createStagedLegacyCache();
-			connection.function(
-				"anishelf_stage_legacy_cache",
-				(bucket: string, payload: string) =>
-					stageLegacyCacheRow(stagedLegacyCache, bucket, payload),
-			);
-			connection.pragma("foreign_keys = OFF");
-			migrate(store, {
-				migrationsFolder: fileURLToPath(
-					new URL("../../../migrations/", import.meta.url),
-				),
-			});
-			try {
-				writeStagedLegacyCache(cache, stagedLegacyCache, logger);
-			} catch (error) {
-				cache.close();
-				cache = openCacheDatabase(undefined, logger);
-				logger?.warn(
-					{ event: "database.legacy_cache_copy_deferred", err: error },
-					"The disk cache could not import its legacy cache data.",
-				);
-				writeStagedLegacyCache(cache, stagedLegacyCache, logger);
-			}
-			if (splits.length)
-				logger?.info(
-					{
-						event: "external_works.identities_split",
-						works: splits,
-						count: splits.length,
-					},
-					"Historical cross-source identities split.",
-				);
-			connection.pragma("foreign_keys = ON");
+			migrate(store, migrationConfig);
 			if ((connection.pragma("foreign_key_check") as unknown[]).length)
 				throw new Error("Database schema contains invalid foreign keys.");
-			if (acquisitionBackfill)
+			if (fresh) {
+				if (connection.pragma("integrity_check", { simple: true }) !== "ok")
+					throw new Error("Database failed integrity check.");
+				connection.pragma(`user_version = ${databaseVersion}`);
 				logger?.info(
-					{ event: "acquisition.claims_migrated", ...acquisitionBackfill },
-					"Historical downloads migrated to episode claims and managed transfers.",
+					{ event: "database.initialized", schemaVersion: databaseVersion },
+					"Initialized the application database.",
 				);
+			}
+			cache = openCacheDatabase(cacheDir, logger);
 			return new ApplicationDatabase(
 				connection,
 				cache,
@@ -300,7 +252,7 @@ export function openDatabase(
 		logger.info(
 			{
 				event: "database.ready",
-				schemaVersion: 1,
+				schemaVersion: databaseVersion,
 				busyTimeoutMs: databaseBusyTimeoutMs,
 			},
 			"Relational database is ready.",

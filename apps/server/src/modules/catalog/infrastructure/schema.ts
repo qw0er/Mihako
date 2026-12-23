@@ -111,10 +111,8 @@ export const catalogReviews = sqliteTable(
 			enum: ["pending", "confirmed", "rejected"],
 		}).notNull(),
 		decisionOrigin: text("decision_origin", {
-			enum: ["manual", "identification", "acquisition", "legacy"],
-		})
-			.notNull()
-			.default("legacy"),
+			enum: ["manual", "identification", "acquisition"],
+		}),
 		acquisition: text("acquisition", {
 			mode: "json",
 		}).$type<AcquisitionProvenance>(),
@@ -122,6 +120,10 @@ export const catalogReviews = sqliteTable(
 		identificationFingerprint: text("identification_fingerprint"),
 	},
 	(table) => [
+		check(
+			"catalog_reviews_origin",
+			sql`(${table.decision} = 'pending' AND ${table.decisionOrigin} IS NULL) OR (${table.decision} <> 'pending' AND ${table.decisionOrigin} IS NOT NULL AND ${table.decisionOrigin} IN ('manual','identification','acquisition'))`,
+		),
 		check("catalog_reviews_available_0", sql`${table.available} IN (0, 1)`),
 		check("catalog_reviews_revision_0", sql`${table.revision} >= 0`),
 		check(

@@ -110,24 +110,22 @@ export class CompletedDownloadIngestion {
 				selection: files.map(observation),
 			},
 		);
+		if (!item.acceptedTarget)
+			throw new DownloadError("release_evidence_changed");
 		const outcome = await this.context.options.ingestion.ingest(
 			item.workKey,
 			item.episode,
 			identity,
 			this.context.signal,
-			...(item.acceptedTarget
-				? [
-						{
-							intentId: item.id,
-							candidateId: item.candidateId,
-							title: item.title,
-							hash: item.hash,
-							transfer: item.transfer,
-							target: item.acceptedTarget,
-							warnings: [],
-						},
-					]
-				: []),
+			{
+				intentId: item.id,
+				candidateId: item.candidateId,
+				title: item.title,
+				hash: item.hash,
+				transfer: item.transfer,
+				target: item.acceptedTarget,
+				warnings: [],
+			},
 		);
 		if (
 			item.destination.connectionGeneration !==

@@ -1,9 +1,6 @@
-import { createHash } from "node:crypto";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { workKey, workReference } from "@anishelf/contracts/references";
-import Database from "better-sqlite3";
 import pino from "pino";
 import { afterEach, expect, test, vi } from "vitest";
 import { ApplicationDatabase } from "../../../src/app/bootstrap/database.js";
@@ -16,7 +13,6 @@ import type { MetadataProvider } from "../../../src/modules/metadata/ports.js";
 import { MetadataError } from "../../../src/modules/metadata/public.js";
 import { AnimeLibraryQueries } from "../../../src/queries/library/application/library.js";
 import { createHttpApp } from "../../support/http.js";
-import { openMigrationDatabase } from "../../support/migration-database.js";
 
 const logger = pino({ enabled: false });
 const cleanup: (() => Promise<void>)[] = [];
@@ -161,63 +157,6 @@ test("missing schedules and relations are unavailable content, not source-specif
 			hasNextPage: false,
 		});
 		expect(f.metadata.snapshot(result.snapshotId).data).toEqual(result.data);
-	}
-});
-
-test("upgrading the old identity registry preserves UUIDs exactly", async () => {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-identity-upgrade-"));
-	cleanup.push(() => rm(directory, { recursive: true, force: true }));
-	const raw = new Database(join(directory, "anishelf.sqlite"));
-	raw.pragma("user_version = 1");
-	raw.function("anishelf_work_key", (provider: string, id: string) =>
-		workKey({ provider, mediaType: "anime", id }),
-	);
-	raw.function(
-		"anishelf_provider",
-		(key: string) => workReference(key).provider,
-	);
-	raw.function("anishelf_provider_id", (key: string) => workReference(key).id);
-	const journal = JSON.parse(
-		await readFile(
-			new URL("../../../migrations/meta/_journal.json", import.meta.url),
-			"utf8",
-		),
-	) as { entries: { tag: string; when: number; idx: number }[] };
-	raw.exec(
-		"CREATE TABLE __drizzle_migrations(id INTEGER PRIMARY KEY AUTOINCREMENT, hash TEXT NOT NULL, created_at NUMERIC)",
-	);
-	for (const entry of journal.entries.filter((entry) => entry.idx <= 13)) {
-		const sql = await readFile(
-			new URL(`../../../migrations/${entry.tag}.sql`, import.meta.url),
-			"utf8",
-		);
-		raw.exec(sql);
-		raw
-			.prepare("INSERT INTO __drizzle_migrations(hash,created_at) VALUES (?,?)")
-			.run(createHash("sha256").update(sql).digest("hex"), entry.when);
-	}
-	const id = "00112233-4455-4677-8899-aabbccddeeff";
-	raw
-		.prepare(
-			"INSERT INTO metadata_references(id,provider,provider_id) VALUES (?,?,?)",
-		)
-		.run(id, "anilist", "10");
-	raw.close();
-	const database = ApplicationDatabase.open(directory);
-	try {
-		expect(
-			database.identity.identify({
-				provider: "anilist",
-				mediaType: "anime",
-				id: "10",
-			}),
-		).toBe(id);
-		expect(database.identity.identity(id)).toBe(id);
-		expect(database.identity.references(id)).toEqual([
-			{ provider: "anilist", mediaType: "anime", id: "10" },
-		]);
-	} finally {
-		database.close();
 	}
 });
 
@@ -399,189 +338,6 @@ test("metadata.providers() exposes capabilities.name for third-party providers w
 		expect((await search("unknown")).statusCode).toBe(400);
 	} finally {
 		await app.close();
-	}
-});
-
-test.each([false, true])(
-	"migration splits historical associations and preserves canonical local identity (secondary canonical: %s)",
-	async (secondaryCanonical) => {
-		const directory = await mkdtemp(join(tmpdir(), "anishelf-split-"));
-		cleanup.push(() => rm(directory, { recursive: true, force: true }));
-		const raw = openMigrationDatabase(directory, 18);
-		const connection = {
-			providerKey: "anilist",
-			generation: "generation",
-			account: { id: "anilist:7", name: "Fixture" },
-			credentialId: "existing-credential",
-			state: "connected" as const,
-			checkedAt: 1,
-		};
-		raw
-			.prepare(`
-			INSERT INTO tracking_connection (id, generation, account_id, account_name, credential_id, state, checked_at)
-			VALUES (1, ?, ?, ?, ?, ?, ?)
-		`)
-			.run(
-				connection.generation,
-				connection.account.id,
-				connection.account.name,
-				connection.credentialId,
-				connection.state,
-				connection.checkedAt,
-			);
-		const operation: import("../../../src/modules/tracking/domain/operation.js").TrackingOperation =
-			{
-				id: "pending-update",
-				accountId: "anilist:7",
-				mediaId: "anilist:anime:10",
-				origin: "manual-detail",
-				commandId: "existing-command",
-				intentAt: 1,
-				target: null,
-				decisionReason: null,
-				revision: 1,
-				baseline: null,
-				desired: { progress: 3 },
-				state: "pending",
-				remote: null,
-				attempt: null,
-				attempts: 0,
-				retryAt: null,
-				error: null,
-				updatedAt: 1,
-			};
-		raw
-			.prepare(`
-			INSERT INTO tracking_operations (
-				id, account_id, media_id, origin, command_id, intent_at, revision, state, desired_progress,
-				target_present, baseline_present, remote_present, attempt_present, attempt_baseline_present, attempts, updated_at
-			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 3, 0, 0, 0, 0, 0, 0, ?)
-		`)
-			.run(
-				operation.id,
-				operation.accountId,
-				operation.mediaId,
-				operation.origin,
-				operation.commandId,
-				operation.intentAt,
-				operation.revision,
-				operation.state,
-				operation.updatedAt,
-			);
-		raw
-			.prepare(
-				"INSERT INTO tracking_commands (account_id, command_id, operation_id, revision) VALUES (?, ?, ?, ?)",
-			)
-			.run(
-				operation.accountId,
-				operation.commandId,
-				operation.id,
-				operation.revision,
-			);
-		const canonical = secondaryCanonical ? "bangumi-old" : "anilist-old";
-		raw
-			.prepare(
-				"INSERT INTO metadata_references (id,work_id,provider,provider_id) VALUES (?,?,?,?)",
-			)
-			.run("anilist-old", canonical, "anilist", "10");
-		raw
-			.prepare(
-				"INSERT INTO metadata_references (id,work_id,provider,provider_id) VALUES (?,?,?,?)",
-			)
-			.run("bangumi-old", canonical, "bangumi", "20");
-		const data = { historical: "immutable" };
-		raw
-			.prepare(
-				"INSERT INTO metadata_snapshots(id,key,kind,fetched_at,expires_at,accessed_at,failure_present,data) VALUES ('history','project:history','detail',1,2,1,0,?)",
-			)
-			.run(JSON.stringify(data));
-		raw.exec(
-			"INSERT INTO catalog_works(id,revision,created_at,updated_at) VALUES ('local',7,1,2)",
-		);
-		raw
-			.prepare(
-				"INSERT INTO catalog_provider_links(work_id,metadata_work_id,snapshot_id) VALUES ('local',?,'history')",
-			)
-			.run(canonical);
-		raw.exec(
-			"INSERT INTO metadata_pins(snapshot_id,owner_id) VALUES ('history','local')",
-		);
-		raw.close();
-		let secondary: string | undefined;
-		for (let pass = 0; pass < 2; pass++) {
-			const db = ApplicationDatabase.open(directory);
-			try {
-				expect(
-					db.identity.identify({
-						provider: "anilist",
-						mediaType: "anime",
-						id: "10",
-					}),
-				).toBe(canonical);
-				const second = db.identity.identify({
-					provider: "bangumi",
-					mediaType: "anime",
-					id: "20",
-				});
-				expect(second).not.toBe(canonical);
-				if (!secondaryCanonical) expect(second).toBe("bangumi-old");
-				if (secondary) expect(second).toBe(secondary);
-				secondary = second;
-				expect(db.catalog.link("local")?.reference.id).toBe(canonical);
-				expect(db.tracking.get()).toEqual(connection);
-				expect(db.trackingOperations.list("anilist:7")).toEqual([operation]);
-				expect(
-					db.trackingOperations.command("anilist:7", "existing-command"),
-				).toBeUndefined();
-				const metadata = await createMetadataModule({
-					dataDir: directory,
-					store: db.metadata,
-					bindIdentity: createIdentityModule(db.identity),
-					providers: [
-						provider("anilist", "10").api,
-						provider("bangumi", "20").api,
-					],
-					defaultProvider: "anilist",
-					artworkHosts: [],
-					logger,
-				});
-				try {
-					expect(metadata.current({ id: canonical })?.data).toMatchObject({
-						provider: "anilist",
-						description: null,
-					});
-				} finally {
-					await metadata.close();
-				}
-				expect(db.metadata.get("history")?.data).toEqual(data);
-				expect(db.identity.references(canonical)).toEqual([
-					{ provider: "anilist", mediaType: "anime", id: "10" },
-				]);
-			} finally {
-				db.close();
-			}
-		}
-	},
-);
-
-test("invalid historical identity groups reject migration atomically", async () => {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-invalid-split-"));
-	cleanup.push(() => rm(directory, { recursive: true, force: true }));
-	const raw = openMigrationDatabase(directory, 18);
-	raw.exec(
-		"INSERT INTO metadata_references VALUES ('dangling','bangumi','20','missing')",
-	);
-	raw.close();
-	expect(() => ApplicationDatabase.open(directory)).toThrow();
-	const verify = new Database(join(directory, "anishelf.sqlite"));
-	try {
-		expect(
-			verify
-				.prepare("SELECT work_id FROM metadata_references WHERE id='dangling'")
-				.get(),
-		).toEqual({ work_id: "missing" });
-	} finally {
-		verify.close();
 	}
 });
 

@@ -165,7 +165,7 @@ export interface DownloadIngestion {
 		episode: number,
 		identity: SourceIdentity,
 		signal: AbortSignal,
-		provenance?: AcquisitionProvenance,
+		provenance: AcquisitionProvenance,
 		guard?: AcquisitionCommitGuard,
 	): Promise<"available" | "review">;
 }

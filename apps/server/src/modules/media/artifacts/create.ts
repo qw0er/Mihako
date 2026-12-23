@@ -9,9 +9,8 @@ import type {
 export function createArtifactFiles(
 	directory: string,
 	logger: Logger,
-	legacyDirectory?: string,
 ): FileApi {
-	return new PreparedMediaFiles(directory, logger, legacyDirectory);
+	return new PreparedMediaFiles(directory, logger);
 }
 export function createArtifacts(context: ArtifactContext): ArtifactApi {
 	return new PreparationArtifacts(context);

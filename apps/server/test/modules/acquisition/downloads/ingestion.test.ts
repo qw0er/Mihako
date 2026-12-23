@@ -321,6 +321,23 @@ test("accepted target survives restart and is supplied to ingestion without re-s
 		expect.objectContaining({ intentId: item.id, target: accepted }),
 	);
 });
+test("missing target evidence prevents publication without a receipt", async () => {
+	const f = await fixture();
+	await f.configure();
+	await f.authorize();
+	await f.worker.tick();
+	const item = f.db.acquisitionDownloads.episodeIntent(key, 3);
+	if (!item) throw Error("Missing claim");
+	expect(
+		f.db.acquisitionDownloads.saveIntent({ ...item, acceptedTarget: null }),
+	).toBe(true);
+	f.complete();
+	await f.worker.tick();
+	expect(f.ingestion.ingest).not.toHaveBeenCalled();
+	expect(f.worker.activity(key).items[0]).toMatchObject({
+		error: "release_evidence_changed",
+	});
+});
 test("a failed metadata pin rolls back a new reservation", async () => {
 	const f = await fixture();
 	await f.configure();

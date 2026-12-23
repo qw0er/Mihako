@@ -1,7 +1,7 @@
 # Mihako rename and clean database baseline
 
 **Target** v4.0.0, fresh installations only. P0 records the pre-refactor
-snapshot. P1–P7 are pending.
+snapshot. P1 and P2 complete. P3–P7 are pending.
 
 ## Scope and release contract
 
@@ -81,28 +81,114 @@ P0 makes no changes to runtime code, schemas or external services.
 
 ## P1 — Audit the target schema and domain states
 
-- [ ] Inventory the current 40 SQL migrations (`0000` through `0039_local_tracking`)
-      and Drizzle metadata. Refresh this count at implementation time. Build a
-      reference database with the old code and inspect its schema and initialization
-      behavior. Identify SQL-only indexes, triggers, constraints, seed data and
-      backfills that the TypeScript schema alone may omit.
-- [ ] Review persistent historical states before freezing the target schema.
-      Trace catalog `decisionOrigin: "legacy"` and acquisition
-      `candidateId: "legacy"` through writers, readers, contracts and tests.
-      Replace still-needed fallback behavior with explicit current semantics.
-      Keep unknown provenance explicit. Never invent a manual decision
-      or a candidate ID. Document intentional schema differences.
-- [ ] Reconcile `apps/server/src/app/schema.ts` and module schemas with the
-      target. Keep disposable cache and Desktop offline schemas separate. If a
-      required invariant is missing, correct the schema or initialization owner
-      before proceeding.
+- [x] Inventory the SQL chain, metadata, startup invariants and empty-store data.
+- [x] Compare a migrated reference database to a clean Drizzle Kit projection.
+- [x] Trace both historical labels and specify their replacement semantics.
 
-**Exit** Record the reference schema and intentional differences in a reviewable
-comparison using synthetic databases. Resolve missing invariants before generation.
+### Evidence and reproduction
+
+Audited at `676a8cb8`. Only the two planning documents differ from the P0
+reference. All experiments used a disposable archive of the P0 commit and
+synthetic stores. The generated audit projection is disposable.
+
+1. Install the locked dependencies in the archive. From the repository root
+   run the following twice to exercise creation and restart.
+
+   ```sh
+   node_modules/.bin/tsx -e 'import {ApplicationDatabase as D} from "./apps/server/src/app/bootstrap/database.ts"; D.open("refdb", undefined, undefined, null).close()'
+   ```
+
+2. In a separate disposable copy with an empty migrations output, run
+   `npm run db:generate --workspace @anishelf/backend -- --name audit`.
+   Apply that folder using the Drizzle better-sqlite3 migrator on an empty
+   in-memory connection. This isolates schema generation from app bootstrap.
+3. Compare the main store only. Inspect `sqlite_master`, normalize quoting and
+   whitespace, compare `table_xinfo` by column name, `foreign_key_list` and
+   `index_list` by definition, and review differing DDL manually. Exclude
+   SQLite internal statistics, autoindexes and the separate cache databases.
+
+| Observation | Migrated reference | Generated projection |
+| --- | --- | --- |
+| SQL files / journal entries / snapshots | 40 / 40 / 35 | 1 / 1 / 1 |
+| Application tables plus Drizzle ledger | 31 + 1 | 31 + 1 |
+| Explicit indexes / views / triggers | 35 / 0 / 1 | 35 / 0 / 0 |
+| Application rows after initialization | 0 | 0 |
+| `user_version` | 1 | 0 |
+| `integrity_check` / `foreign_key_check` | ok / no violations | ok / no violations |
+
+The journal covers `0000_relational_schema` through `0039_local_tracking`.
+Snapshot files 0017–0021 are absent. The SQL chain ran successfully twice
+against the same store with 40 ledger rows after restart. Preserve history in
+Git and generate a new snapshot from the schema in P2. No repair of old
+snapshots or seed replay is required. Identity splits, acquisition backfills
+and inspection transfers operate on historical records only.
+
+Column names, types, nullability, defaults, primary keys, foreign keys and
+explicit index definitions agree. Seven tables differ in physical column order
+after historical additions (`acquisition_subscriptions`, `acquisition_transfers`,
+`acquisition_transfer_files`, `acquisition_transfer_file_targets`,
+`playback_progress`, `tracking_connection`, `tracking_operations`). Accept the
+generated order and use named columns. The eighth DDL difference moves
+`prepared_info` from a column check to an equivalent table check on
+`prepared_artifacts.info`. Keep null and valid JSON accepted and reject malformed
+JSON. No other missing checks or SQL-only indexes were found.
+
+### Target decisions for the baseline change
+
+**Database identity.** Migration 0000 sets `user_version = 1`. The current
+[bootstrap](../../apps/server/src/app/bootstrap/database.ts) rejects a nonempty
+version-zero database on restart. A generated migration alone would therefore
+break the second launch. Reserve version 2 for the new durable store. Accept
+only a genuinely empty version-zero store for initialization. On reopen verify
+the new marker and expected baseline ledger before writes. Reject version 1,
+unknown stores and mismatched ledgers before WAL or migration changes. Set
+the marker in bootstrap after successful initialization and integrity checks,
+before exposing the connection. Fail closed on interrupted initialization.
+Keep the cache fingerprint independent. Preserve incremental auto-vacuum
+before table creation, WAL, full synchronization, busy timeout and foreign-key
+enforcement. Report the actual version in the ready log.
+
+**Decision timestamp.** Migration 0037 recreates `catalog_review_decision_time`
+from 0034. A rolled-back synthetic update confirmed that it overwrites an
+explicit timestamp with second-resolution time on a decision transition.
+The [catalog repository](../../apps/server/src/modules/catalog/infrastructure/repository.ts)
+already writes `Date.now()` on decisions and the schema supplies an insertion
+timestamp. Keep the repository as the sole update owner and omit the trigger.
+Verify decision writes update the timestamp, while availability refresh and
+unchanged scan upserts preserve it. No custom migration SQL is needed.
+
+**Review origin.** A fresh pending scan explicitly writes `legacy` and the
+column also defaults to that value. The repository returns it through the
+domain record and optional contract field. Acquisition resolution distinguishes
+manual, identification and acquisition origins. Use SQL NULL for a pending
+review with no decision and omit the optional field in the public response.
+Remove the default and legacy literal together across schema, model and
+contract. Preserve prior origins on rescan and require an explicit known origin
+for a resolved decision. Test manual rejection, automatic identification,
+acquisition confirmation and rescan stability. Retire the old migration fixture
+only with the old chain.
+
+**Acquisition receipt.** The single-file importer captures a missing target
+when the port supports it, then conditionally passes provenance. Manifest
+import already supplies provenance and a commit guard. Direct ingestion tests
+also omit provenance. [Download ingestion](../../apps/server/src/app/workflows/download-ingestion.ts)
+then synthesizes an intent hash and a fake candidate. The catalog uses intent
+identity to reconcile prior associations. Require real provenance at the
+ingestion port and implementation. Capture the target before association and
+fail explicitly if unavailable. Preserve warnings, guard checks and idempotency.
+Update test doubles and direct calls in `acquisition-ingestion.test.ts` to
+use explicit receipts. Cover missing target and repeated import of one intent.
+
+**Exit** The comparison and target decisions are recorded. Apply schema and
+bootstrap changes atomically with P2 to keep the old chain runnable until then.
 
 ## P2 — Generate the new durable database baseline
 
-- [ ] In the implementation branch replace the old migration directory and
+- [x] Implement the four P1 decisions before freezing the new baseline.
+      Cover version rejection, restart, decision timestamps, pending origins
+      and real acquisition receipts. Keep the new Drizzle output and its
+      application changes in the same review.
+- [x] In the implementation branch replace the old migration directory and
       snapshots as a unit, with the frozen revision retained for recovery.
       Generate the first migration from an empty output directory using
       `apps/server/drizzle.config.ts` before renaming the workspace.
@@ -111,21 +197,37 @@ comparison using synthetic databases. Resolve missing invariants before generati
 npm run db:generate --workspace @anishelf/backend -- --name initial
 ```
 
-- [ ] Review generated SQL, journal and snapshot together. Never hand-write durable
+- [x] Review generated SQL, journal and snapshot together. Never hand-write durable
       migration SQL or journal entries. Run generation again and expect no changes.
       Use `@mihako/backend` for subsequent migrations after P4.
-- [ ] In the same change retire the three migration and storage shims listed in P3.
+- [x] In the same change retire the three migration and storage shims listed in P3.
       Update bootstrap checks, fixtures and migration tests. Preserve safeguards
       against foreign or unsupported databases. Detect incompatible nonempty stores
       before initialization or migration writes, including an old database renamed
       to the new filename. Fail clearly without modifying it.
-- [ ] Compare fresh and reference databases using SQLite schema metadata, foreign
+- [x] Compare fresh and reference databases using SQLite schema metadata, foreign
       keys, indexes, checks and default values. Exercise initial startup, restart,
       transaction failure, cache recreation and a disposable follow-up migration.
       Verify integrity and confirm no historical backfill functions are required.
 
 **Exit** A fresh installation and second startup pass on the generated baseline.
 All schema differences are explained. The old store remains untouched.
+
+### P2 verification
+
+- Generated `0000_initial` and its metadata with Drizzle Kit. A second run found
+  no changes. The store retains 31 business tables and 35 explicit indexes.
+  Relative to P1 the only additional table difference is the nullable catalog
+  origin and its decision consistency check. The timestamp trigger is absent.
+- Opened a copy of the format-1 reference with the new bootstrap. Startup
+  rejected it and the database file checksum remained unchanged.
+- In a disposable copy, generated an additive column migration with Drizzle Kit.
+  The ledger advanced from one row to two, integrity and foreign keys passed,
+  and a restart kept two rows. Adding a required column without a default to
+  a populated table failed as intended. The row and previous schema survived
+  and the ledger stayed at two. Neither probe ships.
+- Retired the three database and storage shims below. P3 owns the four remaining
+  registry entries.
 
 ## P3 — Retire legacy behavior
 

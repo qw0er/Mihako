@@ -1,16 +1,9 @@
 # Persistence
 
-SQLite and Drizzle remain the persistence mechanisms. The initial migration
-`0000_relational_schema` creates the original 78 business tables.
-`0001_snapshot_payloads` replaces thirteen metadata collection tables and detail
-columns with a JSON projection and adds durable media inspections.
-`0002_anime_work_information` centralizes current work summaries and removes
-the Catalog and per-account Tracking description copies.
-`0037_storage_separation` separates rebuildable caches and ephemeral runtime state
-from durable data: the main database (`anishelf.sqlite`) now has **30 durable business tables**,
-while the independent disposable cache database (`cache.sqlite`) has **13 cache tables**.
-Drizzle’s journal is infrastructure.
-SQLite `user_version = 1` identifies this supported database family.
+The Drizzle baseline `0000_initial` creates 31 application tables in
+`anishelf.sqlite`. The migration ledger is separate from those tables.
+SQLite `user_version = 2` identifies this database family. The disposable
+`cache.sqlite` uses its own fingerprint and can be rebuilt independently.
 
 Generate all durable schema migrations (`apps/server/migrations/*.sql`,
 `apps/server/migrations/meta/*_snapshot.json`, and `meta/_journal.json`) via Drizzle Kit
@@ -129,19 +122,21 @@ payloads, rather than moving them into a differently named text/blob column.
 
 ## Initialization and Failure Handling
 
-An empty database applies committed migrations transactionally. Existing format-1
-installations apply `0001_snapshot_payloads` once. This upgrade reconstructs ordered
-metadata payloads, preserves snapshot IDs, failure metadata, pins and Catalog
-foreign keys, then removes obsolete metadata tables. Foreign-key enforcement is
-suspended only around migration table rebuilding and restored before integrity
-checking and repository construction. Normal operation enforces foreign keys.
+A version-zero store must have an empty schema. Initialize it using incremental
+auto-vacuum, WAL and full synchronization. Keep foreign keys enabled during
+migration. Check foreign keys after migration and run the integrity check on
+first initialization before setting the format marker. A nonempty unmarked
+store is rejected even after an interrupted initialization.
 
-The `0002` upgrade first seeds account/local summaries and then selects complete
-detail snapshots in fetched-time order. Migration-scoped identity functions preserve
-encoded opaque provider IDs, including Unicode, slashes and colons. It removes the
-two obsolete title tables and descriptive columns from Catalog/Tracking only after
-seeding their replacement. Existing local IDs/revisions, episodes, decisions,
-snapshot IDs/pins, tracking progress, commands and Acquisition records survive.
+On restart the ledger must be a nonempty prefix of the packaged migrations
+in order, matching both timestamps and SQL hashes. Keep committed SQL immutable
+and use LF line endings. Apply outstanding migrations transactionally.
+Earlier database families require a separate installation and data directory.
+
+Pending catalog reviews store a null origin. Resolved reviews record manual,
+identification or acquisition provenance. Repository decision writes maintain
+millisecond timestamps. Ordinary availability refreshes preserve them.
+
 `metadata_works.detail_snapshot_id` references the current complete document;
 Catalog metadata links retain their confirmation evidence. The current summary is
 a Metadata-owned query index, not another independently refreshed business copy.
@@ -153,8 +148,6 @@ existing records are preserved. `database.ready` logs readiness and
 `database.unavailable` reports a startup-blocking failure without private payloads.
 Back up a stopped installation before upgrading. Older executables require their
 matching database backup. See [Database Migrations and Backups](../guide/operations.md#database-migrations-and-backups).
-
-The O24 migrations import media inspections into `cache.sqlite`, discard rebuildable artwork indexes and tracking list rows, and retire the old subtitle tables. The main database keeps viewing history, metadata evidence with pins or durable references and pending work. See [Storage Layout and Migration](persistent-data.md#7-migration-and-rollout-plan).
 
 ## Tracking Persistence and Submission
 
@@ -206,10 +199,8 @@ metadata, recognition, task specifications, observations and sessions. It compar
 every declared table's columns with the initialized database and checks primary keys,
 foreign keys and the deliberate metadata, summary-title, inspection and acquisition-selection JSON documents. Additional fixtures reject
 invalid state/singleton/version/size values and verify that unsupported-format
-rejection preserves existing data. `metadata-migration.test.ts` starts from the previous schema and verifies ordered
-payloads, booleans, nulls, provider identities, snapshot pins, references and repeated
-startup. `anime-work-information.test.ts` verifies opaque-identity migration, deleted duplicate
-columns, account isolation, partial/detail precedence and immediate shared summary
+rejection preserves existing data. `database.test.ts` covers ledger checks and
+decision timestamps. `anime-work-information.test.ts` verifies account isolation, partial/detail precedence and immediate shared summary
 updates without mapping revision changes. `anime-detail.test.ts` covers combined
 HTTP reads, provider failure and account generation fencing. Inspection tests verify
 restart reuse, version invalidation and cleanup.
@@ -233,33 +224,14 @@ explicit diagnostics reads return it.
 
 ### Project metadata identities
 
-Migrations `0013`–`0015` introduced permanent project identities and converted Catalog
-references. Migration `0019_isolated_external_works` removes historical cross-source
-identity groups. It validates canonical membership and one entry per provider before
-changing records, then splits each group in the migration transaction. Invalid identity
-registries stop the upgrade without changing the existing records.
+Each provider identity has its own work ID. A unique work-ID index prevents
+multiple references from sharing a project identity.
 
-The first entry ordered by provider and provider ID retains the group's canonical ID
-and Catalog links. Other entries regain their registered IDs; if a secondary entry's
-old ID was the canonical ID now assigned to the primary entry, it receives a new UUID.
-Each row then has `work_id = id`, enforced by a unique work-ID index. Runtime code
-has no merge or alias-resolution operation. Split groups and counts are logged after
-successful migration.
+### Prepared media
 
-Current project summaries are rebuilt from each independent source index. If source
-detail evidence was evicted, migration creates stale source-only details from the
-source summary, leaving unsupported fields empty; missing source summaries receive
-an explicit source/ID placeholder. A later refresh replaces this incomplete evidence.
-Old combined snapshots, artwork evidence, pins and local confirmation records remain
-unchanged. They are retained history, never interpreted as current source payloads.
-AniList credentials, remote entries, queued updates, command deduplication and local
-playback history are preserved.
-
-
-Migration `0016_prepared_media_descriptions` adds `prepared_artifacts.info` as a
-nullable JSON probe snapshot with a validity constraint. It preserves existing
-rows, files and histories. New publication stores the validated output inspection;
-old copies recover it once on demand. Ordered source audio provenance remains in
+`prepared_artifacts.info` stores a nullable JSON probe snapshot with a validity
+constraint. Publication stores the validated output inspection.
+Ordered source audio provenance remains in
 the immutable preparation snapshot and is paired with the actual output stream
 order by the prepared-media catalog. Playback does not inspect execution settings.
 Completed copies retain their original facts when encoding profiles change.

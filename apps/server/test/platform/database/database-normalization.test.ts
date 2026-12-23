@@ -543,7 +543,7 @@ test("persists all normalized aggregates, preserves ordered children and survive
 	}
 });
 
-test.each([0, 2])(
+test.each([0, 1, 2, 3])(
 	"rejects an unsupported database format %s without changing its records",
 	async (version) => {
 		const directory = await mkdtemp(join(tmpdir(), "anishelf-unsupported-"));

@@ -71,7 +71,7 @@ export interface ReviewItem {
 		title: string;
 		mappingStatus: "resolved" | "pending";
 	};
-	decisionOrigin?: "manual" | "identification" | "acquisition" | "legacy";
+	decisionOrigin?: "manual" | "identification" | "acquisition";
 	acquisition?: AcquisitionProvenance | null;
 	decision: "pending" | "confirmed" | "rejected";
 	reason: string | null;

@@ -141,7 +141,6 @@ const review = Type.Object({
 			Type.Literal("manual"),
 			Type.Literal("identification"),
 			Type.Literal("acquisition"),
-			Type.Literal("legacy"),
 		]),
 	),
 	acquisition: Type.Optional(

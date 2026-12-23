@@ -27,7 +27,6 @@ export function createPreparationApplication(options: {
 		| DeepReadonly<TranscodeProfile[]>
 		| (() => DeepReadonly<TranscodeProfile[]>);
 	preparedMediaDir: string;
-	legacyPreparedMediaDir?: string;
 	logger: Logger;
 	probe: (path: string) => Promise<MediaInfo>;
 	policy?: DeepReadonly<PreparationPolicy>;
@@ -39,11 +38,7 @@ export function createPreparationApplication(options: {
 			options.repository,
 			options.sources,
 			options.processing,
-			createArtifactFiles(
-				options.preparedMediaDir,
-				options.logger,
-				options.legacyPreparedMediaDir,
-			),
+			createArtifactFiles(options.preparedMediaDir, options.logger),
 			options.profiles,
 			policy,
 			options.logger,
@@ -79,10 +74,9 @@ export function createPreparationApplication(options: {
 export async function initializePreparationModule(
 	preparation: PreparationApplication,
 	logger: Logger,
-): Promise<boolean> {
+): Promise<void> {
 	try {
 		await preparation.initialize();
-		return true;
 	} catch (error) {
 		logger.warn(
 			{
@@ -91,6 +85,5 @@ export async function initializePreparationModule(
 			},
 			"Media preparation is unavailable.",
 		);
-		return false;
 	}
 }

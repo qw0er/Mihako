@@ -156,7 +156,9 @@ export class CatalogRepository implements CatalogStore {
 			available: row.review.available,
 			revision: row.review.revision,
 			decision: row.review.decision,
-			decisionOrigin: row.review.decisionOrigin,
+			...(row.review.decisionOrigin
+				? { decisionOrigin: row.review.decisionOrigin }
+				: {}),
 			acquisition: row.review.acquisition,
 			reason: row.review.reason,
 			evidence: result.evidence,
@@ -455,7 +457,7 @@ export class CatalogRepository implements CatalogStore {
 					available: true,
 					revision: (previous?.revision ?? 0) + 1,
 					decision,
-					decisionOrigin: previous?.decisionOrigin ?? "legacy",
+					decisionOrigin: previous?.decisionOrigin ?? null,
 					acquisition: previous?.acquisition ?? null,
 					reason: previous?.reason ?? null,
 					identificationFingerprint,
@@ -819,7 +821,7 @@ export class CatalogRepository implements CatalogStore {
 				decision,
 				decisionAt: Date.now(),
 				reason,
-				decisionOrigin: origin,
+				decisionOrigin: decision === "pending" ? null : origin,
 				acquisition,
 				revision: revision + 1,
 			})

@@ -226,38 +226,26 @@ Moving the main database to `synchronous = NORMAL` under WAL can lose recently a
 
 ## 7. Migration and Rollout Plan
 
-All changes upgrade forward-compatibly without breaking existing installations. Downgrades to older executables require restoring a pre-upgrade `anishelf.sqlite` backup (per [Database Design](database-design.md#initialization-and-failure-handling)).
+### 7.1 Fresh installation
 
-### 7.1 Concrete Migration Rules
-
-| Item | Upgrade Behavior |
-| --- | --- |
-| `dataDir/cache/metadata-artwork/`, `dataDir/cache/media-processing/` | Rebuild in `cacheDir`. After prepared-media migration, remove only recognized artwork files and abandoned job workspaces within these named legacy directories. Remove directories only when empty. |
-| `dataDir/cache/prepared-media/` | Migrate registered artifacts into the fixed `<dataDir>/prepared-media/` directory before orphan reconciliation or worker startup. Use the publication and recovery rules below. |
-| `acquisition/jackett-bootstrap.json` | Automatically migrated into `acquisition/jackett.json` (`bootstrap` and `configured` fields) and deleted once migrated. |
-| `acquisition/source-cooldowns.json` | Retired; upstream cooldowns are maintained purely in memory. |
-| `media_inspections` | One-time `ATTACH DATABASE` copy from `anishelf.sqlite` into `cache.sqlite` during upgrade before dropping the table from `anishelf.sqlite`. |
-| `metadata_snapshots`, `metadata_works`, `acquisition_feeds*`, `acquisition_sources.snapshot`, `acquisition_candidates`, `acquisition_source_downloads` | Staged from `anishelf.sqlite` during migration `0037_storage_separation` and flushed into `cache.sqlite` once the main migration commits, before dropping the legacy tables/columns from `anishelf.sqlite`. |
-| `metadata_artwork`, `tracking_list_cache*`, retired `subtitle_*` | Earlier migrations dropped these tables. Artwork and tracking list snapshots live in `cache.sqlite`. |
-| `auth_sessions`, `media_access_links`, `metadata_pins`, `catalog_operations*`, `catalog_reviews_result_*`, `tracking_commands`, `acquisition_request_commands` | Dropped from `anishelf.sqlite` in migration `0037_storage_separation`; runtime equivalents live in memory (or `catalog_review_results` in `cache.sqlite`). |
-| Deployment templates (`compose.yaml`, Quadlet) | Default container `ANISHELF_CACHE_DIR` to `/var/cache/anishelf`. Existing unedited Compose files keep working seamlessly; updated templates add an optional `anishelf-cache:/var/cache/anishelf` volume. |
+Use a new data directory for the format-2 baseline. Startup does not transfer
+inspection rows, stage historical caches, move prepared files or delete retired
+directories. See [Database Design](database-design.md#initialization-and-failure-handling).
 
 ### 7.2 Prepared Media Publication and Recovery
 
 For new jobs, keep scratch files in the processing workspace and write the final temporary output on the prepared-media filesystem. Check free space and preserve the configured reserve on every filesystem that receives output. Validate and sync the output, atomically rename it to the artifact filename, sync the destination directory, then expose the artifact to readers.
 
-Use the same publication rules during migration. For a cross-device move, keep the source while copying into a private temporary file on the destination filesystem. Verify the registered size and copied contents, sync the file, rename it and sync its directory before removing the source. On restart, recognize an already published, verified destination and finish the interrupted move. Preserve the source on a conflicting destination, insufficient space or verification failure. Log the artifact ID, stage and outcome so a retry can resume before reconciliation.
-
 ### 7.3 Phased Implementation Order
 
 1. **Phase 0 — Measure the baseline.** Use the same library, machine and workload for cold startup, completed scan, single-file update and concurrent cover requests. Record elapsed time and peak and settled server RSS, JavaScript heap and external buffer usage. Include a large-library run to capture the transient allocation when the resource index copies its maps for a small update. Record library size, concurrency, transaction count and WAL bytes written during a fixed playback session.
-2. **Phase 1 — Separate storage and verify recovery.** Introduce `StorageLayout`, the fixed prepared-media directory, and the disposable database. Migrate inspections, artwork and prepared files under the rules above. Redirect desktop Chromium disk cache and update Compose and Quadlet templates. Run the upgrade and cache-clear acceptance checks before enabling further optimizations.
+2. **Phase 1 — Separate storage and verify recovery.** Introduce `StorageLayout`, the fixed prepared-media directory, and the disposable database. Verify cache recreation and durable storage separation on a fresh profile.
 3. **Phase 2 — Apply retention and bounded caching.** Implement the retention rules in Section 2, including expiration sweeps and removal of retired subtitle tables. Move eligible tracking, metadata, review-result, feed, and candidate caches into `cache.sqlite`, and move ephemeral sessions, command receipts, pins, cooldowns, and diagnostics strictly to memory.
 4. **Phase 3 — Tune measured hot paths.** Implement memory-first hot-read LRU caches (`media_inspections`, `metadata-artwork`, `metadata_works`, `tracking_list_snapshots`), write-behind batching for `playback_progress`, immediate terminal cleanup for `playback_completions` and manual `.torrent` blobs, artwork compression, HTTP validators and compression, Workbox limits, desktop offline DB WAL, and browser key migration.
 
 ### 7.4 Upgrade and Cache-Clear Acceptance
 
-- Upgrade an existing installation with prepared copies, pending operations and unknown files in legacy storage. Verify playback through existing artifact IDs and preservation of the unknown files. Exercise separate cache and data filesystems during ordinary preparation. Interrupt a cross-device migration during copying and again after publication. Retry with insufficient destination space, then restore space and confirm recovery.
+- Restart with prepared copies and pending operations. Verify playback through existing artifact IDs and preservation of unrelated files. Exercise separate cache and data filesystems during ordinary preparation.
 - Stop the backend, remove its disposable cache directory, then restart. Verify credentials, device sessions, library associations, viewing history, prepared copies, and pending operations survive. Verify catalog queries fall back gracefully and rebuild metadata snapshots, artwork, feeds, tracking lists, and media inspections on demand.
 - Exercise confirmed cache corruption, lock contention, a read-only cache directory and a full disk separately. Verify that only confirmed corruption triggers replacement and that diagnostic logs identify the failure and recovery action.
 

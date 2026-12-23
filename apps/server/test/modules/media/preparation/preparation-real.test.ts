@@ -3,7 +3,6 @@ import {
 	mkdir,
 	mkdtemp,
 	readFile,
-	rename,
 	rm,
 	stat,
 	writeFile,
@@ -52,7 +51,7 @@ function required<T>(value: T | null | undefined): T {
 		throw new Error("Missing fixture value");
 	return value;
 }
-test("real prepared media, history and credentials survive legacy migration and cache clearing", async (context) => {
+test("real prepared media, history and credentials survive restart and cache clearing", async (context) => {
 	const tools = MediaTools.create();
 	const [ffmpegStatus, ffprobeStatus] = await Promise.all([
 		tools.toolStatus("ffmpeg"),
@@ -419,13 +418,6 @@ test("real prepared media, history and credentials survive legacy migration and 
 		const legacy = join(dataDir, "cache", "prepared-media");
 		await mkdir(legacy, { recursive: true });
 		await writeFile(join(legacy, "keep.txt"), "operator file");
-		for (const task of tasks) {
-			const filename = `${task.artifactId}.media`;
-			await rename(
-				join(layout.preparedMediaDir, filename),
-				join(legacy, filename),
-			);
-		}
 		const deviceToken = "s".repeat(43);
 		const startBackendForStorage = () =>
 			startBackend({

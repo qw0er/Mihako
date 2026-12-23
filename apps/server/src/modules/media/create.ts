@@ -6,7 +6,6 @@ import {
 	validateMediaToolPolicy,
 } from "@anishelf/media-tools/policy";
 import type { Logger } from "pino";
-import { cleanupLegacyCaches } from "../../platform/legacy-cache.js";
 import { defaultSortingPolicy } from "../../shared/sorting.js";
 import type { ResourcesApi } from "../resources/public.js";
 import type { SystemApi } from "../system/public.js";
@@ -147,11 +146,6 @@ export async function createMediaModule(options: {
 		repository: database.preparation,
 		profiles: () => configuration.transcodeProfiles,
 		preparedMediaDir: configuration.deployment.preparedMediaDir,
-		legacyPreparedMediaDir: join(
-			configuration.deployment.dataDir,
-			"cache",
-			"prepared-media",
-		),
 		planning,
 		processing,
 		logger,
@@ -162,8 +156,7 @@ export async function createMediaModule(options: {
 		logger,
 		policy: { subtitles: policy.subtitles, library: policy.library },
 	});
-	if (await initializePreparationModule(preparation, logger))
-		await cleanupLegacyCaches(configuration.deployment.dataDir, logger);
+	await initializePreparationModule(preparation, logger);
 	const assets = new MediaAssetsApplication({
 		inspection,
 		preparation,

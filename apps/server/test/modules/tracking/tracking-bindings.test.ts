@@ -19,7 +19,6 @@ import type {
 	TrackingApi,
 	TrackingListSnapshot,
 } from "../../../src/modules/tracking/public.js";
-import { openMigrationDatabase } from "../../support/migration-database.js";
 
 const logger = pino({ level: "silent" });
 const cleanupDirs: string[] = [];
@@ -61,11 +60,9 @@ function anilistStatus(): TrackingStatus {
 }
 
 describe("TrackingBindingService", () => {
-	test("migrates from 0037 to 0038 and preserves durable tracking_bindings", () => {
+	test("preserves tracking bindings across restart", () => {
 		const dir = mkdtempSync(join(tmpdir(), "anishelf-w13-migration-"));
 		cleanupDirs.push(dir);
-		const legacy = openMigrationDatabase(dir, 36);
-		legacy.close();
 
 		const db = ApplicationDatabase.open(dir);
 		databases.push(db);
@@ -77,8 +74,11 @@ describe("TrackingBindingService", () => {
 			createdAt: 100,
 			updatedAt: 100,
 		});
+		db.close();
+		const reopened = ApplicationDatabase.open(dir);
+		databases.push(reopened);
 		expect(
-			db.trackingBindings.get("bangumi:anime:400602", "anilist"),
+			reopened.trackingBindings.get("bangumi:anime:400602", "anilist"),
 		).toMatchObject({
 			targetMediaId: "anilist:anime:154587",
 			episodeOffset: 12,

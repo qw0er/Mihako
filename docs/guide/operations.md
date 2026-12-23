@@ -145,7 +145,9 @@ log lines, credentials, session cookies or CSRF tokens in reports.
 
 ## Database migrations and backups
 
-Startup migrates `<dataDir>/anishelf.sqlite`. A failure preserves data and blocks
+Start with a fresh data directory for database format 2. Earlier databases
+cannot be upgraded in place. Within format 2, startup applies pending migrations
+to `<dataDir>/anishelf.sqlite`. A failure preserves data and blocks
 startup. Stop Backend and back up the complete app data before upgrading; include
 optional service state for a full-stack backup. Copy SQLite WAL files too; protect
 credentials and ownership.
