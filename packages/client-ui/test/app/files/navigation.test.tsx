@@ -434,7 +434,7 @@ test("a failed background file search preserves cached results and offers retry"
 	await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
 });
 
-test("compact navigation groups file and review destinations under Manage", async () => {
+test("compact navigation groups playback history, files and review under Manage", async () => {
 	const match = window.matchMedia.bind(window);
 	const spy = vi
 		.spyOn(window, "matchMedia")
@@ -459,7 +459,11 @@ test("compact navigation groups file and review destinations under Manage", asyn
 		expect(
 			main.parentElement?.querySelector('a[href="/subscriptions"]'),
 		).toBeTruthy();
-		expect(main.parentElement?.querySelectorAll("a")).toHaveLength(4);
+		expect(nav.queryByRole("link", { name: "History" })).toBeNull();
+		expect(
+			page.getByRole("link", { name: "Playback history" }).getAttribute("href"),
+		).toBe("/history");
+		expect(page.queryByRole("link", { name: "Offline cache" })).toBeNull();
 		fireEvent.click(page.getByRole("link", { name: "Files" }));
 		await waitFor(() =>
 			expect(
