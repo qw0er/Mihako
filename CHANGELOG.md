@@ -1,5 +1,30 @@
 # Changelog
 
+## 4.0.0
+
+Anishelf is now **Mihako**. This release introduces a new desktop identity,
+a cat-in-a-box icon and a fresh database baseline.
+
+### Breaking changes
+
+- **Install Mihako separately.** Version 4 cannot upgrade a previous database.
+  Keep your previous installation and backups intact. Never mount an old
+  application volume or point Mihako at an existing data directory.
+- Desktop uses a new profile and update channel. Download the first Mihako
+  package manually. Add your media folders again, reconnect tracking accounts
+  and configure your preferences. Previous progress and subscriptions are
+  not imported automatically.
+- For self-hosting, start with fresh app, cache and service volumes. Use
+  matching `ghcr.io/qw0er/mihako-backend:4.0.0` and
+  `ghcr.io/qw0er/mihako-web:4.0.0` images and `MIHAKO_*` environment variables.
+  Stop the previous stack before reusing media paths. Never share a writable
+  media directory or downloader session between active stacks.
+- If you use the manual MyAnimeList Pages callback, register
+  `https://qw0er.github.io/Mihako/mal-callback.html` before reconnecting.
+
+See the [desktop guide](https://github.com/qw0er/Mihako/blob/v4.0.0/apps/desktop/README.md)
+and [deployment guide](https://github.com/qw0er/Mihako/blob/v4.0.0/docs/guide/deployment.md).
+
 ## 3.4.0
 
 ### Added

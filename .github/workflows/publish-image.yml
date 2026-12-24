@@ -313,6 +313,10 @@ jobs:
           pattern: desktop-*
           merge-multiple: true
 
+      - name: Generate desktop checksums
+        working-directory: ${{ runner.temp }}/desktop
+        run: sha256sum mihako-desktop-* > SHA256SUMS
+
       - name: Publish GitHub Release after images and desktop packages
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

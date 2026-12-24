@@ -159,6 +159,12 @@ Open `http://localhost:3000` (or your server IP and port). Read the one-time ini
 
 Requires Linux, rootless Podman with Quadlet, cgroup v2, and a systemd user session. Run all Podman and `systemctl --user` commands as the same non-root account.
 
+On minimal Debian 13 installations, install the rootless networking tools
+alongside Podman. The default Netavark setup tested here used `passt`,
+`nftables` and `aardvark-dns`. If the target starts but the backend stays
+inactive, inspect `journalctl --user -u mihako-backend.service`. A missing
+`nft` executable prevents network setup before the application starts.
+
 ### Dedicated user
 
 An administrator can create a dedicated service account and enable lingering so services run after logout/reboot:
@@ -218,6 +224,10 @@ Backend mounts `/data/media` read-write (`:rw`) in Docker Compose and rootless P
 | Bundled qBittorrent | New installations connect automatically; view WebUI credentials in **Settings → qBittorrent** |
 | External qBittorrent | Save credentials, test connection, then save and validate the destination |
 | Bundled Jackett | Connects from shared configuration; [select sites](jackett-setup.md) |
+
+Mihako enables selective file downloads for qBittorrent Web API 2.11.9 or
+newer. If season-pack selection is unavailable on an external client, check
+its Web API version and enable a separate incomplete directory.
 
 Completed downloads use `/data/media` and incomplete files use `/data/incomplete`. External downloaders must map completed paths to the same files visible to Backend. After changing downloader credentials, update **Settings** and revalidate the destination. Existing configurations are never reset by initialization.
 

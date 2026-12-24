@@ -1,9 +1,8 @@
 # Mihako rename and clean database baseline
 
 **Target** v4.0.0, fresh installations only. P0 records the pre-refactor
-snapshot. P1–P3 complete. P4 implemented with native installation and removal
-checks outstanding. P5 implementation and local validation are complete.
-Live container checks remain in P6 and external changes in P7.
+snapshot. P1–P5 are implemented. P6 passed on Linux x64. Windows and macOS
+native checks, ARM64 validation and the P7 cutover remain open.
 
 ## Scope and release contract
 
@@ -289,9 +288,10 @@ current-format coverage and no active registry entry.
       Keep historical release facts accurate. Review UI against the design system.
 - [x] Verify Linux autostart registration and removal in an isolated AppImage
       profile with a pre-existing Anishelf startup entry.
-- [ ] Complete native installation and removal checks on Windows, macOS and Linux
-      during P6. Verify Windows and macOS autostart and confirm that uninstallers
-      preserve old profiles using disposable fixtures.
+- [x] Verify native DEB installation, autostart and removal on Linux with a
+      disposable previous profile and startup entry.
+- [ ] Verify Windows and macOS installation, autostart and removal with the
+      same preservation checks. Verify native RPM installation separately.
 - [x] Match `mihako-desktop-<version>-<arch>.<ext>` across packaging, CI and
       update detection. Exercise each platform's architecture spelling and verify
       a manual installation path for the first Mihako release.
@@ -348,10 +348,8 @@ The Backend and website builds passed.
 
 **Remaining validation**
 
-- [ ] P6 must confirm Docker image builds, fresh named volumes, health, restart
-      and removal in the new CI job. Exercise reconfiguration and live rootless
-      Quadlet lifecycle separately. Docker was unavailable locally and Podman
-      could not set up its user namespace. No live containers were started.
+- [x] P6 ran the deployment CI commands in a disposable Debian VM and tested
+      live rootless Quadlet. See the P6 results for the scope of each test.
 - [ ] Before P7 changes, capture the actual private endpoint and registration
       overrides. Verify GHCR access and visibility, published tags and labels,
       downloads, Pages and real provider authorization after cutover. No domain,
@@ -371,19 +369,80 @@ git grep -in anishelf
 git ls-files | grep -i anishelf
 ```
 
-- [ ] Record results for static checks, unit, deployment, installer, web and
+- [x] Record results for static checks, unit, deployment, installer, web and
       Desktop E2E suites. Run package and container smoke tests separately.
-- [ ] Review every residual match. Allow both planning documents, historical changelogs and
+- [x] Review every residual match. Allow both planning documents, historical changelogs and
       explicit transition notices. Require zero runtime references and old
       tracked filenames. A grep exit status of 1 means no matches.
-- [ ] Test empty and populated libraries, manual matching, resume, offline playback,
+- [x] Test empty and populated libraries, manual matching, resume, offline playback,
       tracking, disabled subscriptions, cache rebuild and repeated startup.
       Confirm failure paths produce actionable logs without secrets.
+
+### P6 results
+
+Tested commit `5b3519a7e6166d8d708a846c7de33ffd3a7d85b2` on Linux x64 with
+Node 26.13.1 and npm 12.2.3. Tests and builds used separate clean clones of
+the same commit, locked dependencies and disposable profiles. The source
+checkout and both clones had no tracked changes after the checks.
+
+| Check | Result |
+| --- | --- |
+| Static checks and builds | Clean installs, Biome, module boundaries, Knip, workspace type checks, all workspace builds and `git diff --check` passed. |
+| Regular tests | 20 architecture, 42 installer and 5 service bootstrap tests passed. Vitest reported 2,283 passed and 10 skipped. |
+| Additional integrations | All six opt-in Caddy TLS tests passed. The live qBittorrent season-pack test passed with the LinuxServer 5.3.1 image and synthetic files. Three Windows-only filesystem tests remain unexecuted. |
+| Web E2E | 13 passed, including first root setup, library scans, Local tracking, manual mapping at two widths, progress recovery and next-episode playback. |
+| Desktop E2E | 3 passed, including tray and close behavior plus cached video and sidecar playback after restarting without the server. |
+| Data and logging | Tests covered subscription gating, manual pauses, disabled subscriptions, tracking, durable state after cache corruption and redaction of credentials. A container rejected a malformed public origin, named the invalid setting and omitted the synthetic credential. |
+| Name audit | All 75 matching lines were reviewed at the tested commit. Only the two planning documents, historical changelog and history document matched. Zero other tracked files and zero tracked paths matched. |
+
+### Linux packaging and deployment
+
+- Electron Builder produced the x86_64 AppImage, amd64 DEB and x86_64 RPM
+  using the locally available Electron 45.6.1 runtime. Both extracted AppImage
+  and DEB launched with the bundled backend at `mihako://desktop/`. Verified
+  RPM metadata. Installed the DEB in a disposable Debian 13 VM, launched it
+  under Xvfb, toggled autostart and removed it. The synthetic prior profile
+  and startup entry survived removal.
+- The host lacked Docker and could not create a rootless Podman namespace.
+  A disposable KVM guest ran the deployment job from `check.yml` with Docker
+  26.1.5 and Compose 2.26.1. Both images built locally. The first run was
+  interrupted by temporary storage pressure. After reclaiming space, a fresh
+  run passed with new volumes, UID/GID 1000, API health, database creation,
+  cache persistence across container recreation and volume preservation on
+  removal. This was a local run of the workflow commands.
+- Rootless Podman 5.4.2 used the same images under a systemd user session.
+  Installing the missing networking tools resolved an initial Netavark
+  startup failure. Verified the Quadlet target, API readiness after startup
+  and restart, cache persistence and removal preserving volumes.
+- Both installer lifecycles passed with real engines, including a port change
+  from 3131 to 3132, health checks, cache retention and removal. Only the
+  image pull commands were replaced with checks for the locally built images
+  because the testing tags have not been published. Both engines retained
+  their app and cache volumes after removal. The VM was shut down afterward.
+- The stock Debian qBittorrent 5.1.0 did not advertise the API capability
+  required by the selective-file test. Use Web API 2.11.9 or newer for this
+  feature. The live test used an isolated downloader and a simulated indexer.
+
+### Release gates
+
+- The P6 candidate reported `3.4.0`. Before tagging, set the release version,
+  synchronize the lockfile, add the breaking-change notes and rerun validation
+  on the exact release commit. At P6 the release notes command rejected
+  `v4.0.0` because its changelog section was missing.
+- Confirm native Windows and macOS packages, Windows-only tests, RPM installation
+  and ARM64 containers on their target platforms. Verify live providers,
+  Jackett, the published installer, registry permissions and public pulls
+  against the final endpoints. External publication and personal data migration
+  remain separate.
 
 **Exit** Record platform coverage, outstanding issues and release blockers.
 Do not mark an untested platform or live integration as verified.
 
 ## P7 — Release and verify the new identity
+
+- [x] Rename the repository to `qw0er/Mihako`, set the root and lockfile
+      version to 4.0.0 and verify release note extraction. Publish SHA-256
+      checksums alongside the desktop packages through the tag workflow.
 
 - [ ] Coordinate the GitHub rename, Pages deployment, provider settings and
       package publication. Verify new links and callbacks with test accounts.
