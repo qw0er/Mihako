@@ -126,3 +126,18 @@ test("shutdown flushes pending records without an explicit flush", async () => {
 	await instance.close();
 	expect((await records(instance.path))[0]?.event).toBe("pending");
 });
+
+test("shutdown drains file output while child loggers are still active", async () => {
+	const instance = await logging("debug");
+	const worker = instance.logger.child({ module: "media-tool" });
+	worker.debug({ event: "started" });
+
+	const closing = instance.close();
+	worker.debug({ event: "late_completion" });
+	await Promise.all([closing, instance.flush()]);
+	worker.debug({ event: "after_close" });
+
+	expect((await records(instance.path)).map((record) => record.event)).toEqual([
+		"started",
+	]);
+});

@@ -35,17 +35,26 @@ export class ApplicationLogging {
 			streams.push({ stream: process.stdout, level: "trace" });
 		if (config.destination !== "stdout") {
 			mkdirSync(dirname(config.path), { recursive: true });
-			this.file = createStream(basename(config.path), {
+			const file = createStream(basename(config.path), {
 				path: dirname(config.path),
 				size: `${config.rotation.maxSizeBytes}B`,
 				interval: config.rotation.interval,
 				maxFiles: config.rotation.maxFiles,
 				mode: 0o600,
 			});
-			this.file.on("error", () =>
+			this.file = file;
+			file.on("error", () =>
 				process.stderr.write("Logging file output failed.\n"),
 			);
-			streams.push({ stream: this.file, level: "trace" });
+			streams.push({
+				level: "trace",
+				stream: {
+					write(message) {
+						// In-flight callbacks can still log while the file drains.
+						if (file.writable) file.write(message);
+					},
+				},
+			});
 		}
 		this.logger = pino(
 			{
@@ -62,11 +71,11 @@ export class ApplicationLogging {
 		return new ApplicationLogging(config);
 	}
 	flush(): Promise<void> {
-		if (!this.file || this.file.destroyed) return Promise.resolve();
+		if (this.closing) return this.closing;
+		const file = this.file;
+		if (!file?.writable) return Promise.resolve();
 		return new Promise((resolve, reject) =>
-			this.file?.write("", (error: Error | null | undefined) =>
-				error ? reject(error) : resolve(),
-			),
+			file.write("", (error) => (error ? reject(error) : resolve())),
 		);
 	}
 	close(): Promise<void> {
