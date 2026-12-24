@@ -104,21 +104,21 @@ def read_single_quoted_env(env_file: Path, key: str) -> str | None:
 
 _KNOWN_UNITS = frozenset(
     {
-        "anishelf.network",
-        "anishelf.target",
-        "anishelf-app.volume",
-        "anishelf-cache.volume",
-        "anishelf-media.volume",
-        "anishelf-qbittorrent-connection.volume",
-        "anishelf-qbittorrent-config.volume",
-        "anishelf-qbittorrent-incomplete.volume",
-        "anishelf-jackett-config.volume",
-        "anishelf-backend.container",
-        "anishelf-web.container",
-        "anishelf-qbittorrent-init.container",
-        "anishelf-qbittorrent.container",
-        "anishelf-jackett-init.container",
-        "anishelf-jackett.container",
+        "mihako.network",
+        "mihako.target",
+        "mihako-app.volume",
+        "mihako-cache.volume",
+        "mihako-media.volume",
+        "mihako-qbittorrent-connection.volume",
+        "mihako-qbittorrent-config.volume",
+        "mihako-qbittorrent-incomplete.volume",
+        "mihako-jackett-config.volume",
+        "mihako-backend.container",
+        "mihako-web.container",
+        "mihako-qbittorrent-init.container",
+        "mihako-qbittorrent.container",
+        "mihako-jackett-init.container",
+        "mihako-jackett.container",
     }
 )
 
@@ -126,8 +126,10 @@ _KNOWN_UNITS = frozenset(
 def known_unit(name: str, stack: str) -> bool:
     """Match installer-owned unit names for the production or testing stack."""
 
-    if stack == "anishelf-test":
-        candidate = name.replace("anishelf-test", "anishelf", 1)
+    if stack == "mihako-test":
+        if not name.startswith("mihako-test"):
+            return False
+        candidate = name.replace("mihako-test", "mihako", 1)
     else:
         candidate = name
     return candidate in _KNOWN_UNITS
@@ -135,42 +137,42 @@ def known_unit(name: str, stack: str) -> bool:
 
 def unit_order(qbit: bool, jackett: bool, web: bool = True) -> list[str]:
     units = [
-        "anishelf.network",
-        "anishelf-app.volume",
-        "anishelf-cache.volume",
-        "anishelf-media.volume",
-        "anishelf-backend.container",
-        "anishelf.target",
+        "mihako.network",
+        "mihako-app.volume",
+        "mihako-cache.volume",
+        "mihako-media.volume",
+        "mihako-backend.container",
+        "mihako.target",
     ]
     if web:
-        units.append("anishelf-web.container")
+        units.append("mihako-web.container")
     if qbit:
         units.extend(
             [
-                "anishelf-qbittorrent-connection.volume",
-                "anishelf-qbittorrent-config.volume",
-                "anishelf-qbittorrent-incomplete.volume",
-                "anishelf-qbittorrent-init.container",
-                "anishelf-qbittorrent.container",
+                "mihako-qbittorrent-connection.volume",
+                "mihako-qbittorrent-config.volume",
+                "mihako-qbittorrent-incomplete.volume",
+                "mihako-qbittorrent-init.container",
+                "mihako-qbittorrent.container",
             ]
         )
     if jackett:
         units.extend(
             [
-                "anishelf-jackett-config.volume",
-                "anishelf-jackett-init.container",
-                "anishelf-jackett.container",
+                "mihako-jackett-config.volume",
+                "mihako-jackett-init.container",
+                "mihako-jackett.container",
             ]
         )
     return units
 
 
 def testing_unit_name(name: str) -> str:
-    if name == "anishelf.network":
-        return "anishelf-test.network"
-    if name == "anishelf.target":
-        return "anishelf-test.target"
-    return name.replace("anishelf-", "anishelf-test-", 1)
+    if name == "mihako.network":
+        return "mihako-test.network"
+    if name == "mihako.target":
+        return "mihako-test.target"
+    return name.replace("mihako-", "mihako-test-", 1)
 
 
 def unique_backup_path(directory: Path, suffix: str) -> Path:

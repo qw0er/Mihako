@@ -74,3 +74,39 @@ jobs:
             .temp/playwright-results/
             .temp/playwright-desktop-results/
           include-hidden-files: true
+
+  deployment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Validate Compose templates and build local images
+        run: |
+          docker compose --profile '*' config --quiet
+          docker compose -f deployment/templates/compose.yaml --profile '*' config --quiet
+          docker compose build backend web
+          for component in backend web; do
+            docker tag "localhost/mihako-$component:dev" "ghcr.io/qw0er/mihako-$component:testing"
+          done
+
+      - name: Verify fresh installer volumes, restart and removal
+        run: |
+          bundle="$RUNNER_TEMP/mihako-test"
+          python3 scripts/install.pyz install --engine docker --test --generate-only --deploy-dir "$bundle"
+          cd "$bundle"
+          docker compose up --pull never --wait --wait-timeout 150
+          curl -fsS http://127.0.0.1:3001/api/health
+          docker compose exec -T backend sh -ec '
+            test "$(id -u):$(id -g)" = 1000:1000
+            test -s /var/lib/mihako/mihako.sqlite
+            touch /var/cache/mihako/restart-check
+          '
+          docker compose down
+          docker compose up --pull never --wait --wait-timeout 150
+          docker compose exec -T backend test -f /var/cache/mihako/restart-check
+          cd "$GITHUB_WORKSPACE"
+          python3 scripts/install.pyz remove "$bundle"
+          docker volume inspect mihako-test-app mihako-test-cache >/dev/null

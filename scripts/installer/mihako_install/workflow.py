@@ -98,7 +98,7 @@ class Installer:
             if self.command == "remove":
                 self.remove_configuration()
                 return 0
-            inherit_configuration(self.args, self.existing["deploy_dir"])
+            inherit_configuration(self.args, self.existing["settings"])
 
         if self.args.managed_media:
             self.args.media = None
@@ -171,7 +171,7 @@ class Installer:
                     "Run rootless Quadlet as a non-root service user, not through sudo."
                 )
         else:
-            stack = "anishelf-test" if args.test else "anishelf"
+            stack = "mihako-test" if args.test else "mihako"
             test_mode = bool(args.test)
             engine, method = detect_engine(args.engine)
             deploy_dir = self._deployment_directory(args.deploy_dir, stack)
@@ -554,10 +554,10 @@ class Installer:
         if shared_memory.is_dir() and os.access(shared_memory, os.W_OK):
             log("Validating Compose configuration in memory-backed /dev/shm.")
             return tempfile.TemporaryDirectory(
-                prefix="anishelf-compose.", dir=str(shared_memory)
+                prefix="mihako-compose.", dir=str(shared_memory)
             )
         log("Validating Compose configuration in the system temporary directory.")
-        return tempfile.TemporaryDirectory(prefix="anishelf-compose.")
+        return tempfile.TemporaryDirectory(prefix="mihako-compose.")
 
     # ------------------------------------------------------------------
     # Startup

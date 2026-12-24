@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sys
 
-from anishelf_install.cli import main
+from mihako_install.cli import main
 
 if __name__ == "__main__":
     sys.exit(main())

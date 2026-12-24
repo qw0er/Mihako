@@ -1,5 +1,6 @@
 # Development stack: build from the current checkout.
 # For published images, use deployment/templates/compose.yaml or the README example.
+name: mihako-dev
 services:
   backend:
     image: localhost/mihako-backend:dev
@@ -141,16 +142,9 @@ services:
 
 volumes:
   mihako-cache:
-    name: mihako-cache
   mihako-app:
-    name: mihako-app
   mihako-media:
-    name: mihako-media
   qbittorrent-incomplete:
-    name: mihako-qbittorrent-incomplete
   qbittorrent-connection:
-    name: mihako-qbittorrent-connection
   qbittorrent-config:
-    name: mihako-qbittorrent-config
   jackett-config:
-    name: mihako-jackett-config

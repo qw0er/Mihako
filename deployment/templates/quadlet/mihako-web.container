@@ -1,19 +1,19 @@
 [Unit]
-PartOf=anishelf.target
-Description=Anishelf web
-Requires=anishelf-backend.service
-After=anishelf-backend.service
+PartOf=mihako.target
+Description=Mihako web
+Requires=mihako-backend.service
+After=mihako-backend.service
 
 [Container]
 # Pin the same release tag in Web and Backend.
-Image=ghcr.io/qw0er/anishelf-web:latest
-ContainerName=anishelf-web
-Network=anishelf.network
+Image=ghcr.io/qw0er/mihako-web:latest
+ContainerName=mihako-web
+Network=mihako.network
 UserNS=keep-id:uid=1000,gid=1000
 # Optional fixed external address; keep in sync with Backend.
-Environment=ANISHELF_PUBLIC_ORIGIN=
+Environment=MIHAKO_PUBLIC_ORIGIN=
 # Automatic multi-origin HTTPS uses explicitly trusted external proxies.
-Environment="ANISHELF_WEB_TRUSTED_PROXIES=127.0.0.1/32 ::1/128"
+Environment="MIHAKO_WEB_TRUSTED_PROXIES=127.0.0.1/32 ::1/128"
 # Host address:host port:container port. Keep container port 8080.
 # Change the host address to 0.0.0.0 for LAN access.
 PublishPort=127.0.0.1:3000:8080
@@ -24,4 +24,4 @@ TimeoutStartSec=900
 TimeoutStopSec=30
 
 [Install]
-WantedBy=anishelf.target
+WantedBy=mihako.target

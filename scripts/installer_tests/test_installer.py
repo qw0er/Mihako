@@ -1,4 +1,4 @@
-"""Tests for the stdlib-only Anishelf installer and its packaged artifact."""
+"""Tests for the stdlib-only Mihako installer and its packaged artifact."""
 
 from __future__ import annotations
 
@@ -25,12 +25,12 @@ ARTIFACT = SCRIPTS / "install.pyz"
 
 sys.path.insert(0, str(SOURCE))
 
-from anishelf_install import runtime
-from anishelf_install.assets import AssetSource
-from anishelf_install.config import Settings
-from anishelf_install.errors import InstallerError
-from anishelf_install.render import render_compose, render_quadlet
-from anishelf_install.validation import (
+from mihako_install import runtime
+from mihako_install.assets import AssetSource
+from mihako_install.config import Settings
+from mihako_install.errors import InstallerError
+from mihako_install.render import render_compose, render_quadlet
+from mihako_install.validation import (
     valid_image_tag,
     valid_ipv4,
     valid_origin,
@@ -41,10 +41,10 @@ from anishelf_install.validation import (
 
 def make_settings(**overrides) -> Settings:
     values = {
-        "deploy_dir": Path("/tmp/anishelf-test-deployment"),
+        "deploy_dir": Path("/tmp/mihako-test-deployment"),
         "engine": "docker",
         "method": "compose",
-        "stack": "anishelf",
+        "stack": "mihako",
         "test_mode": False,
         "image_tag": "latest",
         "bind_address": "127.0.0.1",
@@ -72,7 +72,7 @@ FAKE_COMMAND = textwrap.dedent(
             stream.write(json.dumps({
                 "name": name,
                 "args": args,
-                "tag": os.environ.get("ANISHELF_TAG"),
+                "tag": os.environ.get("MIHAKO_TAG"),
                 "profiles": os.environ.get("COMPOSE_PROFILES"),
             }) + "\\n")
 
@@ -132,7 +132,7 @@ class DockerPrivilegeTests(unittest.TestCase):
 class Fixture:
     def __init__(self, case: unittest.TestCase) -> None:
         self.case = case
-        self.directory = Path(tempfile.mkdtemp(prefix="anishelf-installer-test-")).resolve()
+        self.directory = Path(tempfile.mkdtemp(prefix="mihako-installer-test-")).resolve()
         self.bin = self.directory / "bin"
         self.home = self.directory / "home"
         self.config = self.directory / "config"
@@ -244,41 +244,41 @@ class RenderTests(unittest.TestCase):
 
     def test_backend_log_mounts_for_compose_and_quadlet(self) -> None:
         settings = make_settings(
-            deploy_dir=Path("/tmp/anishelf-test deployment"),
+            deploy_dir=Path("/tmp/mihako-test deployment"),
             test_mode=True,
             selinux_mode="Enforcing",
             log_destination="both",
         )
         compose = render_compose(self.compose_template, settings)
         quadlet = render_quadlet(
-            "anishelf-backend.container",
-            (TEMPLATES / "quadlet/anishelf-backend.container").read_text(),
+            "mihako-backend.container",
+            (TEMPLATES / "quadlet/mihako-backend.container").read_text(),
             settings,
         )
-        mount = "/tmp/anishelf-test deployment/logs:/var/log/anishelf:rw,z"
+        mount = "/tmp/mihako-test deployment/logs:/var/log/mihako:rw,z"
         self.assertIn(f'"{mount}"', compose)
         self.assertIn(f'Volume="{mount}"', quadlet)
-        self.assertIn("ANISHELF_LOG_DESTINATION: both", compose)
-        self.assertIn("Environment=ANISHELF_LOG_DESTINATION=both", quadlet)
-        self.assertIn("/var/log/anishelf/anishelf.log", compose)
-        self.assertIn("/var/log/anishelf/anishelf.log", quadlet)
+        self.assertIn("MIHAKO_LOG_DESTINATION: both", compose)
+        self.assertIn("Environment=MIHAKO_LOG_DESTINATION=both", quadlet)
+        self.assertIn("/var/log/mihako/mihako.log", compose)
+        self.assertIn("/var/log/mihako/mihako.log", quadlet)
         settings.log_path = "/tmp/custom logs/backend.log"
         quadlet = render_quadlet(
-            "anishelf-backend.container",
-            (TEMPLATES / "quadlet/anishelf-backend.container").read_text(),
+            "mihako-backend.container",
+            (TEMPLATES / "quadlet/mihako-backend.container").read_text(),
             settings,
         )
-        self.assertIn('Volume="/tmp/custom logs:/var/log/anishelf:rw"', quadlet)
-        self.assertIn('/var/log/anishelf/backend.log', quadlet)
+        self.assertIn('Volume="/tmp/custom logs:/var/log/mihako:rw"', quadlet)
+        self.assertIn('/var/log/mihako/backend.log', quadlet)
         settings.log_destination = "stdout"
         compose = render_compose(self.compose_template, settings)
-        self.assertIn("ANISHELF_LOG_DESTINATION: stdout", compose)
-        self.assertNotIn("ANISHELF_LOG_PATH", compose)
-        self.assertNotIn("/var/log/anishelf", compose)
+        self.assertIn("MIHAKO_LOG_DESTINATION: stdout", compose)
+        self.assertNotIn("MIHAKO_LOG_PATH", compose)
+        self.assertNotIn("/var/log/mihako", compose)
         settings.log_destination = "file"
         compose = render_compose(self.compose_template, settings)
-        self.assertIn("ANISHELF_LOG_DESTINATION: file", compose)
-        self.assertIn('/var/log/anishelf/backend.log', compose)
+        self.assertIn("MIHAKO_LOG_DESTINATION: file", compose)
+        self.assertIn('/var/log/mihako/backend.log', compose)
 
     def test_compose_selects_services_and_volumes_without_profiles(self) -> None:
         for qbit in (False, True):
@@ -291,7 +291,7 @@ class RenderTests(unittest.TestCase):
                         )
                         service_text, volume_text = rendered.split("\nvolumes:\n")
                         expected_services = {"backend", "web"}
-                        expected_volumes = {"anishelf-app", "anishelf-cache", "anishelf-media"}
+                        expected_volumes = {"mihako-app", "mihako-cache", "mihako-media"}
                         if qbit:
                             expected_services.update({"qbittorrent", "qbittorrent-init"})
                             expected_volumes.update({
@@ -310,14 +310,14 @@ class RenderTests(unittest.TestCase):
                             expected_volumes,
                         )
                         self.assertNotIn("profiles:", rendered)
-                        self.assertEqual("ANISHELF_QBITTORRENT_API_URL:" in rendered, qbit)
+                        self.assertEqual("MIHAKO_QBITTORRENT_API_URL:" in rendered, qbit)
                         self.assertEqual(
-                            "ANISHELF_BUNDLED_QBITTORRENT_CONNECTION_FILE:" in rendered, qbit,
+                            "MIHAKO_BUNDLED_QBITTORRENT_CONNECTION_FILE:" in rendered, qbit,
                         )
                         self.assertEqual(
-                            "qbittorrent-connection:/run/anishelf-qbittorrent:ro" in rendered, qbit,
+                            "qbittorrent-connection:/run/mihako-qbittorrent:ro" in rendered, qbit,
                         )
-                        self.assertEqual("ANISHELF_BUNDLED_JACKETT_CONFIG_FILE:" in rendered, jackett)
+                        self.assertEqual("MIHAKO_BUNDLED_JACKETT_CONFIG_FILE:" in rendered, jackett)
                         self.assertEqual("jackett-config:/run/jackett-config:ro" in rendered, jackett)
                         if qbit:
                             self.assertIn(
@@ -329,27 +329,27 @@ class RenderTests(unittest.TestCase):
                                 "jackett-init:\n        condition: service_completed_successfully",
                                 rendered,
                             )
-                        prefix = "anishelf-test" if test_mode else "anishelf"
+                        prefix = "mihako-test" if test_mode else "mihako"
                         for volume in expected_volumes:
-                            suffix = volume.removeprefix("anishelf-")
+                            suffix = volume.removeprefix("mihako-")
                             self.assertIn(f"name: {prefix}-{suffix}", volume_text)
                         self.assertIn("condition: service_healthy", rendered)
                         self.assertIn("/data/media:rw", rendered)
 
     def test_quadlet_backend_omits_disabled_connections(self) -> None:
-        template = (TEMPLATES / "quadlet" / "anishelf-backend.container").read_text()
+        template = (TEMPLATES / "quadlet" / "mihako-backend.container").read_text()
         for qbit in (False, True):
             for jackett in (False, True):
                 with self.subTest(qbit=qbit, jackett=jackett):
                     rendered = render_quadlet(
-                        "anishelf-backend.container", template,
+                        "mihako-backend.container", template,
                         make_settings(qbit=qbit, jackett=jackett),
                     )
-                    self.assertEqual("ANISHELF_QBITTORRENT_API_URL=" in rendered, qbit)
-                    self.assertEqual("ANISHELF_BUNDLED_QBITTORRENT_CONNECTION_FILE=" in rendered, qbit)
-                    self.assertEqual("Volume=anishelf-qbittorrent-connection.volume:" in rendered, qbit)
-                    self.assertEqual("ANISHELF_BUNDLED_JACKETT_CONFIG_FILE=" in rendered, jackett)
-                    self.assertEqual("Volume=anishelf-jackett-config.volume:" in rendered, jackett)
+                    self.assertEqual("MIHAKO_QBITTORRENT_API_URL=" in rendered, qbit)
+                    self.assertEqual("MIHAKO_BUNDLED_QBITTORRENT_CONNECTION_FILE=" in rendered, qbit)
+                    self.assertEqual("Volume=mihako-qbittorrent-connection.volume:" in rendered, qbit)
+                    self.assertEqual("MIHAKO_BUNDLED_JACKETT_CONFIG_FILE=" in rendered, jackett)
+                    self.assertEqual("Volume=mihako-jackett-config.volume:" in rendered, jackett)
 
     def test_compose_renders_extra_media_and_selinux(self) -> None:
         settings = make_settings(
@@ -361,7 +361,7 @@ class RenderTests(unittest.TestCase):
         )
         rendered = render_compose(self.compose_template, settings)
         self.assertIn(
-            "ANISHELF_INITIAL_RESOURCE_ROOTS: /data/media:/data/extra/1:/data/extra/2",
+            "MIHAKO_INITIAL_RESOURCE_ROOTS: /data/media:/data/extra/1:/data/extra/2",
             rendered,
         )
         self.assertIn(
@@ -383,20 +383,20 @@ class RenderTests(unittest.TestCase):
             image_tag="v0.4.1",
         )
         backend = (
-            TEMPLATES / "quadlet" / "anishelf-backend.container"
+            TEMPLATES / "quadlet" / "mihako-backend.container"
         ).read_text(encoding="utf-8")
         qbit = (
-            TEMPLATES / "quadlet" / "anishelf-qbittorrent.container"
+            TEMPLATES / "quadlet" / "mihako-qbittorrent.container"
         ).read_text(encoding="utf-8")
         rendered_backend = render_quadlet(
-            "anishelf-backend.container", backend, settings
+            "mihako-backend.container", backend, settings
         )
         rendered_qbit = render_quadlet(
-            "anishelf-qbittorrent.container", qbit, settings
+            "mihako-qbittorrent.container", qbit, settings
         )
-        self.assertIn("Image=ghcr.io/qw0er/anishelf-backend:v0.4.1", rendered_backend)
+        self.assertIn("Image=ghcr.io/qw0er/mihako-backend:v0.4.1", rendered_backend)
         self.assertIn(
-            "Environment=ANISHELF_INITIAL_RESOURCE_ROOTS=/data/media:/data/extra/1",
+            "Environment=MIHAKO_INITIAL_RESOURCE_ROOTS=/data/media:/data/extra/1",
             rendered_backend,
         )
         self.assertIn("Volume=/srv/media:/data/media:rw,z", rendered_backend)
@@ -409,17 +409,22 @@ class RenderTests(unittest.TestCase):
         settings = make_settings(
             engine="podman",
             method="quadlet",
-            stack="anishelf-test",
+            stack="mihako-test",
             test_mode=True,
+            qbit=True,
+            public_origin="https://mihako-demo.example.org",
             image_tag="testing",
         )
         backend = (
-            TEMPLATES / "quadlet" / "anishelf-backend.container"
+            TEMPLATES / "quadlet" / "mihako-backend.container"
         ).read_text(encoding="utf-8")
-        rendered = render_quadlet("anishelf-backend.container", backend, settings)
-        self.assertIn("Image=ghcr.io/qw0er/anishelf-backend:testing", rendered)
-        self.assertIn("Network=anishelf-test.network", rendered)
-        self.assertIn("Volume=anishelf-test-app.volume:/var/lib/anishelf", rendered)
+        rendered = render_quadlet("mihako-backend.container", backend, settings)
+        self.assertIn("Image=ghcr.io/qw0er/mihako-backend:testing", rendered)
+        self.assertIn("Environment=MIHAKO_PUBLIC_ORIGIN=https://mihako-demo.example.org", rendered)
+        self.assertIn("Volume=mihako-test-qbittorrent-connection.volume:/run/mihako-qbittorrent:ro", rendered)
+        self.assertIn("MIHAKO_BUNDLED_QBITTORRENT_CONNECTION_FILE=/run/mihako-qbittorrent/connection.json", rendered)
+        self.assertIn("Network=mihako-test.network", rendered)
+        self.assertIn("Volume=mihako-test-app.volume:/var/lib/mihako", rendered)
 
 
 class InstallerTests(unittest.TestCase):
@@ -488,8 +493,8 @@ class InstallerTests(unittest.TestCase):
         after = json.loads((fixture.target / "deployment.json").read_text())["settings"]
         self.assertEqual(after, before)
         compose = (fixture.target / "compose.yaml").read_text()
-        self.assertIn(f'{log_dir}:/var/log/anishelf:rw', compose)
-        self.assertIn('/var/log/anishelf/backend.log', compose)
+        self.assertIn(f'{log_dir}:/var/log/mihako:rw', compose)
+        self.assertIn('/var/log/mihako/backend.log', compose)
         reset = fixture.run([
             "reconfigure", str(fixture.target), "--managed-media", "--clear-extra-media",
             "--no-qbit", "--no-jackett", "--public-origin", "", "--image-tag", "latest",
@@ -521,7 +526,7 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         compose = (fixture.target / "compose.yaml").read_text()
         self.assertNotIn("  web:", compose)
-        self.assertIn('${ANISHELF_PORT:-3000}:3000', compose)
+        self.assertIn('${MIHAKO_PORT:-3000}:3000', compose)
         self.assertIn("  qbittorrent:", compose)
         self.assertFalse(json.loads((fixture.target / "deployment.json").read_text())["settings"]["web"])
         self.assertIn("docker compose pull backend &&", result.stderr)
@@ -538,10 +543,10 @@ class InstallerTests(unittest.TestCase):
                                "--no-web", "--test", "--jackett")
         self.assertEqual(result.returncode, 0, result.stderr)
         units = fixture.target / "quadlet"
-        self.assertFalse((units / "anishelf-test-web.container").exists())
-        self.assertIn("PublishPort=127.0.0.1:3001:3000", (units / "anishelf-test-backend.container").read_text())
-        self.assertNotIn("anishelf-test-web.service", (units / "anishelf-test.target").read_text())
-        self.assertIn("anishelf-test-jackett.service", result.stderr)
+        self.assertFalse((units / "mihako-test-web.container").exists())
+        self.assertIn("PublishPort=127.0.0.1:3001:3000", (units / "mihako-test-backend.container").read_text())
+        self.assertNotIn("mihako-test-web.service", (units / "mihako-test.target").read_text())
+        self.assertIn("mihako-test-jackett.service", result.stderr)
 
     def test_compose_generation_includes_only_selected_service_settings(self) -> None:
         for qbit in (False, True):
@@ -577,23 +582,23 @@ class InstallerTests(unittest.TestCase):
                     )
                     self.assertEqual(result.returncode, 0, result.stderr)
                     units = fixture.target / "quadlet"
-                    self.assertEqual((units / "anishelf-test-qbittorrent-connection.volume").exists(), qbit)
-                    self.assertEqual((units / "anishelf-test-qbittorrent-init.container").exists(), qbit)
-                    self.assertEqual((units / "anishelf-test-qbittorrent.container").exists(), qbit)
-                    self.assertEqual((units / "anishelf-test-jackett-config.volume").exists(), jackett)
-                    self.assertEqual((units / "anishelf-test-jackett-init.container").exists(), jackett)
-                    self.assertEqual((units / "anishelf-test-jackett.container").exists(), jackett)
+                    self.assertEqual((units / "mihako-test-qbittorrent-connection.volume").exists(), qbit)
+                    self.assertEqual((units / "mihako-test-qbittorrent-init.container").exists(), qbit)
+                    self.assertEqual((units / "mihako-test-qbittorrent.container").exists(), qbit)
+                    self.assertEqual((units / "mihako-test-jackett-config.volume").exists(), jackett)
+                    self.assertEqual((units / "mihako-test-jackett-init.container").exists(), jackett)
+                    self.assertEqual((units / "mihako-test-jackett.container").exists(), jackett)
                     self.assertFalse((fixture.target / "manage.sh").exists())
                     self.assertFalse((fixture.config / "containers").exists())
                     self.assertIn("Install generated units", result.stderr)
-                    self.assertIn("systemctl --user enable --now anishelf-test.target", result.stderr)
-                    self.assertIn("systemctl --user stop anishelf-test.target", result.stderr)
-                    self.assertIn("journalctl --user -u anishelf-test-backend.service", result.stderr)
+                    self.assertIn("systemctl --user enable --now mihako-test.target", result.stderr)
+                    self.assertIn("systemctl --user stop mihako-test.target", result.stderr)
+                    self.assertIn("journalctl --user -u mihako-test-backend.service", result.stderr)
                     update = next(line for line in result.stderr.splitlines() if "Update application" in line)
                     self.assertIn(
-                        "podman pull ghcr.io/qw0er/anishelf-backend:testing "
-                        "ghcr.io/qw0er/anishelf-web:testing && systemctl --user restart "
-                        "anishelf-test-backend.service anishelf-test-web.service",
+                        "podman pull ghcr.io/qw0er/mihako-backend:testing "
+                        "ghcr.io/qw0er/mihako-web:testing && systemctl --user restart "
+                        "mihako-test-backend.service mihako-test-web.service",
                         update,
                     )
                     self.assertNotIn("qbittorrent", update)
@@ -604,9 +609,9 @@ class InstallerTests(unittest.TestCase):
                             if "Update all configured services" in line
                         )
                         self.assertEqual("docker.io/linuxserver/qbittorrent:latest" in update_all, qbit)
-                        self.assertEqual("anishelf-test-qbittorrent.service" in update_all, qbit)
+                        self.assertEqual("mihako-test-qbittorrent.service" in update_all, qbit)
                         self.assertEqual("ghcr.io/linuxserver/jackett:latest" in update_all, jackett)
-                        self.assertEqual("anishelf-test-jackett.service" in update_all, jackett)
+                        self.assertEqual("mihako-test-jackett.service" in update_all, jackett)
 
     def test_compose_generation_defaults(self) -> None:
         fixture = Fixture(self)
@@ -624,14 +629,14 @@ class InstallerTests(unittest.TestCase):
         self.assertNotIn("jackett", compose)
         self.assertIn("  backend:", compose)
         self.assertIn("  web:", compose)
-        self.assertIn('ANISHELF_LOG_DESTINATION: stdout', compose)
-        self.assertNotIn('/var/log/anishelf', compose)
+        self.assertIn('MIHAKO_LOG_DESTINATION: stdout', compose)
+        self.assertNotIn('/var/log/mihako', compose)
         self.assertFalse((fixture.target / "logs").exists())
         env = (fixture.target / ".env").read_text(encoding="utf-8")
-        self.assertIn("ANISHELF_TAG='latest'", env)
-        self.assertIn("ANISHELF_LOG_LEVEL='info'", env)
+        self.assertIn("MIHAKO_TAG='latest'", env)
+        self.assertIn("MIHAKO_LOG_LEVEL='info'", env)
         self.assertNotIn("COMPOSE_PROFILES", env)
-        self.assertIn("ANISHELF_TRUSTED_PROXIES='loopback,uniquelocal'", env)
+        self.assertIn("MIHAKO_TRUSTED_PROXIES='loopback,uniquelocal'", env)
         self.assertEqual(
             stat.S_IMODE((fixture.target / ".env").stat().st_mode), 0o600
         )
@@ -655,8 +660,8 @@ class InstallerTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         compose = (fixture.target / "compose.yaml").read_text()
-        self.assertIn("ANISHELF_LOG_DESTINATION: file", compose)
-        self.assertIn(f'{fixture.target}/logs:/var/log/anishelf:rw', compose)
+        self.assertIn("MIHAKO_LOG_DESTINATION: file", compose)
+        self.assertIn(f'{fixture.target}/logs:/var/log/mihako:rw', compose)
         self.assertEqual(stat.S_IMODE((fixture.target / "logs").stat().st_mode), 0o700)
         self.assertIn("docker compose pull && docker compose up -d", result.stderr)
         self.assertIn("no profiles required", result.stderr)
@@ -689,7 +694,7 @@ class InstallerTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         env = (fixture.target / ".env").read_text(encoding="utf-8")
-        self.assertIn("ANISHELF_BIND_ADDRESS='0.0.0.0'", env)
+        self.assertIn("MIHAKO_BIND_ADDRESS='0.0.0.0'", env)
 
     def test_compose_extra_media_and_selinux(self) -> None:
         fixture = Fixture(self)
@@ -716,7 +721,7 @@ class InstallerTests(unittest.TestCase):
         compose = (fixture.target / "compose.yaml").read_text(encoding="utf-8")
         self.assertIn(f'      - "{extra}:/data/extra/1:rw,z"', compose)
         env = (fixture.target / ".env").read_text(encoding="utf-8")
-        self.assertIn(f"ANISHELF_MEDIA_PATH='{media}'", env)
+        self.assertIn(f"MIHAKO_MEDIA_PATH='{media}'", env)
         self.assertNotIn("COMPOSE_PROFILES", env)
 
     @unittest.skipIf(os.geteuid() == 0, "rootless Quadlet requires a non-root user")
@@ -755,12 +760,12 @@ class InstallerTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         quadlet = fixture.target / "quadlet"
-        backend = (quadlet / "anishelf-backend.container").read_text(encoding="utf-8")
-        qbit = (quadlet / "anishelf-qbittorrent.container").read_text(encoding="utf-8")
-        web = (quadlet / "anishelf-web.container").read_text(encoding="utf-8")
-        jackett = (quadlet / "anishelf-jackett.container").read_text(encoding="utf-8")
-        self.assertIn("Image=ghcr.io/qw0er/anishelf-backend:v0.4.1", backend)
-        self.assertIn("Environment=ANISHELF_LOG_LEVEL=error", backend)
+        backend = (quadlet / "mihako-backend.container").read_text(encoding="utf-8")
+        qbit = (quadlet / "mihako-qbittorrent.container").read_text(encoding="utf-8")
+        web = (quadlet / "mihako-web.container").read_text(encoding="utf-8")
+        jackett = (quadlet / "mihako-jackett.container").read_text(encoding="utf-8")
+        self.assertIn("Image=ghcr.io/qw0er/mihako-backend:v0.4.1", backend)
+        self.assertIn("Environment=MIHAKO_LOG_LEVEL=error", backend)
         self.assertIn(f"Volume={media}:/data/media:rw,z", backend)
         self.assertIn(f"Volume={extra}:/data/extra/1:rw,z", backend)
         self.assertIn("Environment=TORRENTING_PORT=6991", qbit)
@@ -786,17 +791,17 @@ class InstallerTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         quadlet = quadlet_fixture.target / "quadlet"
-        self.assertTrue((quadlet / "anishelf-test.network").is_file())
-        self.assertTrue((quadlet / "anishelf-test.target").is_file())
-        backend = (quadlet / "anishelf-test-backend.container").read_text(
+        self.assertTrue((quadlet / "mihako-test.network").is_file())
+        self.assertTrue((quadlet / "mihako-test.target").is_file())
+        backend = (quadlet / "mihako-test-backend.container").read_text(
             encoding="utf-8"
         )
-        self.assertIn("Image=ghcr.io/qw0er/anishelf-backend:testing", backend)
-        self.assertIn("Environment=ANISHELF_LOG_LEVEL=debug", backend)
-        self.assertIn("Volume=anishelf-test-app.volume:/var/lib/anishelf", backend)
+        self.assertIn("Image=ghcr.io/qw0er/mihako-backend:testing", backend)
+        self.assertIn("Environment=MIHAKO_LOG_LEVEL=debug", backend)
+        self.assertIn("Volume=mihako-test-app.volume:/var/lib/mihako", backend)
         self.assertEqual(
-            (quadlet / "anishelf-test.network").read_text(encoding="utf-8"),
-            "[Network]\nNetworkName=anishelf-test\n",
+            (quadlet / "mihako-test.network").read_text(encoding="utf-8"),
+            "[Network]\nNetworkName=mihako-test\n",
         )
 
         compose_fixture = Fixture(self)
@@ -810,12 +815,13 @@ class InstallerTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         compose = (compose_fixture.target / "compose.yaml").read_text(encoding="utf-8")
-        self.assertIn("name: anishelf-test-app", compose)
+        self.assertTrue(compose.startswith("name: mihako-test\n"))
+        self.assertIn("name: mihako-test-app", compose)
         env = (compose_fixture.target / ".env").read_text(encoding="utf-8")
-        self.assertIn("ANISHELF_TAG='testing'", env)
-        self.assertIn("ANISHELF_LOG_LEVEL='debug'", env)
-        self.assertIn("ANISHELF_PORT='3001'", env)
-        self.assertIn("COMPOSE_PROJECT_NAME='anishelf-test'", env)
+        self.assertIn("MIHAKO_TAG='testing'", env)
+        self.assertIn("MIHAKO_LOG_LEVEL='debug'", env)
+        self.assertIn("MIHAKO_PORT='3001'", env)
+        self.assertIn("COMPOSE_PROJECT_NAME='mihako-test'", env)
         self.assertEqual(
             (compose_fixture.target / ".deployment-profile").read_text(encoding="utf-8"),
             "testing\n",
@@ -828,7 +834,7 @@ class InstallerTests(unittest.TestCase):
             str(fixture.target), "--log-level", "warn",
         )
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("ANISHELF_LOG_LEVEL='warn'", (fixture.target / ".env").read_text())
+        self.assertIn("MIHAKO_LOG_LEVEL='warn'", (fixture.target / ".env").read_text())
         self.assertIn("log level=warn", result.stderr)
 
         invalid = Fixture(self)
@@ -912,6 +918,40 @@ class InstallerTests(unittest.TestCase):
         self.assertNotIn("--volumes", downs[0]["args"])
         self.assertNotIn("-v", downs[0]["args"])
 
+    def test_inconsistent_bundle_is_rejected_before_engine_calls(self) -> None:
+        for engine in ("docker", "podman"):
+            fixture = Fixture(self)
+            result = self.generate(
+                fixture, "--engine", engine, "--test", "--deploy-dir", str(fixture.target)
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            fixture.cleanup_calls()
+            manifest = fixture.target / "deployment.json"
+            saved = json.loads(manifest.read_text())
+            saved["stack"] = "mihako"
+            manifest.write_text(json.dumps(saved))
+            for command in ("remove", "reconfigure"):
+                result = fixture.run([command, str(fixture.target)])
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Deployment identity", result.stderr)
+            manifest.unlink()
+            result = fixture.run(["reconfigure", str(fixture.target)])
+            self.assertIn("Missing deployment.json", result.stderr)
+            self.assertFalse(fixture.calls())
+
+    def test_testing_quadlet_rejects_production_units_even_with_force(self) -> None:
+        fixture = Fixture(self)
+        result = self.generate(
+            fixture, "--engine", "podman", "--test", "--deploy-dir", str(fixture.target)
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        fixture.cleanup_calls()
+        (fixture.target / "quadlet" / "mihako.target").write_text("[Unit]\n")
+        result = fixture.run(["remove", str(fixture.target), "--force"])
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Unrecognized bundle unit", result.stderr)
+        self.assertFalse(fixture.calls())
+
     def test_remove_rejects_unrecognized_compose_bundle(self) -> None:
         fixture = Fixture(self)
         generated = self.generate(
@@ -925,7 +965,7 @@ class InstallerTests(unittest.TestCase):
         env_file = fixture.target / ".env"
         env_file.write_text(
             env_file.read_text(encoding="utf-8").replace(
-                "COMPOSE_PROJECT_NAME='anishelf'",
+                "COMPOSE_PROJECT_NAME='mihako'",
                 "COMPOSE_PROJECT_NAME='other'",
             ),
             encoding="utf-8",
@@ -952,9 +992,8 @@ class InstallerTests(unittest.TestCase):
         )
         self.assertEqual(generated.returncode, 0, generated.stderr)
         (fixture.target / "custom.txt").write_text("old notes", encoding="utf-8")
-        (fixture.target / "deployment.json").unlink()
         with (fixture.target / ".env").open("a") as stream:
-            stream.write("# local edit in a legacy deployment\n")
+            stream.write("# local edit in a saved deployment\n")
         port = self.health_server()
 
         result = fixture.run(
@@ -968,7 +1007,7 @@ class InstallerTests(unittest.TestCase):
             ]
         )
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("No saved installation parameters", result.stderr)
+        self.assertIn("Loaded saved installation parameters", result.stderr)
         env = (fixture.target / ".env").read_text(encoding="utf-8")
         self.assertNotIn("COMPOSE_PROFILES", env)
         self.assertFalse((fixture.target / "custom.txt").exists())
@@ -1010,7 +1049,7 @@ class InstallerTests(unittest.TestCase):
             str(port),
             "--qbit",
             "--jackett",
-            env={"ANISHELF_TAG": "wrong-inherited-tag", "COMPOSE_PROFILES": "unrelated"},
+            env={"MIHAKO_TAG": "wrong-inherited-tag", "COMPOSE_PROFILES": "unrelated"},
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         calls = fixture.calls()
@@ -1039,7 +1078,7 @@ class InstallerTests(unittest.TestCase):
         fixture = Fixture(self)
         installed = fixture.config / "containers" / "systemd"
         installed.mkdir(parents=True)
-        conflicting = installed / "anishelf-backend.container"
+        conflicting = installed / "mihako-backend.container"
         conflicting.write_text("existing configuration", encoding="utf-8")
         port = self.health_server()
 
@@ -1053,7 +1092,7 @@ class InstallerTests(unittest.TestCase):
             str(port),
         )
         self.assertNotEqual(rejected.returncode, 0)
-        self.assertIn("Existing Anishelf unit is preserved", rejected.stderr)
+        self.assertIn("Existing Mihako unit is preserved", rejected.stderr)
         self.assertEqual(
             conflicting.read_text(encoding="utf-8"), "existing configuration"
         )
@@ -1075,7 +1114,7 @@ class InstallerTests(unittest.TestCase):
             str(port),
         )
         self.assertEqual(start.returncode, 0, start.stderr)
-        changed = installed / "anishelf-backend.container"
+        changed = installed / "mihako-backend.container"
         changed.write_text("local edits", encoding="utf-8")
 
         result = fixture.run(
@@ -1096,7 +1135,7 @@ class InstallerTests(unittest.TestCase):
         ]
         self.assertEqual(len(backups), 1)
         self.assertEqual(
-            (backups[0] / "anishelf-backend.container").read_text(encoding="utf-8"),
+            (backups[0] / "mihako-backend.container").read_text(encoding="utf-8"),
             "local edits",
         )
 
@@ -1123,9 +1162,9 @@ class InstallerTests(unittest.TestCase):
         removed = fixture.run(["remove", str(fixture.target)])
         self.assertEqual(removed.returncode, 0, removed.stderr)
         self.assertFalse(fixture.target.exists())
-        self.assertFalse((installed / "anishelf-backend.container").exists())
+        self.assertFalse((installed / "mihako-backend.container").exists())
         self.assertFalse(
-            (fixture.config / "systemd" / "user" / "anishelf.target").exists()
+            (fixture.config / "systemd" / "user" / "mihako.target").exists()
         )
         self.assertEqual(unrelated.read_text(encoding="utf-8"), "user service")
         backups = [
@@ -1135,13 +1174,13 @@ class InstallerTests(unittest.TestCase):
         ]
         self.assertEqual(len(backups), 1)
         self.assertTrue(
-            (backups[0] / "quadlet" / "anishelf-backend.container").is_file()
+            (backups[0] / "quadlet" / "mihako-backend.container").is_file()
         )
         calls = fixture.calls()
         self.assertTrue(
             any(
                 call["name"] == "systemctl"
-                and call["args"][:3] == ["--user", "stop", "anishelf.target"]
+                and call["args"][:3] == ["--user", "stop", "mihako.target"]
                 for call in calls
             )
         )
@@ -1227,7 +1266,7 @@ class InstallerTests(unittest.TestCase):
 
     def test_packaged_pyz_runs_and_matches_sources(self) -> None:
         self.assertTrue(ARTIFACT.is_file(), f"Missing packaged installer: {ARTIFACT}")
-        temporary = Path(tempfile.mkdtemp(prefix="anishelf-pyz-build-"))
+        temporary = Path(tempfile.mkdtemp(prefix="mihako-pyz-build-"))
         self.addCleanup(lambda: __import__("shutil").rmtree(temporary, ignore_errors=True))
         rebuilt = temporary / "install.pyz"
         build = subprocess.run(

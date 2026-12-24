@@ -1,0 +1,39 @@
+[Unit]
+PartOf=mihako.target
+Description=Mihako backend
+
+[Container]
+# Pin the same release tag in Backend and Web.
+Image=ghcr.io/qw0er/mihako-backend:latest
+ContainerName=mihako-backend
+Network=mihako.network
+NetworkAlias=backend
+UserNS=keep-id:uid=1000,gid=1000
+# Optional fixed external address; it does not restrict hostnames.
+Environment=MIHAKO_PUBLIC_ORIGIN=
+# Optional comma-separated exact hostnames/IPs, without ports.
+Environment=MIHAKO_ALLOWED_HOSTS=
+# Backend is private; narrow this to the Web network CIDR on custom networks.
+Environment=MIHAKO_TRUSTED_PROXIES=loopback,uniquelocal
+# Backend log level: trace, debug, info, warn, error, fatal or silent.
+Environment=MIHAKO_LOG_LEVEL=info
+# Initial root for new settings only; change existing roots in Settings.
+Environment=MIHAKO_INITIAL_RESOURCE_ROOTS=/data/media
+# Optional API form hint; use Settings for external endpoints and credentials.
+Environment=MIHAKO_QBITTORRENT_API_URL=http://qbittorrent:8080
+Environment=MIHAKO_BUNDLED_QBITTORRENT_CONNECTION_FILE=/run/mihako-qbittorrent/connection.json
+Volume=mihako-qbittorrent-connection.volume:/run/mihako-qbittorrent:ro
+Environment=MIHAKO_BUNDLED_JACKETT_CONFIG_FILE=/run/jackett-config/Jackett/ServerConfig.json
+Volume=mihako-jackett-config.volume:/run/jackett-config:ro
+Volume=mihako-app.volume:/var/lib/mihako
+Volume=mihako-cache.volume:/var/cache/mihako
+# Optional host media: replace with /absolute/media:/data/media:rw,z.
+Volume=mihako-media.volume:/data/media:rw
+
+[Service]
+Restart=always
+TimeoutStartSec=900
+TimeoutStopSec=30
+
+[Install]
+WantedBy=mihako.target

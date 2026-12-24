@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 
@@ -25,21 +26,13 @@ def load_existing(raw: str, *, test: bool, engine_option: str | None, force: boo
         raise InstallerError("Choose a real saved deployment directory.") from error
 
     profile_path = deploy_dir / ".deployment-profile"
-    test_mode = False
-    stack = "anishelf"
-    if is_regular_file(profile_path):
-        profile = parse_profile(profile_path)
-        if profile == "testing":
-            stack = "anishelf-test"
-            test_mode = True
-        elif profile == "production":
-            if test:
-                raise InstallerError("Cannot apply --test to a production bundle.")
-            stack = "anishelf"
-        else:
-            raise InstallerError("Unrecognized deployment profile.")
-    elif test:
-        raise InstallerError("Cannot apply --test to an existing production bundle.")
+    profile = parse_profile(profile_path) if is_regular_file(profile_path) else None
+    if profile not in {"production", "testing"}:
+        raise InstallerError("Missing or unrecognized deployment profile.")
+    test_mode = profile == "testing"
+    if test and not test_mode:
+        raise InstallerError("Cannot apply --test to a production bundle.")
+    stack = "mihako-test" if test_mode else "mihako"
 
     compose_yaml = deploy_dir / "compose.yaml"
     env_file = deploy_dir / ".env"
@@ -48,12 +41,7 @@ def load_existing(raw: str, *, test: bool, engine_option: str | None, force: boo
         raise InstallerError("Mixed deployment bundles must be reconciled manually.")
 
     if is_regular_file(compose_yaml) and is_regular_file(env_file):
-        saved_engine = read_single_quoted_env(env_file, "ANISHELF_DEPLOY_ENGINE")
-        if saved_engine == "podman":
-            raise InstallerError(
-                "Podman Compose is no longer supported. Manage this existing "
-                "deployment manually; no files or services were changed."
-            )
+        saved_engine = read_single_quoted_env(env_file, "MIHAKO_DEPLOY_ENGINE")
         if saved_engine != "docker":
             raise InstallerError("Not a recognized installer Compose bundle.")
         saved_project = read_single_quoted_env(env_file, "COMPOSE_PROJECT_NAME")
@@ -91,6 +79,23 @@ def load_existing(raw: str, *, test: bool, engine_option: str | None, force: boo
         "stack": stack,
         "test_mode": test_mode,
     }
+    manifest = deploy_dir / "deployment.json"
+    if not is_regular_file(manifest):
+        raise InstallerError("Missing deployment.json. Restore the original installer bundle.")
+    try:
+        saved = json.loads(manifest.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise InstallerError("Cannot read deployment.json.") from error
+    if (
+        not isinstance(saved, dict)
+        or saved.get("stack") != stack
+        or saved.get("engine") != engine
+        or saved.get("method") != method
+        or saved.get("test_mode") is not test_mode
+        or not isinstance(saved.get("settings"), dict)
+    ):
+        raise InstallerError("Deployment identity or settings do not match this bundle.")
+    info["settings"] = saved["settings"]
     log(
         f"Selected saved deployment: {deploy_dir} ({engine}/{method}). "
         "Volumes and media will be preserved."

@@ -20,18 +20,18 @@ from .validation import (
 )
 
 _ENV_KEYS_TO_CLEAR = (
-    "ANISHELF_TAG",
-    "ANISHELF_LOG_LEVEL",
-    "ANISHELF_BIND_ADDRESS",
-    "ANISHELF_PORT",
-    "ANISHELF_PUBLIC_ORIGIN",
-    "ANISHELF_MEDIA_PATH",
-    "ANISHELF_ALLOWED_HOSTS",
-    "ANISHELF_WEB_TRUSTED_PROXIES",
+    "MIHAKO_TAG",
+    "MIHAKO_LOG_LEVEL",
+    "MIHAKO_BIND_ADDRESS",
+    "MIHAKO_PORT",
+    "MIHAKO_PUBLIC_ORIGIN",
+    "MIHAKO_MEDIA_PATH",
+    "MIHAKO_ALLOWED_HOSTS",
+    "MIHAKO_WEB_TRUSTED_PROXIES",
     "COMPOSE_FILE",
     "COMPOSE_PROJECT_NAME",
     "COMPOSE_PROFILES",
-    "ANISHELF_TRUSTED_PROXIES",
+    "MIHAKO_TRUSTED_PROXIES",
     "QBITTORRENT_WEBUI_PORT",
     "QBITTORRENT_PEER_PORT",
     "QBITTORRENT_BIND_ADDRESS",
@@ -253,7 +253,7 @@ def preflight(
             ).stdout.strip()
             if project:
                 raise InstallerError(
-                    "An anishelf Compose project already exists. "
+                    f"Compose project {settings.stack} already exists. "
                     "Use its existing configuration to update it."
                 )
             used = run(
@@ -311,10 +311,10 @@ def _check_existing_units(
         for path in sorted(directory.glob(pattern)):
             if not exists(path):
                 continue
-            if settings.stack == "anishelf" and path.name.startswith("anishelf-test"):
+            if settings.stack == "mihako" and path.name.startswith("mihako-test"):
                 continue
             if not known_unit(path.name, settings.stack):
-                raise InstallerError(f"Existing Anishelf unit is preserved: {path}")
+                raise InstallerError(f"Existing Mihako unit is preserved: {path}")
             bundled = deploy_dir / "quadlet" / path.name
             if (
                 replacement
@@ -325,7 +325,7 @@ def _check_existing_units(
                 continue
             if force and is_regular_file(path):
                 continue
-            raise InstallerError(f"Existing Anishelf unit is preserved: {path}")
+            raise InstallerError(f"Existing Mihako unit is preserved: {path}")
 
 
 def publish_unit(

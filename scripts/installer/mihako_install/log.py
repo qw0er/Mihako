@@ -24,7 +24,7 @@ class InstallerLog:
         self._path = None
 
     def log(self, message: str) -> None:
-        line = f"[anishelf] {message}"
+        line = f"[mihako] {message}"
         print(line, file=sys.stderr, flush=True)
         path = self._path
         if path is None:

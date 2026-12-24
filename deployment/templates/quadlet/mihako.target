@@ -1,9 +1,9 @@
 [Unit]
-Description=Anishelf stack
+Description=Mihako stack
 # Wants, not Requires: stopping Backend directly must not stop this target and
 # therefore must not stop optional services through their PartOf= dependency.
-Wants=anishelf-backend.service anishelf-web.service
-After=anishelf-backend.service anishelf-web.service
+Wants=mihako-backend.service mihako-web.service
+After=mihako-backend.service mihako-web.service
 
 [Install]
 WantedBy=default.target

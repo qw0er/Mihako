@@ -1,13 +1,13 @@
 [Unit]
 Description=Authorize bundled Jackett first-run site setup
-PartOf=anishelf.target
+PartOf=mihako.target
 
 [Container]
-Image=ghcr.io/qw0er/anishelf-backend:latest
+Image=ghcr.io/qw0er/mihako-backend:latest
 UserNS=keep-id:uid=1000,gid=1000
 User=0
 Group=0
-Volume=anishelf-jackett-config.volume:/config
+Volume=mihako-jackett-config.volume:/config
 Exec=node /app/package/jackett-init.mjs
 
 [Service]

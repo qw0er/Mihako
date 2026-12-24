@@ -1,26 +1,27 @@
+name: mihako
 services:
   backend:
-    image: ghcr.io/qw0er/anishelf-backend:${ANISHELF_TAG:-latest}
+    image: ghcr.io/qw0er/mihako-backend:${MIHAKO_TAG:-latest}
     restart: unless-stopped
     stop_grace_period: 15s
     environment:
-      ANISHELF_PUBLIC_ORIGIN: ${ANISHELF_PUBLIC_ORIGIN:-}
-      ANISHELF_ALLOWED_HOSTS: ${ANISHELF_ALLOWED_HOSTS:-}
+      MIHAKO_PUBLIC_ORIGIN: ${MIHAKO_PUBLIC_ORIGIN:-}
+      MIHAKO_ALLOWED_HOSTS: ${MIHAKO_ALLOWED_HOSTS:-}
       # Trust only proxies on this private container network; keep Backend unpublished.
-      ANISHELF_TRUSTED_PROXIES: ${ANISHELF_TRUSTED_PROXIES:-loopback,uniquelocal}
-      ANISHELF_LOG_LEVEL: ${ANISHELF_LOG_LEVEL:-info}
-      ANISHELF_DATA_DIR: /var/lib/anishelf
-      ANISHELF_CACHE_DIR: /var/cache/anishelf
-      ANISHELF_INITIAL_RESOURCE_ROOTS: /data/media
-      ANISHELF_QBITTORRENT_API_URL: http://qbittorrent:8080
-      ANISHELF_BUNDLED_QBITTORRENT_CONNECTION_FILE: /run/anishelf-qbittorrent/connection.json
-      ANISHELF_BUNDLED_JACKETT_CONFIG_FILE: /run/jackett-config/Jackett/ServerConfig.json
+      MIHAKO_TRUSTED_PROXIES: ${MIHAKO_TRUSTED_PROXIES:-loopback,uniquelocal}
+      MIHAKO_LOG_LEVEL: ${MIHAKO_LOG_LEVEL:-info}
+      MIHAKO_DATA_DIR: /var/lib/mihako
+      MIHAKO_CACHE_DIR: /var/cache/mihako
+      MIHAKO_INITIAL_RESOURCE_ROOTS: /data/media
+      MIHAKO_QBITTORRENT_API_URL: http://qbittorrent:8080
+      MIHAKO_BUNDLED_QBITTORRENT_CONNECTION_FILE: /run/mihako-qbittorrent/connection.json
+      MIHAKO_BUNDLED_JACKETT_CONFIG_FILE: /run/jackett-config/Jackett/ServerConfig.json
     volumes:
-      - anishelf-app:/var/lib/anishelf
-      - anishelf-cache:/var/cache/anishelf
-      - qbittorrent-connection:/run/anishelf-qbittorrent:ro
+      - mihako-app:/var/lib/mihako
+      - mihako-cache:/var/cache/mihako
+      - qbittorrent-connection:/run/mihako-qbittorrent:ro
       - jackett-config:/run/jackett-config:ro
-      - ${ANISHELF_MEDIA_PATH:-anishelf-media}:/data/media:rw
+      - ${MIHAKO_MEDIA_PATH:-mihako-media}:/data/media:rw
     # Keep the Backend readiness dependency explicit in this deployment.
     healthcheck:
       test:
@@ -33,21 +34,21 @@ services:
       retries: 3
 
   web:
-    image: ghcr.io/qw0er/anishelf-web:${ANISHELF_TAG:-latest}
+    image: ghcr.io/qw0er/mihako-web:${MIHAKO_TAG:-latest}
     restart: unless-stopped
     stop_grace_period: 15s
     environment:
-      ANISHELF_PUBLIC_ORIGIN: ${ANISHELF_PUBLIC_ORIGIN:-}
-      ANISHELF_WEB_TRUSTED_PROXIES: ${ANISHELF_WEB_TRUSTED_PROXIES:-127.0.0.1/32 ::1/128}
+      MIHAKO_PUBLIC_ORIGIN: ${MIHAKO_PUBLIC_ORIGIN:-}
+      MIHAKO_WEB_TRUSTED_PROXIES: ${MIHAKO_WEB_TRUSTED_PROXIES:-127.0.0.1/32 ::1/128}
     ports:
-      - "${ANISHELF_BIND_ADDRESS:-127.0.0.1}:${ANISHELF_PORT:-3000}:8080"
+      - "${MIHAKO_BIND_ADDRESS:-127.0.0.1}:${MIHAKO_PORT:-3000}:8080"
     depends_on:
       backend:
         condition: service_healthy
 
   qbittorrent-init:
     profiles: [qbittorrent]
-    image: ghcr.io/qw0er/anishelf-backend:${ANISHELF_TAG:-latest}
+    image: ghcr.io/qw0er/mihako-backend:${MIHAKO_TAG:-latest}
     user: "0:0"
     restart: "no"
     command: ["node", "/app/package/qbittorrent-init.mjs"]
@@ -85,12 +86,12 @@ services:
       - "${QBITTORRENT_PEER_PORT:-6881}:${QBITTORRENT_PEER_PORT:-6881}/udp"
     volumes:
       - qbittorrent-config:/config
-      - ${ANISHELF_MEDIA_PATH:-anishelf-media}:/data/media
+      - ${MIHAKO_MEDIA_PATH:-mihako-media}:/data/media
       - qbittorrent-incomplete:/data/incomplete
 
   jackett-init:
     profiles: [jackett]
-    image: ghcr.io/qw0er/anishelf-backend:${ANISHELF_TAG:-latest}
+    image: ghcr.io/qw0er/mihako-backend:${MIHAKO_TAG:-latest}
     user: "0:0"
     restart: "no"
     command: ["node", "/app/package/jackett-init.mjs"]
@@ -118,17 +119,17 @@ services:
       - jackett-config:/config
 
 volumes:
-  anishelf-cache:
-    name: anishelf-cache
-  anishelf-app:
-    name: anishelf-app
-  anishelf-media:
-    name: anishelf-media
+  mihako-cache:
+    name: mihako-cache
+  mihako-app:
+    name: mihako-app
+  mihako-media:
+    name: mihako-media
   qbittorrent-incomplete:
-    name: anishelf-qbittorrent-incomplete
+    name: mihako-qbittorrent-incomplete
   qbittorrent-connection:
-    name: anishelf-qbittorrent-connection
+    name: mihako-qbittorrent-connection
   qbittorrent-config:
-    name: anishelf-qbittorrent-config
+    name: mihako-qbittorrent-config
   jackett-config:
-    name: anishelf-jackett-config
+    name: mihako-jackett-config

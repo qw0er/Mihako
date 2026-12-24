@@ -53,7 +53,7 @@ class Settings:
 
     @property
     def backend_log_path(self) -> Path:
-        return Path(self.log_path) if self.log_path else self.deploy_dir / "logs" / "anishelf.log"
+        return Path(self.log_path) if self.log_path else self.deploy_dir / "logs" / "mihako.log"
 
     @property
     def quadlet_dir(self) -> Path:
@@ -123,20 +123,13 @@ def saved_configuration(settings: Settings) -> str:
     }, indent=2) + "\n"
 
 
-def inherit_configuration(args, directory: Path) -> None:
-    """Use saved choices as defaults; normal collection validates the result."""
-    path = directory / "deployment.json"
-    if not path.exists():
-        log("No saved installation parameters; unspecified settings use defaults.")
-        return
+def inherit_configuration(args, values: dict) -> None:
+    """Use saved choices as defaults. Normal collection validates the result."""
     try:
-        values = json.loads(path.read_text(encoding="utf-8"))["settings"]
-        if not isinstance(values, dict):
-            raise ValueError("settings must be an object")
         annotations = {field.name: field.type for field in fields(Settings)}
         types = {"str": str, "int": int, "bool": bool, "list[str]": list}
         for option, name in _SAVED_OPTIONS.items():
-            if name not in values or getattr(args, option) is not None:
+            if getattr(args, option) is not None:
                 continue
             value = values[name]
             annotation = annotations[name]

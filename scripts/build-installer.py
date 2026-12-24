@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the self-contained Anishelf installer zipapp at scripts/install.pyz.
+"""Build the self-contained Mihako installer zipapp at scripts/install.pyz.
 
 The archive embeds the Python sources and the canonical ``deployment/templates``
 templates. Deployment hosts only need the system Python interpreter.
@@ -32,7 +32,7 @@ def build(target: Path) -> Path:
         raise SystemExit(f"Deployment template directory is missing: {TEMPLATES}")
 
     target.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="anishelf-installer-build-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="mihako-installer-build-") as temporary:
         staging = Path(temporary) / "app"
         shutil.copytree(
             SOURCE,

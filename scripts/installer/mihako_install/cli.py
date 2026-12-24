@@ -30,7 +30,7 @@ def _add_runtime_options(
             action="store_true",
             help=(
                 "isolated testing deployment: testing images, ports 3001/8081/6882/9118, "
-                "separate anishelf-test services and volumes; host media mounts disabled"
+                "separate mihako-test services and volumes; host media mounts disabled"
             ),
         )
     if include_force:
@@ -48,7 +48,7 @@ def _add_settings_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--image-tag",
         metavar="TAG",
-        help="matching Anishelf Web/Backend image tag (default: latest, or testing with --test)",
+        help="matching Mihako Web/Backend image tag (default: latest, or testing with --test)",
     )
 
     parser.add_argument(
@@ -59,7 +59,7 @@ def _add_settings_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--log-path",
         metavar="FILE",
-        help="host Backend log file (default: DEPLOY_DIR/logs/anishelf.log; custom parent must exist)",
+        help="host Backend log file (default: DEPLOY_DIR/logs/mihako.log; custom parent must exist)",
     )
     parser.add_argument(
         "--log-destination",
@@ -151,19 +151,19 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="install.pyz",
         description=(
-            "Configure, inspect or remove an Anishelf deployment. Every setting is "
+            "Configure, inspect or remove a Mihako deployment. Every setting is "
             "a flag; this command never prompts."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "Examples:\n"
-            "  python3 install.pyz install --engine docker --deploy-dir \"$HOME/anishelf\"\n"
-            "  python3 install.pyz install --engine podman --deploy-dir \"$HOME/anishelf\" \\\n"
-            "      --media /srv/anishelf/media --qbit --jackett\n"
+            "  python3 install.pyz install --engine docker --deploy-dir \"$HOME/mihako\"\n"
+            "  python3 install.pyz install --engine podman --deploy-dir \"$HOME/mihako\" \\\n"
+            "      --media /srv/mihako/media --qbit --jackett\n"
             "  python3 install.pyz install --generate-only --engine docker --deploy-dir ./deployment\n"
-            "  python3 install.pyz install --test --engine docker --deploy-dir \"$HOME/anishelf-test\"\n"
-            "  python3 install.pyz reconfigure \"$HOME/anishelf\" --media /srv/anishelf/media --qbit\n"
-            "  python3 install.pyz remove \"$HOME/anishelf\"\n"
+            "  python3 install.pyz install --test --engine docker --deploy-dir \"$HOME/mihako-test\"\n"
+            "  python3 install.pyz reconfigure \"$HOME/mihako\" --media /srv/mihako/media --qbit\n"
+            "  python3 install.pyz remove \"$HOME/mihako\"\n"
             "\n"
             "Requires Python 3.9 or newer. Docker deployments need Docker Compose\n"
             "v2. Quadlet needs Linux with rootless Podman, cgroup v2, Quadlet and\n"
@@ -185,7 +185,7 @@ def build_parser() -> argparse.ArgumentParser:
     install.add_argument(
         "--deploy-dir",
         metavar="DIRECTORY",
-        help="new deployment directory (default: ~/anishelf, or ~/anishelf-test with --test)",
+        help="new deployment directory (default: ~/mihako, or ~/mihako-test with --test)",
     )
     install.add_argument(
         "--generate-only",

@@ -1,4 +1,4 @@
-"""Anishelf deployment installer CLI.
+"""Mihako deployment installer CLI.
 
 The installer intentionally depends only on the Python standard library so it can
 run with the system interpreter on a fresh deployment host.

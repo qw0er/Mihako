@@ -169,7 +169,10 @@ jobs:
         id: metadata
         uses: docker/metadata-action@v6
         with:
-          images: ghcr.io/qw0er/anishelf-${{ matrix.component }}
+          images: ghcr.io/qw0er/mihako-${{ matrix.component }}
+          labels: |
+            org.opencontainers.image.title=Mihako ${{ matrix.component }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
           flavor: |
             latest=${{ github.event_name == 'workflow_dispatch' && 'false' || 'auto' }}
           tags: |
@@ -193,7 +196,7 @@ jobs:
           file: deployment/Dockerfile
           target: ${{ matrix.component }}
           platforms: linux/${{ matrix.architecture }}
-          outputs: type=image,name=ghcr.io/qw0er/anishelf-${{ matrix.component }},push-by-digest=true,name-canonical=true,push=true
+          outputs: type=image,name=ghcr.io/qw0er/mihako-${{ matrix.component }},push-by-digest=true,name-canonical=true,push=true
           labels: ${{ steps.metadata.outputs.labels }}
           build-args: |
             MIHAKO_BUILD_TAG=${{ github.event_name == 'push' && github.ref_name || '' }}
@@ -242,7 +245,7 @@ jobs:
         id: metadata
         uses: docker/metadata-action@v6
         with:
-          images: ghcr.io/qw0er/anishelf-${{ matrix.component }}
+          images: ghcr.io/qw0er/mihako-${{ matrix.component }}
           flavor: |
             latest=${{ github.event_name == 'workflow_dispatch' && 'false' || 'auto' }}
           tags: |
@@ -261,7 +264,7 @@ jobs:
       - name: Publish multi-platform manifest
         working-directory: ${{ runner.temp }}/digests
         env:
-          IMAGE: ghcr.io/qw0er/anishelf-${{ matrix.component }}
+          IMAGE: ghcr.io/qw0er/mihako-${{ matrix.component }}
           METADATA: ${{ steps.metadata.outputs.json }}
         run: |
           mapfile -t tags < <(jq -r '.tags[]' <<< "$METADATA")

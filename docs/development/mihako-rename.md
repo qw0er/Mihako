@@ -2,7 +2,8 @@
 
 **Target** v4.0.0, fresh installations only. P0 records the pre-refactor
 snapshot. P1–P3 complete. P4 implemented with native installation and removal
-checks outstanding. P5–P7 are pending.
+checks outstanding. P5 implementation and local validation are complete.
+Live container checks remain in P6 and external changes in P7.
 
 ## Scope and release contract
 
@@ -308,29 +309,53 @@ workflow. The extracted DEB and AppImage launched with fresh profiles and the
 bundled backend using `mihako://desktop/`, `mihako.sqlite` and `mihako.log`.
 Development profiles now live under `.temp/mihako/`. Windows and macOS artifact
 selection was covered by tests only. Repository links target the planned rename.
-Complete P5 before publishing images or deployment assets.
+Publish images and deployment assets only during the coordinated cutover.
 
 ## P5 — Rebuild deployment and external integrations
 
-- [ ] Verify development Compose and rename published templates, Quadlet filenames and
-      references, systemd targets, networks, volumes, installer package and saved
-      deployment defaults. Verify fresh install, reconfigure, restart and removal
-      in disposable environments. Use isolated stack names.
-- [ ] Publish targets are `ghcr.io/qw0er/mihako-backend` and
-      `ghcr.io/qw0er/mihako-web`. Check registry permissions, tags, image labels,
-      release artifacts, installer asset URLs and Pages workflow paths.
-- [ ] Stage new app and cache volumes. Use synthetic service state in isolated
-      volumes. Preserve UID/GID and downloader paths. Never let both stacks own
-      the same writable directory or torrent session.
-- [ ] Inventory AniList, Bangumi and MyAnimeList application settings. Verify the
-      exact redirect URIs, desktop loopback flows, browser origin checks and MAL
-      callback page in `mal-authorization.tsx`. Use the new Pages path unless a
-      controlled domain is configured. Do not assume ownership of a domain.
-- [ ] Prepare a private rollback record of old provider settings and deployment
-      endpoints. Coordinate external changes with P7. Never publish secrets.
+- [x] Rename deployment templates, Quadlet files, systemd targets, networks,
+      volumes, installer modules, environment keys and saved defaults. Rebuild
+      `scripts/install.pyz`. Require matching bundle metadata before removal or
+      reconfiguration. Reject production units in testing bundles.
+- [x] Separate the development Compose project (`mihako-dev`, project-scoped
+      volumes) from the published `mihako` and installer `mihako-test` stacks.
+      Preserve UID/GID 1000, `/data/media` and `/data/incomplete`. Use independent
+      writable directories, downloader sessions and credentials for each stack.
+- [x] Review both GHCR image targets, OCI labels, tag rules, workflow permissions,
+      Desktop release globs, raw installer links and the Pages artifact layout.
+      The publishing jobs request package write access for
+      `ghcr.io/qw0er/mihako-backend` and `ghcr.io/qw0er/mihako-web`.
+- [x] Inventory the provider flows below. Keep the previous public endpoints and
+      rollback steps in a private, ignored local record. No operator data or
+      account settings were inspected.
 
-**Exit** Staged deployments have isolated storage and a tested configuration.
-List any live provider or release checks that still require the final endpoints.
+| Integration | Locally verified contract |
+| --- | --- |
+| AniList and Bangumi | Users supply access tokens. Neither flow registers a client callback in this project. |
+| MyAnimeList Desktop | `http://127.0.0.1:38471/mal-callback.html` with a one-use listener, matching host, path and state |
+| MyAnimeList Web | `/mal-callback.html` on the current HTTPS or HTTP loopback origin with same-origin BroadcastChannel delivery |
+| MyAnimeList manual | `https://qw0er.github.io/Mihako/mal-callback.html` with the adjacent script, manual copy and no Pages broadcast. Custom HTTPS redirects remain user-configured. |
+
+**P5 verification** All 42 installer tests, five bootstrap tests, 13 MAL tests
+and `npm run check` passed. The packaged installer generated eight bundles
+covering both engines, production and testing, and full and backend-only setups.
+Compose configuration was parsed with podman-compose. The system Quadlet
+generator produced 14 full or five backend-only services per profile in dry-run
+mode. Installer lifecycle tests used simulated engines and systemd. A real
+backend using disposable directories retained its database and cache over two
+restarts. Chromium verified the local callback and a simulated Pages origin.
+The Backend and website builds passed.
+
+**Remaining validation**
+
+- [ ] P6 must confirm Docker image builds, fresh named volumes, health, restart
+      and removal in the new CI job. Exercise reconfiguration and live rootless
+      Quadlet lifecycle separately. Docker was unavailable locally and Podman
+      could not set up its user namespace. No live containers were started.
+- [ ] Before P7 changes, capture the actual private endpoint and registration
+      overrides. Verify GHCR access and visibility, published tags and labels,
+      downloads, Pages and real provider authorization after cutover. No domain,
+      repository, package or account settings were changed during P5.
 
 ## P6 — Validate the release candidate
 

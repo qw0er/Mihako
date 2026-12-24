@@ -8,34 +8,38 @@ installer maintenance.
 
 | Dockerfile target | Release image | Contents |
 | --- | --- | --- |
-| `backend` | `ghcr.io/qw0er/anishelf-backend` | Node.js 24, backend, production dependencies, migrations, FFmpeg/FFprobe |
-| `web` | `ghcr.io/qw0er/anishelf-web` | Caddy 2, built SPA and `deployment/Caddyfile` |
+| `backend` | `ghcr.io/qw0er/mihako-backend` | Node.js 24, backend, production dependencies, migrations, FFmpeg/FFprobe |
+| `web` | `ghcr.io/qw0er/mihako-web` | Caddy 2, built SPA and `deployment/Caddyfile` |
 
 Both images support Linux AMD64/ARM64 and run as UID/GID 1000. Web listens on 8080
 and proxies `/api` to private Backend:3000. Backend mounts the app/media state and
 can run on its own for API and media clients. To enable Backend Web hosting, mount
-a Web build and set `ANISHELF_FRONTEND_DIR` to its container path. Both images have
+a Web build and set `MIHAKO_FRONTEND_DIR` to its container path. Both images have
 health checks.
 Deployment bundles run the initialization scripts at `/app/package/` inside the
 backend image.
 
 ```sh
 # From the repository root
-docker build -f deployment/Dockerfile --target backend -t anishelf-backend:local .
-docker build -f deployment/Dockerfile --target web -t anishelf-web:local .
+docker build -f deployment/Dockerfile --target backend -t mihako-backend:local .
+docker build -f deployment/Dockerfile --target web -t mihako-web:local .
 ```
 
 | Asset | Purpose |
 | --- | --- |
 | [Root Compose](../compose.yaml) | Build and run the checkout |
-| [Deployment Compose](templates/compose.yaml) | Pull published images; matching app tags via `ANISHELF_TAG` |
+| [Deployment Compose](templates/compose.yaml) | Pull published images; matching app tags via `MIHAKO_TAG` |
 | [Environment example](templates/.env.example) | Host paths, ports, profiles and origin |
-| [Quadlet units](templates/quadlet/) | Rootless systemd stack, managed through `anishelf.target` |
+| [Quadlet units](templates/quadlet/) | Rootless systemd stack, managed through `mihako.target` |
 | [Installer](../scripts/install.pyz) | Self-contained Python CLI; renders canonical assets into a fresh deployment directory |
 | [Installer sources](../scripts/installer/) | Standard-library Python implementation and tests |
 
 Keep application data separate from media. Development and production must not use
-the same app volume. Optional qBittorrent writes shared media and private incomplete
+the same app volume. The root Compose project defaults to `mihako-dev` and
+scopes all volumes to the project. Use a unique `docker compose -p NAME` and
+distinct ports for additional development stacks. Published templates use
+explicit `mihako-*` volumes. Use the installer's `--test` flag to isolate those
+volumes as `mihako-test-*` even when the deployment directory changes. Optional qBittorrent writes shared media and private incomplete
 storage; Jackett has config storage only. See [volume ownership](../docs/guide/deployment.md#backup-and-recovery).
 
 ## CLI installation
@@ -101,7 +105,7 @@ release section.
 
 ### Publish a test build
 
-Select any branch and run **Actions → Publish container images → Run workflow**,
+Select any branch and run **Actions → Publish release → Run workflow**,
 or:
 
 ```sh
@@ -128,8 +132,8 @@ precedence. First-run site initialization is conditional; see
 
 The root `package.json` is the source version. `scripts/build-info.mjs` writes
 ignored build manifests before each workspace build or development startup.
-Both Docker targets receive `ANISHELF_BUILD_TAG`, `ANISHELF_BUILD_COMMIT`,
-`ANISHELF_BUILD_CHANNEL` and optional ISO `ANISHELF_BUILD_TIME` build arguments.
+Both Docker targets receive `MIHAKO_BUILD_TAG`, `MIHAKO_BUILD_COMMIT`,
+`MIHAKO_BUILD_CHANNEL` and optional ISO `MIHAKO_BUILD_TIME` build arguments.
 A release tag must equal `v` plus the root package version; stable builds require
 a tag. Manual workflow builds use the testing channel. Untagged local builds use
 the development channel. Git metadata is optional for source archives.
@@ -145,8 +149,6 @@ to stable builds. Upgrade links lead to release notes and the deployment guide;
 checking never changes the running deployment.
 
 Backend media mounts are read-write for confirmed file/folder Move and Delete.
-Installer updates regenerate both Compose and Quadlet mounts; older hand-maintained
-bundles must replace Backend media `:ro` with `:rw` and recreate/restart Backend.
 Credential/configuration mounts remain read-only. Host media ownership is unchanged;
 grant the container user directory write/search access and retain shared SELinux
 labels. See [file operations](../docs/guide/operations.md#move-and-delete-originals).

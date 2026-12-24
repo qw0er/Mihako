@@ -30,7 +30,7 @@ class AssetSource:
             log(f"Using deployment templates bundled in {executable.name}.")
             return
 
-        # Source layout: scripts/installer/anishelf_install/assets.py
+        # Source layout: scripts/installer/mihako_install/assets.py
         repository = Path(__file__).resolve().parents[3]
         root = repository / "deployment" / "templates"
         if not root.is_dir():
