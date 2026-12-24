@@ -78,7 +78,7 @@ Preserve each rule's source confirmations and applicable context, explain its ef
 
 | ID | Item | Delivery | Status | Details | First release |
 | --- | --- | --- | --- | --- | --- |
-| M10 | Discover anime beyond the user's library | Not started | Deferred | [Anime discovery](#anime-discovery-m10) · [API probes](development/anime-discovery.md) | — |
+| M10 | Discover anime beyond the user's library | Complete | — | [Anime discovery](implemented-requirements.md#anime-discovery-m10) | Unreleased |
 | M11 | View upcoming broadcast schedule across currently watching anime | Complete | — | [Upcoming airing schedule](implemented-requirements.md#upcoming-airing-schedule-m11) | 3.3.0 |
 | M12 | Expand vertical anime metadata and tracking providers | Partial | Planned | [Additional vertical anime providers](#additional-vertical-anime-providers-m12) | 3.4.0 (MyAnimeList) |
 | M13 | Add supplemental metadata and media enrichment sources | Not started | Planned | [Supplemental metadata sources](#supplemental-metadata-sources-m13) | — |
@@ -86,30 +86,6 @@ Preserve each rule's source confirmations and applicable context, explain its ef
 | M15 | Change the metadata source of an existing library work | Not started | Optional | [Per-work metadata source changes](#per-work-metadata-source-changes-m15) | — |
 
 See the [implemented metadata and provider boundaries](implemented-requirements.md#external-metadata-and-local-catalog-m01m07), [per-episode metadata](implemented-requirements.md#per-episode-metadata-m08) and [upcoming airing schedule](implemented-requirements.md#upcoming-airing-schedule-m11).
-
-#### Anime Discovery (M10)
-
-Provide a dedicated discovery page for browsing anime beyond the user's local
-library and tracking list. Offer ways to explore newly airing or upcoming works,
-popular works and categories, and to search and filter by available attributes
-such as season, year, format and genre. Show the selected metadata source and make
-available ordering, filters and data reflect that source's actual capabilities;
-do not invent rankings, release dates or missing fields. Support pagination or
-incremental loading and retain the browsing context when returning from a work.
-
-Show enough information to evaluate each work and open its detail page. Where
-available, indicate existing local or tracking status and offer explicit actions
-to manage tracking or acquisition through their existing workflows. Browsing or
-opening a work must not add it to a list, create a subscription or start a download.
-Keep source identities distinct and do not merge works across providers based on
-similar titles. The local poster library remains a separate view.
-
-Provide usable loading, empty, unavailable and retry states, including partial
-source results and refresh failures. Preserve any available cached content without
-misrepresenting its freshness. The page must be usable on desktop and narrow screens
-and with keyboard navigation. Validate discovery, filtering, pagination, source
-capability differences, navigation and explicit-action boundaries, including source
-failures and works already present in the user's library or tracking list.
 
 #### Additional Vertical Anime Providers (M12)
 

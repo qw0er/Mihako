@@ -24,7 +24,10 @@ import {
 } from "../../../../shared/components/ui/button.js";
 import { Skeleton } from "../../../../shared/components/ui/skeleton.js";
 import { toast } from "../../../../shared/components/ui/toast.js";
-import { libraryReturnPath } from "../../../../shared/navigation.js";
+import {
+	libraryBackLabel,
+	libraryReturnPath,
+} from "../../../../shared/navigation.js";
 import { airingQuery } from "../../metadata/public.js";
 import {
 	episodeViewing,
@@ -80,11 +83,7 @@ export function AnimeDetail({
 						to={libraryReturnPath(params.get("library"))}
 						className={buttonStyles("outline")}
 					>
-						{t(
-							params.get("library") === "/schedule"
-								? "schedule.back"
-								: "anime.back",
-						)}
+						{t(libraryBackLabel(params.get("library")))}
 					</Link>
 				</LoadFailure>
 			</section>
@@ -96,11 +95,7 @@ export function AnimeDetail({
 						className={buttonStyles("outline")}
 					>
 						<ArrowLeft size={16} aria-hidden="true" />
-						{t(
-							params.get("library") === "/schedule"
-								? "schedule.back"
-								: "anime.back",
-						)}
+						{t(libraryBackLabel(params.get("library")))}
 					</Link>
 				</div>
 				<div role="status" aria-label={t("anime.loading")}>
@@ -270,11 +265,7 @@ function LocalWorkDetail({
 							preventScrollReset
 						>
 							<ArrowLeft aria-hidden="true" />
-							{t(
-								params.get("library") === "/schedule"
-									? "schedule.back"
-									: "anime.back",
-							)}
+							{t(libraryBackLabel(params.get("library")))}
 						</Link>
 						<Button
 							variant={data.bannerUrl ? "ghost" : "outline"}

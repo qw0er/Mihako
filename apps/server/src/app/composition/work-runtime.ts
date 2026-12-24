@@ -1,6 +1,8 @@
 import { AnitomyIdentificationParser } from "@mihako/anime-identification";
 import { IdentificationStatusSchema } from "@mihako/contracts/schemas/anime-catalog";
-
+import { aniListDiscovery } from "../../integrations/anilist/create.js";
+import { bangumiDiscovery } from "../../integrations/bangumi/create.js";
+import { malDiscovery } from "../../integrations/myanimelist/create.js";
 import { createCatalogModule } from "../../modules/catalog/create.js";
 import { registerCatalogRoutes } from "../../modules/catalog/http.js";
 import { createReleaseAssessment } from "../../modules/identification/create.js";
@@ -8,6 +10,8 @@ import { registerMetadataRoutes } from "../../modules/metadata/http.js";
 import type { PlaybackResumeTarget } from "../../modules/playback/public.js";
 import type { ResourcesApi } from "../../modules/resources/public.js";
 import { registerTrackingHttp } from "../../modules/tracking/http.js";
+import { registerDiscoveryRoutes } from "../../queries/discovery/http.js";
+import { DiscoveryQueries } from "../../queries/discovery/query.js";
 import { AnimeLibraryQueries } from "../../queries/library/application/library.js";
 import { registerAnimeLibraryRoutes } from "../../queries/library/http/library.js";
 import { registerScheduleRoutes } from "../../queries/schedule/http.js";
@@ -165,6 +169,19 @@ export async function createWorkRuntime(
 				viewing,
 			});
 			registerScheduleRoutes(app, schedule);
+			registerDiscoveryRoutes(
+				app,
+				new DiscoveryQueries(
+					[
+						aniListDiscovery(),
+						bangumiDiscovery(),
+						malDiscovery(system.deployment.jikanBaseUrl),
+					],
+					providers.defaultSearchProvider,
+					logger,
+					titleDisplayPreference,
+				),
+			);
 			registerAnimeLibraryRoutes(app, libraryQueries, metadata);
 			registerAnimeDetailRoutes(
 				app,

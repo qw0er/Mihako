@@ -6,6 +6,7 @@ import {
 	WorkDownloadAction,
 } from "../../features/acquisition/ui.js";
 import {
+	DiscoveryPage,
 	ReviewPage,
 	SchedulePage,
 	TrackedAnimeDetail,
@@ -68,6 +69,7 @@ export function createLibraryRoute({
 		errorElement: <RouteError kind="page" />,
 		hydrateFallbackElement: <InitialLoading />,
 		children: [
+			{ path: "discover", element: <DiscoveryPage /> },
 			{ path: "schedule", element: <SchedulePage /> },
 			{ path: "manage", element: <ManagePage offlineCache={offlineCache} /> },
 			{ path: "subscriptions", element: <SubscriptionsPage /> },

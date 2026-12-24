@@ -9,9 +9,16 @@ export function filePath(id: string, directoryId: string): string {
 	return `/files/${encodeURIComponent(id)}?${query}`;
 }
 
-/** Only the schedule and the local poster wall can be supplied as a return destination. */
+export function libraryBackLabel(path: string | null) {
+	if (path === "/schedule") return "schedule.back";
+	return path?.startsWith("/discover") ? "discover.back" : "anime.back";
+}
 export function libraryReturnPath(value: string | null): string {
-	if (value === "/schedule") return value;
+	if (
+		value === "/schedule" ||
+		(value && /^\/discover(?:\?[^#]*)?$/.test(value))
+	)
+		return value;
 	if (!value || !/^\/(?:\?[^#]*)?$/.test(value)) return "/";
 	return value;
 }

@@ -17,3 +17,4 @@ export function createMalSource(logger: Logger, baseUrl?: string) {
 		close: () => provider.close(),
 	};
 }
+export { malDiscovery } from "./discovery.js";

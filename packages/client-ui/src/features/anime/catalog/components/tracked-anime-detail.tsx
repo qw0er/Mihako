@@ -19,7 +19,10 @@ import {
 	queryLoadFailure,
 } from "../../../../shared/components/load-failure.js";
 import { buttonStyles } from "../../../../shared/components/ui/button.js";
-import { libraryReturnPath } from "../../../../shared/navigation.js";
+import {
+	libraryBackLabel,
+	libraryReturnPath,
+} from "../../../../shared/navigation.js";
 import { airingQuery } from "../../metadata/public.js";
 import { Artwork } from "../../shared/components/artwork.js";
 import { useDetailViewing, ViewingSummary } from "../../tracking/public.js";
@@ -73,7 +76,7 @@ export function TrackedAnimeDetail({
 							className={buttonStyles("outline")}
 							to={libraryReturnPath(library)}
 						>
-							{t(library === "/schedule" ? "schedule.back" : "anime.back")}
+							{t(libraryBackLabel(library))}
 						</Link>
 					</LoadFailure>
 				) : (
@@ -225,7 +228,7 @@ function TrackedDetail({
 								state={{ focusWork: mediaId }}
 							>
 								<ArrowLeft aria-hidden="true" />
-								{t(library === "/schedule" ? "schedule.back" : "anime.back")}
+								{t(libraryBackLabel(library))}
 							</Link>
 						}
 						subscription={renderSubscription?.(
@@ -294,7 +297,7 @@ function TrackedDetail({
 							state={{ focusWork: mediaId }}
 						>
 							<ArrowLeft aria-hidden="true" />
-							{t(library === "/schedule" ? "schedule.back" : "anime.back")}
+							{t(libraryBackLabel(library))}
 						</Link>
 					</div>
 					<p className="surface-low px-4 py-3 text-sm text-muted-foreground">

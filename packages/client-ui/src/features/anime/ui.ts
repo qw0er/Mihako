@@ -3,6 +3,7 @@ export { FileIdentification } from "./catalog/components/file-identification.js"
 export { FileIdentificationMenu } from "./catalog/components/file-identification-menu.js";
 export { PlayerContinuation } from "./catalog/components/player-continuation.js";
 export { TrackedAnimeDetail } from "./catalog/components/tracked-anime-detail.js";
+export { DiscoveryPage } from "./discovery/page.js";
 export {
 	IdentificationIndicator,
 	IdentificationStatus,

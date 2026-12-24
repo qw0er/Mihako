@@ -44,3 +44,4 @@ export function createAniListSource(logger: Logger) {
 		close: () => client.close(),
 	};
 }
+export { aniListDiscovery } from "./discovery.js";

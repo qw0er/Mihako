@@ -1,6 +1,7 @@
 import { offlineCachePath } from "@mihako/contracts/offline-cache";
 import {
 	CalendarDays,
+	Compass,
 	FolderOpen,
 	History,
 	Library,
@@ -27,6 +28,12 @@ export default function AppHeader({
 }) {
 	const { t } = useTranslation();
 	const { pathname, search } = useLocation();
+	const discoveryActive =
+		pathname === "/discover" ||
+		(pathname.startsWith("/anime/") &&
+			/^\/discover(?:\?|$)/.test(
+				new URLSearchParams(search).get("library") ?? "",
+			));
 	const scheduleActive =
 		pathname === "/schedule" ||
 		(pathname.startsWith("/anime/") &&
@@ -37,7 +44,15 @@ export default function AppHeader({
 			label: t("app.library"),
 			icon: Library,
 			active:
-				!scheduleActive && (pathname === "/" || pathname.startsWith("/anime/")),
+				!discoveryActive &&
+				!scheduleActive &&
+				(pathname === "/" || pathname.startsWith("/anime/")),
+		},
+		{
+			to: "/discover",
+			label: t("discover.title"),
+			icon: Compass,
+			active: discoveryActive,
 		},
 		{
 			to: "/history",

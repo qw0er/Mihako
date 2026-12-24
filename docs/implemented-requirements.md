@@ -180,6 +180,7 @@ qBittorrent is a separate capability (D01–D07).
 | M07 | Preserve multilingual program titles, aliases and descriptions with language tags, original language and locale-independent IDs | Complete | — | Available provider language information and stable local identities; no invented translations | 0.3.0 |
 | M08 | Read per-episode metadata and display episode titles on anime detail pages | Complete | — | [Per-episode metadata](#per-episode-metadata-m08) | 3.2.0 |
 | M09 | Save a title display preference, including available Bangumi Chinese titles | Complete | — | [Title display preference](#title-display-preference-m09) | 1.4.2 |
+| M10 | Discover anime beyond the user's library | Complete | — | [Anime discovery](#anime-discovery-m10) | Unreleased |
 | M11 | View upcoming broadcast schedule across currently watching anime | Complete | — | [Upcoming airing schedule](#upcoming-airing-schedule-m11) | 3.3.0 |
 
 #### Delivery Notes (M)
@@ -189,6 +190,31 @@ qBittorrent is a separate capability (D01–D07).
 - **M03:** Default poster library, work details, episode/version playback and file-list location from available-version actions. **Release record:** 0.3.0; 1.0.6 (file location).
 - **M05:** Durable metadata/artwork caching, refresh/retry and retained snapshots during outages.
 - **M06:** **Delivered:** Independently selectable AniList/Bangumi search, persisted default source, isolated identities and source-specific Tracking availability. Verified supplemental titles preserve separate source identities. **Release record:** 1.0.6 (partial); 1.4.2 (source-isolated identities; complete).
+
+#### Anime Discovery (M10)
+
+Discover opens a poster grid for the current calendar quarter. The source
+defaults to the configured metadata provider. Filters can switch it for
+the current view. Presets cover this season, next season, popular titles,
+highly rated titles and all anime. AniList also supports trending.
+The search field stays visible. The filter dialog refines results by year, season,
+ordering, selected genres or tags, and format where supported. Selecting
+a season without a year uses the current year.
+
+The grid uses external metadata only. Opening a card passes the provider
+and work ID to the existing detail page, where local playback, tracking,
+subscription and download actions remain available when applicable.
+Browsing never initiates those actions. Page numbers and filters are part of
+the URL. Search and filter changes start on page one. The shared pagination
+controls allow jumping when a reliable total is available. Returning from a
+detail page restores the selected page and the cached scroll position.
+
+The server combines concurrent identical requests, limits each source
+independently and caches up to 256 pages in memory. Complete pages are
+fresh for ten minutes. On failure a retained page can be served with its
+original timestamp for up to 24 hours. The client labels stale or partial
+results and offers retry. See the [API probes](development/anime-discovery.md)
+for provider differences and the Tenrai compatibility checks.
 
 #### Upcoming Airing Schedule (M11)
 

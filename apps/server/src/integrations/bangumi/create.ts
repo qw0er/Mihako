@@ -28,3 +28,4 @@ export function createBangumiSource(logger: Logger) {
 		close: () => client.close(),
 	};
 }
+export { bangumiDiscovery } from "./discovery.js";

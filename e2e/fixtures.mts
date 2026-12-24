@@ -147,6 +147,23 @@ async function withExternalFixtures<T>(
 		if (url.href === idMappingDefaults.bangumiExtLinkerUrl)
 			return Response.json([]);
 		if (media === "episodes" && url.origin === "https://api.bgm.tv") {
+			if (
+				url.pathname === "/v0/search/subjects" &&
+				url.searchParams.get("limit") === "20"
+			) {
+				const offset = Number(url.searchParams.get("offset"));
+				return Response.json({
+					total: 21,
+					offset,
+					limit: 20,
+					data: Array.from({ length: offset ? 1 : 20 }, (_, i) => ({
+						id: offset ? fixtureWorkId : 100 + i,
+						name: offset ? fixtureWork : `Discovery ${i + 1}`,
+						platform: "TV",
+						date: "2026-10-01",
+					})),
+				});
+			}
 			if (url.pathname === "/v0/me")
 				return Response.json({
 					id: 1,
