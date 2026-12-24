@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://qw0er.github.io/Mihako/sitemap.xml

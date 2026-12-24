@@ -20,6 +20,8 @@ interface Props {
 	alternates?: { en: string; "zh-CN": string };
 	activeNav: "home" | "download" | "docs";
 	langSwitchHref: string;
+	ogType?: "website" | "article";
+	structuredData?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
 const {
@@ -30,6 +32,8 @@ const {
 	alternates,
 	activeNav,
 	langSwitchHref,
+	ogType = "website",
+	structuredData,
 } = Astro.props;
 const zh = lang === "zh-CN";
 const t = (en: string, cn: string) => (zh ? cn : en);
@@ -39,6 +43,8 @@ const downloadHref = zh ? `${base}zh-cn/download/` : `${base}download/`;
 const docsHref = getDocHref(base, "");
 const faqHref = `${homeHref}#faq`;
 const showcaseHref = `${homeHref}#showcase`;
+const ogImageUrl = new URL(social, Astro.site).href;
+const ogLocale = zh ? "zh_CN" : "en_US";
 ---
 
 <!doctype html>
@@ -48,7 +54,17 @@ const showcaseHref = `${homeHref}#showcase`;
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<title>{title}</title>
 		<meta name="description" content={description}>
-		<meta property="og:image" content={new URL(social, Astro.site).href}>
+		<meta property="og:type" content={ogType}>
+		<meta property="og:site_name" content="Mihako">
+		<meta property="og:title" content={title}>
+		<meta property="og:description" content={description}>
+		<meta property="og:url" content={canonical}>
+		<meta property="og:locale" content={ogLocale}>
+		<meta property="og:image" content={ogImageUrl}>
+		<meta name="twitter:card" content="summary_large_image">
+		<meta name="twitter:title" content={title}>
+		<meta name="twitter:description" content={description}>
+		<meta name="twitter:image" content={ogImageUrl}>
 		<link rel="icon" href={logo}>
 		<link rel="canonical" href={canonical}>
 		{alternates && (
@@ -57,6 +73,13 @@ const showcaseHref = `${homeHref}#showcase`;
 				<link rel="alternate" hreflang="zh-CN" href={alternates["zh-CN"]}>
 				<link rel="alternate" hreflang="x-default" href={alternates.en}>
 			</Fragment>
+		)}
+		{structuredData && (
+			<script
+				is:inline
+				type="application/ld+json"
+				set:html={JSON.stringify(structuredData)}
+			/>
 		)}
 		<script is:inline>
 		(() => {

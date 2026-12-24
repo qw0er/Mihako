@@ -11,6 +11,7 @@ import {
 	getBilingualPageUrls,
 	getDocHref,
 	INSTALL_COMMAND,
+	LICENSE_URL,
 	RELEASES_URL,
 } from "./data/site";
 import BaseLayout from "./layouts/BaseLayout.astro";
@@ -309,6 +310,39 @@ const questions = [
 		),
 	],
 ];
+
+const structuredData = [
+	{
+		"@context": "https://schema.org",
+		"@type": "SoftwareApplication",
+		name: "Mihako",
+		applicationCategory: "MultimediaApplication",
+		operatingSystem: "Windows, macOS, Linux, Web, iOS, Android",
+		softwareVersion: APP_VERSION,
+		license: LICENSE_URL,
+		url: homepageUrls[lang],
+		downloadUrl: RELEASES_URL,
+		description,
+		offers: {
+			"@type": "Offer",
+			price: "0",
+			priceCurrency: "USD",
+		},
+		screenshot: new URL(library, Astro.site).href,
+	},
+	{
+		"@context": "https://schema.org",
+		"@type": "FAQPage",
+		mainEntity: questions.map(([q, a]) => ({
+			"@type": "Question",
+			name: q,
+			acceptedAnswer: {
+				"@type": "Answer",
+				text: a,
+			},
+		})),
+	},
+];
 ---
 
 <BaseLayout
@@ -319,6 +353,7 @@ const questions = [
 	alternates={homepageUrls}
 	activeNav="home"
 	langSwitchHref={zh ? base : `${base}zh-cn/`}
+	structuredData={structuredData}
 >
 	<section class="hero">
 		<div class="hero-glow" aria-hidden="true"></div>
