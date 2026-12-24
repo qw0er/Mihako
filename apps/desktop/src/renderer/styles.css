@@ -2,7 +2,6 @@
 @source "./";
 
 :root {
-	--app-brand-icon: url("../../assets/app-icon.png");
 	--desktop-titlebar-height: env(titlebar-area-height, 0px);
 	--desktop-titlebar-left: env(titlebar-area-x, 0px);
 	--desktop-titlebar-width: env(titlebar-area-width, 100%);

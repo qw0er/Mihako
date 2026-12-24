@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { ApiClientError, isRequestCancelled } from "../../shared/api/client.js";
 import { getClientRuntime } from "../../shared/api/connection.js";
+import { BrandMark } from "../../shared/components/brand-mark.js";
 import { Button } from "../../shared/components/ui/button.js";
 import { FieldError } from "../../shared/components/ui/field.js";
 import { Spinner } from "../../shared/components/ui/spinner.js";
@@ -13,7 +14,7 @@ export function SignInPanel({ children }: { children: ReactNode }) {
 	return (
 		<main className="grid min-h-screen place-items-center bg-background p-6">
 			<div className="w-full max-w-sm space-y-5 rounded-2xl border bg-card p-6 shadow-surface sm:p-7">
-				<div className="app-brand-mark mx-auto size-11" aria-hidden="true" />
+				<BrandMark className="mx-auto size-11 text-foreground" />
 				{children}
 			</div>
 		</main>

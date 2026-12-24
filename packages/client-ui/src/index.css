@@ -387,8 +387,8 @@
 	min-width: 0;
 }
 .app-brand-mark {
+	display: block;
 	flex-shrink: 0;
-	background: var(--app-brand-icon) center / contain no-repeat;
 }
 
 /* Hide desktop theme/language toggles in compact mobile header; they live inside Settings. */

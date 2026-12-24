@@ -11,6 +11,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router";
 import { IdentificationIndicator } from "../../features/anime/ui.js";
+import { BrandMark } from "../../shared/components/brand-mark.js";
 import LanguageToggle from "../../shared/components/language-toggle.js";
 import ThemeToggle from "../../shared/components/theme-toggle.js";
 import { buttonStyles } from "../../shared/components/ui/button.js";
@@ -96,7 +97,7 @@ export default function AppHeader({
 		<header className="app-shell-header" inert={pending}>
 			<div className="app-brand-row">
 				<Link className="app-brand" to="/" aria-label={t("app.name")}>
-					<span className="app-brand-mark size-7" aria-hidden="true" />
+					<BrandMark className="size-6" />
 					<span>{t("app.name")}</span>
 				</Link>
 			</div>
