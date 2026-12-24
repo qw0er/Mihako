@@ -9,11 +9,11 @@ const release = {
 	draft: false,
 	prerelease: false,
 	assets: [
-		"anishelf-desktop-2.0.0-x86_64.AppImage",
-		"anishelf-desktop-2.0.0-amd64.deb",
-		"anishelf-desktop-2.0.0-x86_64.rpm",
-		"anishelf-desktop-2.0.0-x64.exe",
-		"anishelf-desktop-2.0.0-arm64.dmg",
+		"mihako-desktop-2.0.0-x86_64.AppImage",
+		"mihako-desktop-2.0.0-amd64.deb",
+		"mihako-desktop-2.0.0-x86_64.rpm",
+		"mihako-desktop-2.0.0-x64.exe",
+		"mihako-desktop-2.0.0-arm64.dmg",
 	].map((name) => ({ name, state: "uploaded" })),
 };
 
@@ -33,7 +33,7 @@ test.each([
 		expect(result.downloads?.map(({ name }) => name)).toEqual(formats);
 		for (const download of result.downloads ?? []) {
 			expect(download.url).toContain(
-				"https://github.com/qw0er/Anishelf/releases/download/v2.0.0/anishelf-desktop-2.0.0-",
+				"https://github.com/qw0er/Mihako/releases/download/v2.0.0/mihako-desktop-2.0.0-",
 			);
 		}
 	},
@@ -53,6 +53,35 @@ test.each([
 		);
 		expect(await checker.check()).toMatchObject({ status });
 		expect(await checker.check()).not.toHaveProperty("downloads");
+	},
+);
+
+test.each([
+	["linux", "arm64", ["arm64.AppImage", "arm64.deb", "aarch64.rpm"]],
+	["linux", "ia32", ["i386.AppImage", "i386.deb", "i686.rpm"]],
+	["linux", "arm", ["armv7l.AppImage", "armv7l.deb", "armv7l.rpm"]],
+	["darwin", "x64", ["universal.dmg"]],
+	["win32", "arm64", ["arm64.exe"]],
+] as const)(
+	"resolves Mihako assets for %s %s",
+	async (platform, arch, suffixes) => {
+		const names = suffixes.map((suffix) => `mihako-desktop-4.0.0-${suffix}`);
+		const checker = new DesktopUpdateChecker(
+			{ platform, arch, version: "3.4.0", stable: true },
+			async () =>
+				Response.json({
+					...release,
+					tag_name: "v4.0.0",
+					assets: names.map((name) => ({ name, state: "uploaded" })),
+				}),
+		);
+		const result = await checker.check();
+		expect(result.downloads?.map((asset) => asset.url)).toEqual(
+			names.map(
+				(name) =>
+					`https://github.com/qw0er/Mihako/releases/download/v4.0.0/${name}`,
+			),
+		);
 	},
 );
 

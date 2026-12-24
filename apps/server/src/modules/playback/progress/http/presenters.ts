@@ -2,7 +2,7 @@ import type {
 	HistoryResponse,
 	PlaybackProgressDto,
 	PlaybackSessionResponse,
-} from "@anishelf/contracts/http";
+} from "@mihako/contracts/http";
 import { fileDto } from "../../../../transport/presenters/file.js";
 import type {
 	HistoryResult,

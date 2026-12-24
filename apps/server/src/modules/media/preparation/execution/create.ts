@@ -1,8 +1,8 @@
-import { FfmpegExecutionAdapter, type MediaTools } from "@anishelf/media-tools";
+import { FfmpegExecutionAdapter, type MediaTools } from "@mihako/media-tools";
 import {
 	type MediaToolPolicy,
 	mediaToolPolicy,
-} from "@anishelf/media-tools/policy";
+} from "@mihako/media-tools/policy";
 import type { Logger } from "pino";
 import type { ResourceAccessApi } from "../../../resources/public.js";
 import type { MediaInspectionApi } from "../../inspection/public.js";

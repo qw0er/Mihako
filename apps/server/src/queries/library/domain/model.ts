@@ -35,7 +35,7 @@ export interface LibraryCard {
 	resumePlayback?: LibraryResumeTarget;
 	id: string;
 	localWorkId: string | null;
-	reference: import("@anishelf/contracts/references").ExternalWorkReference;
+	reference: import("@mihako/contracts/references").ExternalWorkReference;
 	displayTitle: string;
 	format: string | null;
 	year: number | null;

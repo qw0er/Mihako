@@ -12,8 +12,8 @@ import { join } from "node:path";
 import type {
 	OfflineCacheEntry,
 	OfflineCachePlayback,
-} from "@anishelf/contracts/offline-cache";
-import { subtitleMimeTypes } from "@anishelf/contracts/subtitles";
+} from "@mihako/contracts/offline-cache";
+import { subtitleMimeTypes } from "@mihako/contracts/subtitles";
 import { net, type Session, type WebContents } from "electron";
 import {
 	downloadPercent,

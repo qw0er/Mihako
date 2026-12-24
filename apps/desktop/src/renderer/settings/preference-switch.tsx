@@ -1,4 +1,4 @@
-import { FieldError, Switch } from "@anishelf/client-ui";
+import { FieldError, Switch } from "@mihako/client-ui";
 import { useState } from "react";
 
 export function PreferenceSwitch({

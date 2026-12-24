@@ -4,7 +4,7 @@ import { join } from "node:path";
 import type {
 	PreparedMediaDeleteResponse,
 	PreparedMediaList,
-} from "@anishelf/contracts/http";
+} from "@mihako/contracts/http";
 import { expect, test, vi } from "vitest";
 import { PreparedMediaFiles } from "../../../../src/modules/media/artifacts/files.js";
 import {

@@ -1,4 +1,4 @@
-import type { IdentificationResult } from "@anishelf/anime-identification";
+import type { IdentificationResult } from "@mihako/anime-identification";
 import { sql } from "drizzle-orm";
 import { check, sqliteTable, text } from "drizzle-orm/sqlite-core";
 

@@ -83,7 +83,7 @@ explicit maintenance action, not part of CI or ordinary tests.
 ## Manual production-algorithm test (opt-in)
 
 ```sh
-node --import tsx scripts/manual-tests/title-enrichment-corpus.mjs test > /tmp/anishelf-title-matcher-report.json
+node --import tsx scripts/manual-tests/title-enrichment-corpus.mjs test > /tmp/mihako-title-matcher-report.json
 node --import tsx scripts/manual-tests/title-enrichment-corpus.mjs test --split development
 node --import tsx scripts/manual-tests/title-enrichment-corpus.mjs test --split regression
 node --import tsx scripts/manual-tests/title-enrichment-corpus.mjs test --split holdout

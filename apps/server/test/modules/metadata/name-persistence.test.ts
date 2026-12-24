@@ -50,7 +50,7 @@ function work(provider: string): WorkDetails {
 	};
 }
 async function fixture() {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-name-proof-"));
+	const directory = await mkdtemp(join(tmpdir(), "mihako-name-proof-"));
 	const data = [work("one"), work("two")];
 	const get = vi.fn<MetadataProvider["get"]>(async (reference) => ({
 		data: structuredClone(
@@ -245,7 +245,7 @@ test.each([undefined, "older-policy"])(
 );
 
 test("three-provider evidences survive restart and invalidating one peer invalidates persisted project titles", async () => {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-three-proof-"));
+	const directory = await mkdtemp(join(tmpdir(), "mihako-three-proof-"));
 	const one = work("one");
 	const two = work("two");
 	const three = {

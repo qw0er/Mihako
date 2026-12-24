@@ -1,8 +1,8 @@
 import { constants } from "node:fs";
 import { access, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
-import { MetadataProviderKeySchema } from "@anishelf/contracts/schemas/common";
-import { TranscodeProfileIdSchema } from "@anishelf/contracts/schemas/transcode-profiles";
+import { MetadataProviderKeySchema } from "@mihako/contracts/schemas/common";
+import { TranscodeProfileIdSchema } from "@mihako/contracts/schemas/transcode-profiles";
 import { Check } from "typebox/value";
 import { canonicalPath } from "../../../../platform/canonical-path.js";
 import {

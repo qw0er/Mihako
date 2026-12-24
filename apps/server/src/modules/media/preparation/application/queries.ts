@@ -2,7 +2,7 @@ import type {
 	PreparedMediaItem,
 	PreparedMediaList,
 	PreparedMediaQuery,
-} from "@anishelf/contracts/http";
+} from "@mihako/contracts/http";
 import PQueue from "p-queue";
 import type { PreparationArtifacts } from "../../artifacts/public.js";
 import type { PreparationView } from "../domain/model.js";

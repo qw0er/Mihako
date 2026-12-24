@@ -1,7 +1,7 @@
 import {
 	type IdentificationResult,
 	mappingSelection,
-} from "@anishelf/anime-identification";
+} from "@mihako/anime-identification";
 import { automaticProposal } from "../domain/admission.js";
 import type { AssociationApplication } from "./associations.js";
 import type { CatalogContext } from "./context.js";

@@ -2,7 +2,7 @@ import {
 	type OfflineCacheHost,
 	type OfflineCachePlayback,
 	offlineCachePath,
-} from "@anishelf/contracts/offline-cache";
+} from "@mihako/contracts/offline-cache";
 import type {
 	ExternalSubtitleTrack,
 	LibmediaPlayerHandle,
@@ -116,7 +116,7 @@ function OfflineVideo({
 	return (
 		<div className="cinema-stage">
 			<div
-				className="anishelf-player relative mx-auto w-full bg-black"
+				className="mihako-player relative mx-auto w-full bg-black"
 				style={{ "--player-aspect-ratio": 16 / 9 } as CSSProperties}
 			>
 				<LibmediaPlayer

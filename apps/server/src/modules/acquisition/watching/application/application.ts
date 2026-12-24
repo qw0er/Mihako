@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { workReference } from "@anishelf/contracts/references";
+import { workReference } from "@mihako/contracts/references";
 import type { Logger } from "pino";
 import { abortable } from "../../../../shared/abortable.js";
 import { DomainError } from "../../../../shared/errors.js";

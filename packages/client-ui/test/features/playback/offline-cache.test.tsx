@@ -3,7 +3,7 @@
 import type {
 	OfflineCacheEntry,
 	OfflineCacheHost,
-} from "@anishelf/contracts/offline-cache";
+} from "@mihako/contracts/offline-cache";
 import {
 	act,
 	cleanup,

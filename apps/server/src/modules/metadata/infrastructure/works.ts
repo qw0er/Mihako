@@ -1,4 +1,4 @@
-import { workKey } from "@anishelf/contracts/references";
+import { workKey } from "@mihako/contracts/references";
 import { eq } from "drizzle-orm";
 import type { Store } from "../../../platform/database/store.js";
 import type { ProjectLookup } from "../../identity/public.js";

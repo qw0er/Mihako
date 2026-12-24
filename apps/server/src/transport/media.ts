@@ -1,5 +1,5 @@
 import type { FileHandle } from "node:fs/promises";
-import { byteRange } from "@anishelf/contracts/media";
+import { byteRange } from "@mihako/contracts/media";
 import type { FastifyReply, FastifyRequest } from "fastify";
 
 /** HTTP byte delivery shared by authorized original and prepared media owners. */

@@ -58,7 +58,7 @@ jobs:
       - name: Install Electron for Desktop end-to-end tests
         id: install-electron
         if: steps.build.outcome == 'success' && !cancelled()
-        run: npm run install:electron --workspace @anishelf/desktop
+        run: npm run install:electron --workspace @mihako/desktop
 
       - name: Run Desktop end-to-end tests
         id: desktop-e2e

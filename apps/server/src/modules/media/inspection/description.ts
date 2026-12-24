@@ -1,4 +1,4 @@
-import type { MediaStream } from "@anishelf/media-tools";
+import type { MediaStream } from "@mihako/media-tools";
 
 interface StreamIdentity {
 	index: number;

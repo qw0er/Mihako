@@ -27,7 +27,7 @@ async function port() {
 	return address.port;
 }
 
-test.skipIf(!process.env.ANISHELF_TEST_CADDY_BIN).each([
+test.skipIf(!process.env.MIHAKO_TEST_CADDY_BIN).each([
 	{ fixedOrigin: false, proxyTrusted: true, defaultPort: "" },
 	{ fixedOrigin: true, proxyTrusted: true, defaultPort: "" },
 	{ fixedOrigin: false, proxyTrusted: false, defaultPort: "" },
@@ -37,7 +37,7 @@ test.skipIf(!process.env.ANISHELF_TEST_CADDY_BIN).each([
 ])(
 	"real TLS -> Web -> Backend (fixed origin: $fixedOrigin, trusted proxy: $proxyTrusted, default port: $defaultPort)",
 	async ({ fixedOrigin, proxyTrusted, defaultPort }) => {
-		const directory = await mkdtemp(join(tmpdir(), "anishelf-proxy-"));
+		const directory = await mkdtemp(join(tmpdir(), "mihako-proxy-"));
 		const database = ApplicationDatabase.openMemory();
 		const logger = pino({ enabled: false });
 		const webPort = await port(),
@@ -91,7 +91,7 @@ test.skipIf(!process.env.ANISHELF_TEST_CADDY_BIN).each([
 				const path = join(directory, `${name}.Caddyfile`);
 				await writeFile(path, config);
 				const child = spawn(
-					process.env.ANISHELF_TEST_CADDY_BIN ?? "caddy",
+					process.env.MIHAKO_TEST_CADDY_BIN ?? "caddy",
 					["run", "--config", path, "--adapter", "caddyfile"],
 					{
 						env: {
@@ -99,10 +99,10 @@ test.skipIf(!process.env.ANISHELF_TEST_CADDY_BIN).each([
 							HOME: directory,
 							XDG_DATA_HOME: join(directory, "data"),
 							XDG_CONFIG_HOME: join(directory, "config"),
-							ANISHELF_PUBLIC_ORIGIN: fixedOrigin
+							MIHAKO_PUBLIC_ORIGIN: fixedOrigin
 								? `${origin.replace("anime.", "Anime.")}${defaultPort === "config" ? ":443" : ""}/`
 								: "",
-							ANISHELF_WEB_TRUSTED_PROXIES: proxyTrusted
+							MIHAKO_WEB_TRUSTED_PROXIES: proxyTrusted
 								? "127.0.0.1/32"
 								: "192.0.2.1/32",
 						},

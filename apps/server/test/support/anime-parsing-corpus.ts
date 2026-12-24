@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
-import type { ExtractionEvidence } from "@anishelf/anime-identification";
-import { AnitomyIdentificationParser } from "@anishelf/anime-identification";
+import type { ExtractionEvidence } from "@mihako/anime-identification";
+import { AnitomyIdentificationParser } from "@mihako/anime-identification";
 import { type Static, Type } from "typebox";
 import { Check } from "typebox/value";
 import { identificationSourcePath } from "../../src/modules/identification/application/source-path.js";

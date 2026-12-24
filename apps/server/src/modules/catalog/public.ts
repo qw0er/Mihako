@@ -1,4 +1,4 @@
-import type { IdentificationResult } from "@anishelf/anime-identification";
+import type { IdentificationResult } from "@mihako/anime-identification";
 import type { MetadataApi } from "../metadata/public.js";
 import type {
 	AcceptedAcquisitionTarget,

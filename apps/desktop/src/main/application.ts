@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { desktopOrigin } from "@anishelf/contracts/defaults";
+import { desktopOrigin } from "@mihako/contracts/defaults";
 import {
 	app,
 	BrowserWindow,
@@ -216,7 +216,7 @@ export class DesktopApplication {
 		this.cleanup.push(() => this.tray?.dispose());
 		if (process.platform === "darwin") {
 			this.menu = new DesktopMenu({
-				appName: "Anishelf",
+				appName: "Mihako",
 				packaged: app.isPackaged,
 				locale: this.desktopLanguage,
 				actions: {

@@ -1,4 +1,4 @@
-import type { MediaInfo } from "@anishelf/media-tools";
+import type { MediaInfo } from "@mihako/media-tools";
 import type { ResolvedSource } from "../../resources/public.js";
 export class MediaInspectionBusyError extends Error {
 	constructor() {

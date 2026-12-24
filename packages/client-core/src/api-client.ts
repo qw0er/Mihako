@@ -1,4 +1,4 @@
-import type { ApiErrorResponse } from "@anishelf/contracts/http";
+import type { ApiErrorResponse } from "@mihako/contracts/http";
 
 type ApiClientErrorKind = "http" | "network" | "invalid_response";
 

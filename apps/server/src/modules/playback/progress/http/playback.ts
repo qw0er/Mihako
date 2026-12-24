@@ -1,3 +1,4 @@
+import type { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
 import {
 	HistoryQuerySchema,
 	HistoryResponseSchema,
@@ -6,8 +7,7 @@ import {
 	PlaybackTokenParamsSchema,
 	SavePlaybackProgressRequestSchema,
 	SavePlaybackProgressResponseSchema,
-} from "@anishelf/contracts/schemas";
-import type { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
+} from "@mihako/contracts/schemas";
 import { DomainError } from "../../../../shared/errors.js";
 import type { HttpInstance } from "../../../../transport/instance.js";
 import type { PlaybackApplication } from "../application/playback.js";

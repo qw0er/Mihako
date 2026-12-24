@@ -1,7 +1,7 @@
 import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { workKey } from "@anishelf/contracts/references";
+import { workKey } from "@mihako/contracts/references";
 import pino from "pino";
 import { afterEach, expect, test, vi } from "vitest";
 import { JikanProvider } from "../../src/integrations/myanimelist/metadata.js";

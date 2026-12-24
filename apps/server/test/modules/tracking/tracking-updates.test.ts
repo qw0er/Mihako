@@ -29,7 +29,7 @@ const initial: TrackingRemoteState = {
 };
 async function fixture(persistent = false) {
 	const dir = persistent
-		? await mkdtemp(join(tmpdir(), "anishelf-updates-"))
+		? await mkdtemp(join(tmpdir(), "mihako-updates-"))
 		: "";
 	if (persistent)
 		disposals.push(() => rm(dir, { recursive: true, force: true }));

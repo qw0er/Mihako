@@ -191,7 +191,7 @@ test("refresh coalesces and retains the previous snapshot on failure and across 
 	f.reader.readSnapshot();
 	expect(f.read).toHaveBeenCalledTimes(2);
 	await f.reader.close();
-	const dir = await mkdtemp(join(tmpdir(), "anishelf-lists-"));
+	const dir = await mkdtemp(join(tmpdir(), "mihako-lists-"));
 	try {
 		const first = ApplicationDatabase.open(dir);
 		const saved = f.cache.get("anilist:7");
@@ -678,7 +678,7 @@ test("tracked library cards use cached artwork when warm and the provider URL wh
 });
 
 test("assembled Tracking facade uses protocol adapters, preserves cache on malformed reads and maps expired authorization", async () => {
-	const dir = await mkdtemp(join(tmpdir(), "anishelf-tracking-boundary-"));
+	const dir = await mkdtemp(join(tmpdir(), "mihako-tracking-boundary-"));
 	const database = ApplicationDatabase.openMemory();
 	let mode = "success";
 	const module = await createTrackingModule({
@@ -1375,7 +1375,7 @@ test("300 active works share one schedule batch across cold and warm reads", asy
 			}
 			const count = result.activeCount;
 			if (pass === "warm") expect(result.scheduleRefreshing).toBeFalsy();
-			if (process.env.ANISHELF_REPORT_BASELINE)
+			if (process.env.MIHAKO_REPORT_BASELINE)
 				console.info({ pass, durationMs: performance.now() - began });
 			expect(count).toBe(300);
 			expect(batch).toHaveBeenCalledTimes(1);

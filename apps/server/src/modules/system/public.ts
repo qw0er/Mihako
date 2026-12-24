@@ -20,7 +20,7 @@ export interface SystemApi extends SettingsStore {
 	readonly transcodeYaml?: ProfileYamlOperations;
 	readonly transcodeRevision?: string;
 	readonly transcodeValidation?: Readonly<
-		Record<string, import("@anishelf/media-tools").EncodingValidation>
+		Record<string, import("@mihako/media-tools").EncodingValidation>
 	>;
 	configureTranscodeValidation?(
 		validator: import("./configuration/profile.js").TranscodeProfileValidator,

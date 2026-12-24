@@ -21,12 +21,12 @@ export interface TrayMenuActions {
 const trayCopyByLocale: Record<DesktopLocale, { open: string; quit: string }> =
 	{
 		en: {
-			open: "Open Anishelf",
-			quit: "Quit Anishelf",
+			open: "Open Mihako",
+			quit: "Quit Mihako",
 		},
 		"zh-CN": {
-			open: "打开 Anishelf",
-			quit: "退出 Anishelf",
+			open: "打开 Mihako",
+			quit: "退出 Mihako",
 		},
 	};
 
@@ -125,7 +125,7 @@ export class DesktopTray {
 
 		const tray = new Tray(icon);
 		try {
-			tray.setToolTip("Anishelf");
+			tray.setToolTip("Mihako");
 			tray.setContextMenu(this.buildContextMenu());
 			tray.on("click", () => this.actions.showWindow());
 			return tray;

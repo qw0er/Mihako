@@ -1,7 +1,7 @@
 import {
 	type OfflineCacheTarget,
 	offlineCachePath,
-} from "@anishelf/contracts/offline-cache";
+} from "@mihako/contracts/offline-cache";
 import { Download, HardDriveDownload } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

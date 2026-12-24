@@ -1,6 +1,6 @@
-import type { ClientAuthentication } from "@anishelf/client-core/authentication";
-import type { createServerConnection } from "@anishelf/client-core/connection";
-import type { BuildInfo } from "@anishelf/contracts/http";
+import type { ClientAuthentication } from "@mihako/client-core/authentication";
+import type { createServerConnection } from "@mihako/client-core/connection";
+import type { BuildInfo } from "@mihako/contracts/http";
 import { QueryClient } from "@tanstack/react-query";
 import type { ClientPlatform } from "../platform.js";
 

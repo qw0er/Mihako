@@ -24,7 +24,7 @@ afterEach(async () => {
 	);
 });
 async function fixture() {
-	const base = await mkdtemp(join(tmpdir(), "anishelf-source-api-"));
+	const base = await mkdtemp(join(tmpdir(), "mihako-source-api-"));
 	directories.push(base);
 	const root = join(base, "media");
 	await mkdir(root);

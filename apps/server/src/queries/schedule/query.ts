@@ -1,6 +1,6 @@
-import type { AnimeScheduleResponse } from "@anishelf/contracts/http";
-import { workKey, workReference } from "@anishelf/contracts/references";
-import { sourceEpisodeProgress } from "@anishelf/contracts/tracking";
+import type { AnimeScheduleResponse } from "@mihako/contracts/http";
+import { workKey, workReference } from "@mihako/contracts/references";
+import { sourceEpisodeProgress } from "@mihako/contracts/tracking";
 import type { Logger } from "pino";
 import {
 	type AnimeCatalogApi,

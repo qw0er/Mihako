@@ -1,7 +1,7 @@
 # Jackett Setup
 
 Jackett supplies ordered source sites for subscriptions. Use a bundled service or
-connect your own, then select sites in Anishelf.
+connect your own, then select sites in Mihako.
 
 ## External connection
 
@@ -37,9 +37,9 @@ in its `.env` (`qbittorrent,jackett` enables both), then run:
 docker compose up -d
 ```
 
-For Quadlet, install `anishelf-jackett-init.container` and
-`anishelf-jackett.container` alongside the config volume,
-reload systemd and restart `anishelf.target`. See [Deployment](deployment.md#rootless-podman-quadlet).
+For Quadlet, install `mihako-jackett-init.container` and
+`mihako-jackett.container` alongside the config volume,
+reload systemd and restart `mihako.target`. See [Deployment](deployment.md#rootless-podman-quadlet).
 
 | Setting | Value |
 | --- | --- |
@@ -47,7 +47,7 @@ reload systemd and restart `anishelf.target`. See [Deployment](deployment.md#roo
 | Backend API | `http://jackett:9117/` |
 | Browser WebUI | `http://localhost:9117`; tunnel/protect access on remote hosts |
 | Compose host listener | `JACKETT_BIND_ADDRESS` / `JACKETT_PORT`; default `127.0.0.1:9117` |
-| Persistent storage | `anishelf-jackett-config`; contains API key and site credentials |
+| Persistent storage | `mihako-jackett-config`; contains API key and site credentials |
 | Updates | Pull/recreate container; in-container updates are disabled |
 
 Backend reads native `/config/Jackett/ServerConfig.json` through a read-only mount
@@ -81,9 +81,9 @@ Settings diagnostics when setup stalls.
 | Deployment | Cleanup |
 | --- | --- |
 | Compose | Recreate with `--remove-orphans` after updating the template |
-| Quadlet | Replace the old `anishelf-jackett-init.container` with the current initializer; stop/remove old `anishelf-jackett-provision.container`, then reload |
-| Backend config | Replace the old connection-file variable with `ANISHELF_BUNDLED_JACKETT_CONFIG_FILE` |
-| Old connection volume | Keep until verified; `anishelf-jackett-connection` is no longer used |
+| Quadlet | Replace the old `mihako-jackett-init.container` with the current initializer; stop/remove old `mihako-jackett-provision.container`, then reload |
+| Backend config | Replace the old connection-file variable with `MIHAKO_BUNDLED_JACKETT_CONFIG_FILE` |
+| Old connection volume | Keep until verified; `mihako-jackett-connection` is no longer used |
 
 Preserve native configuration and app state. Follow [deployment updates](deployment.md#updates)
 for backups and image handling. Internal contracts and historical verification are in

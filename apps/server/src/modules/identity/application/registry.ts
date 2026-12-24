@@ -1,5 +1,5 @@
-import type { ExternalWorkReference } from "@anishelf/contracts/references";
-import { workReference } from "@anishelf/contracts/references";
+import type { ExternalWorkReference } from "@mihako/contracts/references";
+import { workReference } from "@mihako/contracts/references";
 import type { Logger } from "pino";
 import { MetadataError } from "../../../shared/metadata-error.js";
 import type { WorkReference } from "../domain/model.js";

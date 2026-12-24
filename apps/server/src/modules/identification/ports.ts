@@ -1,4 +1,4 @@
-import type { WorkCandidate } from "@anishelf/anime-identification";
+import type { WorkCandidate } from "@mihako/anime-identification";
 
 /** Reserved integration. Metadata owns cloud transport, caching and provider limits. */
 export interface IdentificationMetadata {

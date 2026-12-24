@@ -1,5 +1,5 @@
-import type { ExtractionEvidence } from "@anishelf/anime-identification";
-import { releaseAttributes } from "@anishelf/anime-identification";
+import type { ExtractionEvidence } from "@mihako/anime-identification";
+import { releaseAttributes } from "@mihako/anime-identification";
 import { type Static, Type } from "typebox";
 
 const text = Type.String({ minLength: 1 });

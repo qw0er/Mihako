@@ -2,7 +2,7 @@ import {
 	MediaOutputBudgetError,
 	MediaProcessError,
 	MediaToolError,
-} from "@anishelf/media-tools";
+} from "@mihako/media-tools";
 import { DomainError } from "../../../../shared/errors.js";
 import type { PreparationFailureReason } from "../domain/model.js";
 export function preparationFailure(error: unknown): PreparationFailureReason {

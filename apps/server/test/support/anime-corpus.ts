@@ -362,13 +362,9 @@ export async function materializeCorpus(
 	for (const entry of entries) {
 		const path = join(destination, entry.path);
 		await mkdir(dirname(path), { recursive: true });
-		await writeFile(
-			path,
-			`Anishelf identification placeholder: ${entry.id}\n`,
-			{
-				flag: "wx",
-			},
-		);
+		await writeFile(path, `Mihako identification placeholder: ${entry.id}\n`, {
+			flag: "wx",
+		});
 	}
 	await writeFile(
 		join(destination, "fixture-manifest.json"),

@@ -5,7 +5,7 @@ import ts from "typescript";
 import { createServer } from "vite";
 
 const profileDir = fileURLToPath(
-	new URL("../../.temp/desktop", import.meta.url),
+	new URL("../../.temp/mihako/desktop", import.meta.url),
 );
 const server = await createServer();
 await server.listen();
@@ -20,7 +20,7 @@ function launch() {
 	console.info("desktop.dev.electron_starting");
 	child = spawn(electron, [".", `--user-data-dir=${profileDir}`], {
 		stdio: "inherit",
-		env: { ...process.env, ANISHELF_DESKTOP_DEV: "1" },
+		env: { ...process.env, MIHAKO_DESKTOP_DEV: "1" },
 	});
 	child.on("error", (error) => {
 		console.error("desktop.dev.electron_failed", error);

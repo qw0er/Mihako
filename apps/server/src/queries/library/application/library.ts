@@ -1,8 +1,8 @@
-import { workKey, workReference } from "@anishelf/contracts/references";
+import { workKey, workReference } from "@mihako/contracts/references";
 import {
 	acceptsTrackingSource,
 	sourceEpisodeProgress,
-} from "@anishelf/contracts/tracking";
+} from "@mihako/contracts/tracking";
 import type { Logger } from "pino";
 import type {
 	AnimeCatalogApi,

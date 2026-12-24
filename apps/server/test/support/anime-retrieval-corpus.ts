@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { identificationSearchQueries } from "@anishelf/anime-identification";
+import { identificationSearchQueries } from "@mihako/anime-identification";
 import { type Static, Type } from "typebox";
 import { Check } from "typebox/value";
 

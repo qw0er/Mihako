@@ -24,7 +24,7 @@ let scopeId: string;
 let index: LibraryIndex;
 let libraryApp: LibraryApplication;
 beforeEach(async () => {
-	fixture = await mkdtemp(join(tmpdir(), "anishelf-scan-"));
+	fixture = await mkdtemp(join(tmpdir(), "mihako-scan-"));
 	root = join(fixture, "media");
 	await mkdir(root);
 	scopeId = (await ResourceAccess.create({ resourceRoots: [root] })).scopeId;

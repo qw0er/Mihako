@@ -1,4 +1,4 @@
-import { maximumAcquisitionTorrentBytes } from "@anishelf/contracts/schemas/downloads";
+import { maximumAcquisitionTorrentBytes } from "@mihako/contracts/schemas/downloads";
 
 export const downloadDefaults = {
 	activeIntervalMs: 5_000,

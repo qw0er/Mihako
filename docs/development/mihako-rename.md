@@ -1,7 +1,8 @@
 # Mihako rename and clean database baseline
 
 **Target** v4.0.0, fresh installations only. P0 records the pre-refactor
-snapshot. P1–P3 complete. P4–P7 are pending.
+snapshot. P1–P3 complete. P4 implemented with native installation and removal
+checks outstanding. P5–P7 are pending.
 
 ## Scope and release contract
 
@@ -283,20 +284,35 @@ current-format coverage and no active registry entry.
 | Web | Fresh `mihako:` preference keys, cache names, channels, events, CSS hooks and PWA metadata. Verify current defaults on a clean origin |
 | Integrations | qBittorrent category `mihako` and tags `mihako-<ownerKey>`. Update both creation and ownership checks, Jackett bootstrap and provider callback handling |
 
-- [ ] Update [project instructions](../../AGENTS.md), guides, examples and tests.
+- [x] Update [project instructions](../../AGENTS.md), guides, examples and tests.
       Keep historical release facts accurate. Review UI against the design system.
-- [ ] Test clean installation and removal on Windows, macOS and Linux. Verify new
-      autostart entries in isolated test profiles. Check that new uninstallers leave old data alone.
-- [ ] Match `mihako-desktop-<version>-<arch>.<ext>` across packaging, CI and
+- [x] Verify Linux autostart registration and removal in an isolated AppImage
+      profile with a pre-existing Anishelf startup entry.
+- [ ] Complete native installation and removal checks on Windows, macOS and Linux
+      during P6. Verify Windows and macOS autostart and confirm that uninstallers
+      preserve old profiles using disposable fixtures.
+- [x] Match `mihako-desktop-<version>-<arch>.<ext>` across packaging, CI and
       update detection. Exercise each platform's architecture spelling and verify
       a manual installation path for the first Mihako release.
 
 **Exit** Clean dependency installation, builds and product startup use Mihako
 identifiers. No old client profile or server configuration is required.
 
+**P4 verification** A clean npm install, build, Desktop package preparation,
+`npm run check` and `npm test` passed (2,283 passed, 10 skipped). All three Linux
+Desktop E2E tests passed. All 13 Web E2E tests passed with two workers after a
+navigation test missed a transient loading state with five workers.
+
+Linux x64 packaging produced AppImage, DEB and RPM files matching the release
+workflow. The extracted DEB and AppImage launched with fresh profiles and the
+bundled backend using `mihako://desktop/`, `mihako.sqlite` and `mihako.log`.
+Development profiles now live under `.temp/mihako/`. Windows and macOS artifact
+selection was covered by tests only. Repository links target the planned rename.
+Complete P5 before publishing images or deployment assets.
+
 ## P5 — Rebuild deployment and external integrations
 
-- [ ] Rename development Compose, published templates, Quadlet filenames and
+- [ ] Verify development Compose and rename published templates, Quadlet filenames and
       references, systemd targets, networks, volumes, installer package and saved
       deployment defaults. Verify fresh install, reconfigure, restart and removal
       in disposable environments. Use isolated stack names.

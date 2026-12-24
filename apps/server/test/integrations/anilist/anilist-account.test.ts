@@ -65,7 +65,7 @@ async function setup(
 	},
 	logger?: Logger,
 ) {
-	const dataDir = await mkdtemp(join(tmpdir(), "anishelf-tracking-"));
+	const dataDir = await mkdtemp(join(tmpdir(), "mihako-tracking-"));
 	cleanup.push(() => rm(dataDir, { recursive: true, force: true }));
 	const database = ApplicationDatabase.openMemory();
 	cleanup.push(() => database.close());
@@ -260,7 +260,7 @@ test("missing/mismatched credential fails closed on startup; unreferenced files 
 	});
 });
 
-test("HTTP routes require the Anishelf session and CSRF, bind previews to sessions, and withhold tokens", async () => {
+test("HTTP routes require the Mihako session and CSRF, bind previews to sessions, and withhold tokens", async () => {
 	const { app: tracking, database, dataDir } = await setup();
 	let logs = "";
 	const logger = pino(

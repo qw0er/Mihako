@@ -1,4 +1,4 @@
-import { workReference } from "@anishelf/contracts/references";
+import { workReference } from "@mihako/contracts/references";
 import type { Logger } from "pino";
 import type {
 	TrackingDescriptions,
@@ -20,7 +20,7 @@ export interface TrackingSummaryIndex {
 	readMany(keys: readonly string[]): ReadonlyMap<string, CachedSummary | null>;
 	ingest(
 		items: readonly (TrackingSummary & {
-			reference: import("@anishelf/contracts/references").ExternalWorkReference;
+			reference: import("@mihako/contracts/references").ExternalWorkReference;
 			status: null;
 			nextAiringEpisode: { episode: number; airingAt: number } | null;
 		})[],

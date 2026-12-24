@@ -38,7 +38,7 @@ test("an ordinary single records verified file evidence and preserves it across 
 	await f.worker.tick();
 	expect(f.db.acquisitionDownloads.episodeIntent(key, 3)).toBeNull();
 	expect(f.add).toHaveBeenCalledTimes(1);
-	const raw = new Database(join(f.dir, "anishelf.sqlite"), { readonly: true });
+	const raw = new Database(join(f.dir, "mihako.sqlite"), { readonly: true });
 	try {
 		const row = raw
 			.prepare(`

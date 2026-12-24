@@ -6,7 +6,7 @@ import {
 	TrackingOperationsSchema,
 	TrackingResolveSchema,
 	TrackingUpdateSchema,
-} from "@anishelf/contracts/schemas/tracking-update";
+} from "@mihako/contracts/schemas/tracking-update";
 import { Type } from "typebox";
 import type { HttpInstance } from "../../../transport/instance.js";
 import type { TrackingUpdatesApi, TrackingViewingApi } from "../public.js";

@@ -2,8 +2,8 @@ import {
 	assessReleaseTitle,
 	type ReleaseParser,
 	workCandidate,
-} from "@anishelf/anime-identification";
-import { workReference } from "@anishelf/contracts/references";
+} from "@mihako/anime-identification";
+import { workReference } from "@mihako/contracts/references";
 import type { Logger } from "pino";
 import { DomainError } from "../../../shared/errors.js";
 import type { IdentityReader } from "../../identity/public.js";

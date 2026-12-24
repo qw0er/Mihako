@@ -1,4 +1,4 @@
-import { MediaToolError } from "@anishelf/media-tools";
+import { MediaToolError } from "@mihako/media-tools";
 import type { Logger } from "pino";
 import type { DeepReadonly } from "../../../shared/policy.js";
 import type {

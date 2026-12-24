@@ -1,7 +1,7 @@
 import { compare, valid } from "semver";
 import type { DesktopUpdateCheck } from "../../ipc/desktop.js";
 
-const repository = "qw0er/Anishelf";
+const repository = "qw0er/Mihako";
 const releasesUrl = `https://github.com/${repository}/releases`;
 
 interface DesktopBuild {
@@ -14,7 +14,7 @@ interface DesktopBuild {
 type FetchRelease = (url: string, options: RequestInit) => Promise<Response>;
 
 function packageNames(build: DesktopBuild, version: string) {
-	const prefix = `anishelf-desktop-${version}-`;
+	const prefix = `mihako-desktop-${version}-`;
 	const { arch, platform } = build;
 	if (platform === "win32") return [`${prefix}${arch}.exe`];
 	if (platform === "darwin")

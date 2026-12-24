@@ -2,7 +2,7 @@ import type {
 	ProfileYamlDraft,
 	ProfileYamlFile,
 	ProfileYamlResult,
-} from "@anishelf/contracts/schemas/profile-yaml";
+} from "@mihako/contracts/schemas/profile-yaml";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { lazy, Suspense, useId, useState } from "react";
 import { useTranslation } from "react-i18next";

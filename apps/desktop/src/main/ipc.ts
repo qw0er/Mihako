@@ -1,4 +1,4 @@
-import { desktopOrigin } from "@anishelf/contracts/defaults";
+import { desktopOrigin } from "@mihako/contracts/defaults";
 import { ipcMain, type WebContents } from "electron";
 import type {
 	DesktopBridge,

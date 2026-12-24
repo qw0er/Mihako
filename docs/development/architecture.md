@@ -1,6 +1,6 @@
-# Anishelf Architecture
+# Mihako Architecture
 
-Anishelf runs one Node.js backend with independent business modules. Both the Web app
+Mihako runs one Node.js backend with independent business modules. Both the Web app
 and the Electron desktop app share a React UI that talks to the backend over
 HTTP; business modules collaborate through in-process public contracts. SQLite
 stores durable state, and Resources confines access to original media.
@@ -17,16 +17,16 @@ when the feature is scoped, not inferred from delivered implementation details.
 
 ## System structure
 
-![Anishelf system architecture: browser, desktop client, Web proxy, ten backend modules and infrastructure](architecture.svg)
+![Mihako system architecture: browser, desktop client, Web proxy, ten backend modules and infrastructure](architecture.svg)
 
 Backend serves the API and media by default and can run standalone (including
-`--no-web` backend-only deployments). Set `ANISHELF_FRONTEND_DIR` to an
+`--no-web` backend-only deployments). Set `MIHAKO_FRONTEND_DIR` to an
 existing Web build to serve the SPA from Backend as well. The packaged Web
 service uses Caddy to serve the SPA and proxy `/api` to Backend on one browser
 origin. A host proxy provides HTTPS for Web or direct API access.
 
 The Electron desktop app (`apps/desktop/`) runs the same shared React UI
-locally under `anishelf://desktop`. By default it starts a bundled Backend
+locally under `mihako://desktop`. By default it starts a bundled Backend
 process on loopback and signs in automatically with an in-memory device
 session; it can also connect directly to an external server over HTTPS (or
 loopback HTTP) using persisted device credentials.
@@ -43,13 +43,13 @@ worker script. The packaged Web service caches fingerprinted assets.
 | --- | --- | --- |
 | System | Authentication, sessions, settings, profiles, build identity and update checks | Platform configuration and persistence |
 | Resources | Roots, filesystem monitoring, atomic index, confined source access | System |
-| Media | Actual asset descriptions, inspection, manual preparation, published artifacts and external subtitles | Resources, System, `@anishelf/media-tools` (FFprobe/FFmpeg) |
+| Media | Actual asset descriptions, inspection, manual preparation, published artifacts and external subtitles | Resources, System, `@mihako/media-tools` (FFprobe/FFmpeg) |
 | Playback | Viewing intent, actual asset selection, sessions, resume/history, completion observations | Resources, Media; injected viewing completion observer |
 | Identity | Stable work references, provider correspondence and mapping evidence | Raw provider evidence and offline mappings |
 | Metadata | Descriptions, snapshots, artwork, titles, episodes and airing coverage | Identity and source adapters |
 | Tracking | Accounts, list membership, bindings, viewing commands and synchronization | Identity, tracking adapters and cached description ports |
 | Catalog | Local works, episodes, file versions, Review and confirmed mappings | Resource validation, cached descriptions and snapshot retention |
-| Identification | Recognition evidence, matching proposals and release assessment | Validated source identities, Metadata search and detail reads, episode availability and `@anishelf/anime-identification` |
+| Identification | Recognition evidence, matching proposals and release assessment | Validated source identities, Metadata search and detail reads, episode availability and `@mihako/anime-identification` |
 | Queries | Library, Schedule, Work Detail and lightweight status | Public read capabilities from Catalog, Tracking, Metadata, Identity, Playback and Acquisition |
 | Acquisition | Watching creation, Sources, Subscriptions, Downloads, TorrentClients | Watching list, release assessment, ingestion, Resources, source and torrent ports |
 
@@ -120,7 +120,7 @@ an application-wide policy object. Debug logs record which sections were overrid
 Persistence accepts only the playback policy it uses; media tools own their process
 limits. App composes capabilities rather than aggregating all policy values.
 
-Server and Web both depend on `@anishelf/contracts` in `packages/contracts/`.
+Server and Web both depend on `@mihako/contracts` in `packages/contracts/`.
 It owns the HTTP types, schemas, shared limits and work references. Consumers
 import the package subpaths directly. The package uses TypeBox and has no app or
 Node.js dependencies. Deployment and process defaults used only by the server
@@ -132,18 +132,18 @@ presentation timings shared within a feature live in its `defaults.ts`.
 
 | Workspace | Internal workspace dependencies |
 | --- | --- |
-| `apps/server/` | `@anishelf/anime-identification`, `@anishelf/contracts`, `@anishelf/media-tools` |
-| `apps/web/` | `@anishelf/client-ui`, `@anishelf/client-core`, `@anishelf/contracts` |
-| `apps/desktop/` | `@anishelf/client-ui`, `@anishelf/client-core`, `@anishelf/contracts` |
-| `packages/client-ui/` | `@anishelf/anime-identification/mapping`, `@anishelf/client-core`, `@anishelf/contracts` |
-| `packages/client-core/` | `@anishelf/contracts` |
+| `apps/server/` | `@mihako/anime-identification`, `@mihako/contracts`, `@mihako/media-tools` |
+| `apps/web/` | `@mihako/client-ui`, `@mihako/client-core`, `@mihako/contracts` |
+| `apps/desktop/` | `@mihako/client-ui`, `@mihako/client-core`, `@mihako/contracts` |
+| `packages/client-ui/` | `@mihako/anime-identification/mapping`, `@mihako/client-core`, `@mihako/contracts` |
+| `packages/client-core/` | `@mihako/contracts` |
 | `packages/contracts/` | None |
 | `packages/anime-identification/` | None |
-| `packages/media-tools/` | `@anishelf/contracts` |
+| `packages/media-tools/` | `@mihako/contracts` |
 
 Application hosts consume the public React entry and stylesheet. The
 dependency check rejects host imports of UI internals, desktop imports of
-`apps/web/`, client imports of server or `@anishelf/media-tools`, server
+`apps/web/`, client imports of server or `@mihako/media-tools`, server
 imports of client code, and Node builtins in browser workspaces and the desktop
 renderer. Browser consumers use the identification workspace's `/mapping` export.
 Biome rejects direct browser globals in the protocol and API client sources.
@@ -176,9 +176,9 @@ boundaries:
 
 | Desktop layer | Responsibility and boundary |
 | --- | --- |
-| `src/main/` | Process lifecycle, bundled backend, device tokens, `anishelf://desktop` protocol, offline cache, window state and native OS integrations; cannot import `renderer/`, `preload/` or `@anishelf/client-{core,ui}` |
+| `src/main/` | Process lifecycle, bundled backend, device tokens, `mihako://desktop` protocol, offline cache, window state and native OS integrations; cannot import `renderer/`, `preload/` or `@mihako/client-{core,ui}` |
 | `src/preload/` | Narrow `contextBridge` surface; imports only `electron` and type-only `ipc/` contracts |
-| `src/ipc/` | Type-only IPC contract definitions; depends only on type-only `@anishelf/contracts/offline-cache` |
+| `src/ipc/` | Type-only IPC contract definitions; depends only on type-only `@mihako/contracts/offline-cache` |
 | `src/renderer/` | Shared React UI host (`auth/`, `platform/`, `server/`, `settings/`); cannot import `main/`, `preload/`, `electron` or Node builtins |
 
 Within `src/main/`, sibling `native/`, `renderer/` and `server/` directories do
@@ -188,7 +188,7 @@ window.
 
 - **Server connection:** By default `main/server/local-backend.ts` starts the
   bundled Backend on `127.0.0.1` with data under the desktop profile's
-  `backend/` directory (`.temp/desktop/backend/` in development) and
+  `backend/` directory (`.temp/mihako/desktop/backend/` in development) and
   authenticates via an in-memory local device session. External server mode
   connects over HTTPS (or loopback HTTP) and stores per-origin device tokens
   encrypted on disk when OS secure storage is available.
@@ -231,7 +231,7 @@ Known airtimes invalidate the detail and broadcast queries, and metadata detail
 freshness expires at the next scheduled airing. These views do not create Catalog
 records or query release sites merely to build episode rows.
 
-`@anishelf/client-core` owns JSON requests, cancellation and API errors.
+`@mihako/client-core` owns JSON requests, cancellation and API errors.
 A connection receives a Fetch-compatible transport and an optional request
 policy for credentials, headers and unauthorized responses. The Web host
 chooses the cookie adapter, which owns session bootstrap and CSRF handling.
@@ -359,7 +359,7 @@ flowchart LR
 | Anime Library | Read-only join of Catalog and Tracking with filtering/pagination |
 | Provider protocols | AniList, Bangumi, Jikan and MyAnimeList clients, response validation, shared pacing and cancellation |
 
-The private `@anishelf/anime-identification` workspace consumes names, paths and
+The private `@mihako/anime-identification` workspace consumes names, paths and
 candidate metadata supplied by its callers. Local recognition and release
 assessment share its parser, work matching, episode mapping and directory
 numbering rules. The Review form uses the browser-safe mapping export to prefill
@@ -622,7 +622,7 @@ application through its persistence port.
 | Business APIs | Single-user login with a browser session or a device bearer credential |
 | Browser sessions | Cookie authentication with CSRF on mutations |
 | Device sessions | Expiring, individually revocable tokens over HTTPS or direct loopback HTTP; only token hashes are stored |
-| Electron renderer | Fixed `anishelf://desktop` CORS origin for the API with device credentials |
+| Electron renderer | Fixed `mihako://desktop` CORS origin for the API with device credentials |
 | HTTP access | Valid domain/IP Hosts at any published port; an optional exact hostname allowlist is independent of the public URL |
 | HTTPS proxy | A configured external origin declares its scheme to Web; automatic deployments use trusted proxy headers; Backend trusts the private Web hop |
 | Original-media external links | Expiring, source-bound scoped tokens |
@@ -630,7 +630,7 @@ application through its persistence port.
 
 Host admission is independent of socket bind address, container port and the public
 URL. Any syntactically valid HTTP(S) hostname is accepted by default.
-`ANISHELF_ALLOWED_HOSTS` optionally restricts requests to comma-separated exact
+`MIHAKO_ALLOWED_HOSTS` optionally restricts requests to comma-separated exact
 hostnames/IP literals without ports (brackets required for IPv6). It applies to
 all routes, including health, so restricted container deployments must include
 `127.0.0.1` for the Backend container health check. No
@@ -655,10 +655,10 @@ Backend. Its main process adds the device credential to requests from the deskto
 window—using an in-memory local device session (`local-device-session.ts`) for
 the bundled backend and persisted, per-origin device tokens (30-day expiry,
 bound to the server password) for external servers. The desktop CORS policy
-grants access to the exact `anishelf://desktop` origin. Web continues to use
+grants access to the exact `mihako://desktop` origin. Web continues to use
 cookie authentication and CSRF protection.
 
-`ANISHELF_PUBLIC_ORIGIN` is an optional fixed external address, not a Host
+`MIHAKO_PUBLIC_ORIGIN` is an optional fixed external address, not a Host
 allowlist or a Backend login gate. Standard Compose passes it to both Web and
 Backend; Quadlet renders it into both units. For requests matching its authority,
 Web uses the configured scheme instead of caller-supplied forwarding headers.
@@ -668,10 +668,10 @@ access, retain normal transport handling. Matching ignores domain case, accepts
 a trailing slash in configuration and normalizes explicit default ports.
 
 Without a fixed origin, Caddy's native forwarded-header handling recognizes
-HTTPS only from `ANISHELF_WEB_TRUSTED_PROXIES` (space-separated source IPs/CIDRs,
+HTTPS only from `MIHAKO_WEB_TRUSTED_PROXIES` (space-separated source IPs/CIDRs,
 loopback by default). This is the advanced mode for automatic/multiple external
 addresses, or for preserving original client IPs. Backend's
-`ANISHELF_TRUSTED_PROXIES` describes the private Web hop.
+`MIHAKO_TRUSTED_PROXIES` describes the private Web hop.
 Cookies follow the recognized protocol, with persisted HTTP sessions upgraded to
 Secure on HTTPS. Configuration/rejection/upgrade events are logged without raw
 headers or credentials; an Origin mismatch returns actionable proxy guidance.
@@ -714,8 +714,8 @@ The installer generates a fresh deployment bundle and delegates to the container
 runtime/systemd. `deployment.json` saves installation choices for reconfiguration;
 explicit flags override those defaults. `--no-web` generates backend-only
 Compose or Quadlet deployments without the Web service. Container deployments
-store application state in `/var/lib/anishelf`; local development isolates data
-per checkout under `.temp/backend/` and `.temp/desktop/`. Generated Compose files contain only the
+store application state in `/var/lib/mihako`; local development isolates data
+per checkout under `.temp/mihako/backend/` and `.temp/mihako/desktop/`. Generated Compose files contain only the
 selected services and initializers, without profiles; unused credential mounts,
 connection hints and volume declarations are omitted. Quadlet generation selects
 the corresponding units and Backend connection mounts. Operators manage deployments
@@ -783,7 +783,7 @@ The consumed OpenAPI subset is checked in at
 Regenerate types with:
 
 ```sh
-npm run generate:bangumi --workspace @anishelf/backend
+npm run generate:bangumi --workspace @mihako/backend
 ```
 
 OpenAPI types describe the wire API; runtime TypeBox schemas validate consumed

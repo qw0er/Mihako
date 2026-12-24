@@ -81,7 +81,7 @@ export class BangumiClient implements BangumiMetadataApi {
 			baseUrl: "https://api.bgm.tv",
 			fetch: options.fetch ?? globalThis.fetch,
 			headers: {
-				"User-Agent": `qw0er/Anishelf/${buildInfo.version} (https://github.com/qw0er/Anishelf)`,
+				"User-Agent": `qw0er/Mihako/${buildInfo.version} (https://github.com/qw0er/Mihako)`,
 				Accept: "application/json",
 			},
 		});

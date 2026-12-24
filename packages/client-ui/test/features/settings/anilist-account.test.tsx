@@ -1,4 +1,4 @@
-import { standaloneTrackingCapabilities } from "@anishelf/contracts/tracking";
+import { standaloneTrackingCapabilities } from "@mihako/contracts/tracking";
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { TrackingAccountSettings } from "../../../src/features/anime/tracking/account-settings.js";

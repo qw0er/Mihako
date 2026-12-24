@@ -23,7 +23,7 @@ test(
 	"initializes compatible credentials, resumes publication, and preserves user configuration",
 	linuxOnly,
 	async () => {
-		const root = await mkdtemp(join(tmpdir(), "anishelf-bootstrap-"));
+		const root = await mkdtemp(join(tmpdir(), "mihako-bootstrap-"));
 		try {
 			const config = join(root, "config"),
 				credentials = join(root, "credentials");
@@ -79,7 +79,7 @@ test(
 	"refuses a lost configuration volume without resetting published credentials",
 	linuxOnly,
 	async () => {
-		const root = await mkdtemp(join(tmpdir(), "anishelf-bootstrap-loss-"));
+		const root = await mkdtemp(join(tmpdir(), "mihako-bootstrap-loss-"));
 		try {
 			const config = join(root, "config"),
 				credentials = join(root, "credentials");

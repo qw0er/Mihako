@@ -1,4 +1,4 @@
-import type { MediaTimeline } from "@anishelf/contracts/media";
+import type { MediaTimeline } from "@mihako/contracts/media";
 import type {
 	ExternalSubtitleTrack,
 	LibmediaPlaybackSnapshot,
@@ -99,7 +99,7 @@ export default function VideoPlayer(props: VideoPlayerProps) {
 	return (
 		<section aria-label={displayTitle}>
 			<div
-				className="anishelf-player relative mx-auto w-full bg-black"
+				className="mihako-player relative mx-auto w-full bg-black"
 				style={{ "--player-aspect-ratio": aspectRatio } as CSSProperties}
 			>
 				{!src ? (

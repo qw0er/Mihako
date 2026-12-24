@@ -2,9 +2,9 @@ import type {
 	ReleaseAssessment,
 	ReleaseAttributes,
 	WorkCandidate,
-} from "@anishelf/anime-identification";
+} from "@mihako/anime-identification";
 
-export type { ReleaseAttributes } from "@anishelf/anime-identification";
+export type { ReleaseAttributes } from "@mihako/anime-identification";
 
 export interface AcquisitionTarget {
 	airing?: {

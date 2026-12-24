@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { ExternalWorkReference } from "@anishelf/contracts/references";
-import { workKey } from "@anishelf/contracts/references";
+import type { ExternalWorkReference } from "@mihako/contracts/references";
+import { workKey } from "@mihako/contracts/references";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Store } from "../../../platform/database/store.js";
 import type { ProjectLookup, ReferenceStore } from "../public.js";

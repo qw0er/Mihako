@@ -1,5 +1,5 @@
 {
-	"name": "@anishelf/web",
+	"name": "@mihako/web",
 	"version": "1.0.0",
 	"type": "module",
 	"license": "AGPL-3.0-only",
@@ -15,9 +15,9 @@
 		"test": "vitest run"
 	},
 	"dependencies": {
-		"@anishelf/client-core": "1.0.0",
-		"@anishelf/client-ui": "1.0.0",
-		"@anishelf/contracts": "1.0.0",
+		"@mihako/client-core": "1.0.0",
+		"@mihako/client-ui": "1.0.0",
+		"@mihako/contracts": "1.0.0",
 		"@tailwindcss/vite": "^4.3.5",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",

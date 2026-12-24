@@ -1,4 +1,4 @@
-import { sourceEpisodeProgress } from "@anishelf/contracts/tracking";
+import { sourceEpisodeProgress } from "@mihako/contracts/tracking";
 import { Link2, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

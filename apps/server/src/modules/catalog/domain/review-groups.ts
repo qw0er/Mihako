@@ -2,7 +2,7 @@ import {
 	type ExtractionEvidence,
 	normalizeTitle,
 	titleEvidence,
-} from "@anishelf/anime-identification";
+} from "@mihako/anime-identification";
 import { fingerprint } from "../../../shared/fingerprint.js";
 import { catalogDefaults } from "../defaults.js";
 import type {

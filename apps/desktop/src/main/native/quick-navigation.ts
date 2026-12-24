@@ -1,4 +1,4 @@
-import { offlineCachePath } from "@anishelf/contracts/offline-cache";
+import { offlineCachePath } from "@mihako/contracts/offline-cache";
 import type { MenuItemConstructorOptions } from "electron";
 import { type DesktopLocale, resolveDesktopLocale } from "./locale.js";
 

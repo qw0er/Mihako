@@ -1,6 +1,6 @@
 import type { FileHandle } from "node:fs/promises";
-import type { PreparedMediaItem } from "@anishelf/contracts/http";
-import type { MediaExecutionProgress, MediaInfo } from "@anishelf/media-tools";
+import type { PreparedMediaItem } from "@mihako/contracts/http";
+import type { MediaExecutionProgress, MediaInfo } from "@mihako/media-tools";
 import type { Logger } from "pino";
 import type {
 	ResolvedSource,

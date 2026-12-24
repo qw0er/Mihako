@@ -12,7 +12,7 @@ export async function registerFrontend(app: HttpInstance, root: string) {
 	} catch (cause) {
 		throw new DomainError(
 			"CONFIG_INVALID",
-			"Web build is missing. Run npm run build --workspace @anishelf/web and set ANISHELF_FRONTEND_DIR to the absolute directory containing index.html.",
+			"Web build is missing. Run npm run build --workspace @mihako/web and set MIHAKO_FRONTEND_DIR to the absolute directory containing index.html.",
 			{ cause },
 		);
 	}

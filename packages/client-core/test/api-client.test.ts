@@ -1,5 +1,5 @@
-import { ApiClientError, isRequestCancelled } from "@anishelf/client-core";
-import { createCookieConnection } from "@anishelf/client-core/cookie-authentication";
+import { ApiClientError, isRequestCancelled } from "@mihako/client-core";
+import { createCookieConnection } from "@mihako/client-core/cookie-authentication";
 import { expect, test, vi } from "vitest";
 
 interface CapturedRequest {

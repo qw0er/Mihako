@@ -1,4 +1,4 @@
-import { workKey } from "@anishelf/contracts/references";
+import { workKey } from "@mihako/contracts/references";
 import { afterEach, expect, test, vi } from "vitest";
 import { MetadataLibraryTitles } from "../../../src/modules/metadata/application/library-titles.js";
 import { metadataDefaults } from "../../../src/modules/metadata/defaults.js";

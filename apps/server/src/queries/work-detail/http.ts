@@ -1,9 +1,9 @@
-import { workKey, workReference } from "@anishelf/contracts/references";
+import { workKey, workReference } from "@mihako/contracts/references";
 import {
 	AnimeDetailSchema,
 	AnimeStatusSchema,
-} from "@anishelf/contracts/schemas/anime-detail";
-import { MetadataReferenceParamsSchema } from "@anishelf/contracts/schemas/metadata";
+} from "@mihako/contracts/schemas/anime-detail";
+import { MetadataReferenceParamsSchema } from "@mihako/contracts/schemas/metadata";
 
 import type { Logger } from "pino";
 import { Type } from "typebox";

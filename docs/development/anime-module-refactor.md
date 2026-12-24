@@ -207,7 +207,7 @@ configuration boundary. The two acquisition adapters remain independent.
    configuration routes in the app. Preserve SDK authentication, serialized
    credential changes and old-client draining after configuration changes.
 4. Keep the durable intent ID as the opaque owner key. Preserve existing
-   `anishelf` categories and `anishelf-<intent-id>` tags. A hash alone cannot prove
+   `mihako` categories and `mihako-<intent-id>` tags. A hash alone cannot prove
    ownership. Reconcile unknown submissions without automatically resending them.
    Only import verified, selected files after rechecking ownership, completion,
    staging isolation and destination identity. See the [transfer invariants](acquisition.md#torrent-client-boundary).
@@ -519,7 +519,7 @@ and registration into composition. Links point to the current owners.
 | Query routes | `/api/anime/library` still handles Schedule flags. Detail retains `/api/anime/details/{local,works,metadata}/…` and `/api/anime/status/:key`. The Metadata, Catalog and Tracking registrars keep their routes. No client navigation or shared contract changed. |
 | P1b | [Source composition](../../apps/server/src/app/composition/sources.ts) injects Jackett into the shared request gate. RSS and public redirects reuse the validated public transport. Sources owns polling, cursors, retry and publication. Jackett owns the Torznab client, page cache, provisioning and connection. `/api/acquisition/sources` retains the connector settings and test routes. |
 | P1c | [Acquisition composition](../../apps/server/src/app/composition/acquisition.ts) registers `/api/acquisition/qbittorrent` and passes only normalized downloader operations and lifecycle to Acquisition. The SDK and credentials stay with qBittorrent. Generation checks and draining stay in TorrentClients. Downloads owns submission, reconciliation and import. |
-| Storage | [Schema exports](../../apps/server/src/app/schema.ts) remain Acquisition, Anime, Media, Playback, Resources and System. [Storage layout](persistent-data.md) retains durable `anishelf.sqlite`, disposable `cache.sqlite`, `tracking-credentials/<uuid>.json`, `acquisition/jackett.json` and `acquisition/qbittorrent.json`. Existing source binding discriminators, cursor keys, categories, tags and intent IDs are unchanged. No migration or data rebuild. |
+| Storage | [Schema exports](../../apps/server/src/app/schema.ts) remain Acquisition, Anime, Media, Playback, Resources and System. [Storage layout](persistent-data.md) retains durable `mihako.sqlite`, disposable `cache.sqlite`, `tracking-credentials/<uuid>.json`, `acquisition/jackett.json` and `acquisition/qbittorrent.json`. Existing source binding discriminators, cursor keys, categories, tags and intent IDs are unchanged. No migration or data rebuild. |
 | Deployment | Compose and Quadlet still supply the Jackett config and qBittorrent connection file through deployment settings. The one-shot initializers in `deployment/` keep their existing volume contracts. Manual transfer fixtures now import the isolated SDK factory from `integrations/qbittorrent/create.ts`. |
 | Shutdown | [Lifecycle](../../apps/server/src/app/lifecycle.ts) closes Acquisition first. Watching stops admission, Downloads drains, subscriptions and Sources stop, then downloader connections close. Playback closes before Anime, Media and Resources quiesce. Anime drains Tracking, ID mapping, Metadata and shared clients. Media and Resources close before the database. |
 
@@ -528,7 +528,7 @@ and registration into composition. Links point to the current owners.
 The [300-work fixture](../../apps/server/test/modules/tracking/tracking-list.test.ts)
 ran against the baseline and the extracted adapters. It measures in-process
 Library calls with a mocked batch reader, one active source, 50 works per page
-and no broadcasts. Set `ANISHELF_REPORT_BASELINE=1` and run the test with
+and no broadcasts. Set `MIHAKO_REPORT_BASELINE=1` and run the test with
 `--reporter verbose -t "300 active"` to report elapsed time. Timings are single
 samples, not thresholds or live network measurements.
 
@@ -774,7 +774,7 @@ passed 13 Web and 3 Desktop scenarios. All 89 frozen title pairs passed offline.
   derived data. Preserve metadata evidence pins, associations, review decisions,
   tracking bindings, operations, progress, playback history and offline records.
 - If a durable change proves necessary, generate it with
-  `npm run db:generate --workspace @anishelf/backend -- --name <name>`.
+  `npm run db:generate --workspace @mihako/backend -- --name <name>`.
   Test upgrade, restart and rollback against a copy of an existing database.
   Keep destructive cleanup out of the rollout that introduces new readers.
 - Log refresh admission, cache hits, batch and page counts, duration, degraded
@@ -811,8 +811,8 @@ Run the relevant tests per phase and the full checks before retirement.
 ```sh
 npm run check
 npm run architecture:test
-npm test --workspace @anishelf/backend
-npm test --workspace @anishelf/client-ui
+npm test --workspace @mihako/backend
+npm test --workspace @mihako/client-ui
 npm run build
 npm run test:e2e
 ```

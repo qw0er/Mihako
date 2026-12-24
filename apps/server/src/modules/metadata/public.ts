@@ -24,7 +24,7 @@ export interface MetadataRegistration {
 	schedules?: ReadonlyMap<string, AiringPageReader>;
 }
 
-import type { ExternalWorkReference } from "@anishelf/contracts/references";
+import type { ExternalWorkReference } from "@mihako/contracts/references";
 import type { IdentityReader } from "../identity/public.js";
 import type {
 	AiringEpisode,

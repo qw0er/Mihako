@@ -1,8 +1,8 @@
 import {
 	PlaybackSourceSchema,
 	ResourceParamsSchema,
-} from "@anishelf/contracts/schemas";
-import { SourceVersionSchema } from "@anishelf/contracts/schemas/playback";
+} from "@mihako/contracts/schemas";
+import { SourceVersionSchema } from "@mihako/contracts/schemas/playback";
 import { Type } from "typebox";
 import type { HttpInstance } from "../../transport/instance.js";
 import type { MediaInspectionApplication } from "./inspection/application.js";

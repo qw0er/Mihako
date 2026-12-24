@@ -3,7 +3,7 @@ import type {
 	EncodingOptions,
 	EncodingValidation,
 	VideoEncoding,
-} from "@anishelf/media-tools";
+} from "@mihako/media-tools";
 import { fingerprint } from "../../../shared/fingerprint.js";
 import type { DeepReadonly } from "../../../shared/policy.js";
 

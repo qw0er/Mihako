@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
-import { FfmpegExecutionAdapter, MediaTools } from "@anishelf/media-tools";
+import { FfmpegExecutionAdapter, MediaTools } from "@mihako/media-tools";
 import { expect, test } from "vitest";
 import {
 	describeAudio,
@@ -16,7 +16,7 @@ import { builtinTranscodeProfiles } from "../../../../src/modules/system/configu
 
 const run = promisify(execFile);
 test("manual Matroska preparation preserves subtitles, fonts, chapters and dispositions", async () => {
-	const root = await mkdtemp(join(tmpdir(), "anishelf-preserve-"));
+	const root = await mkdtemp(join(tmpdir(), "mihako-preserve-"));
 	const tools = MediaTools.create();
 	const status = await tools.toolStatus("ffmpeg");
 	if (!status.available) throw new Error(status.message);

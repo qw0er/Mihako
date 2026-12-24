@@ -1,4 +1,4 @@
-import { MetadataProviderKeySchema } from "@anishelf/contracts/schemas/common";
+import { MetadataProviderKeySchema } from "@mihako/contracts/schemas/common";
 import { Check } from "typebox/value";
 import type {
 	AiringPageReader,

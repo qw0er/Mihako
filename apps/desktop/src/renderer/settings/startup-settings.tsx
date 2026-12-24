@@ -4,7 +4,7 @@ import {
 	CardDescription,
 	CardHeader,
 	CardTitle,
-} from "@anishelf/client-ui";
+} from "@mihako/client-ui";
 import { useTranslation } from "react-i18next";
 import type { DesktopLoginItemState } from "../../ipc/desktop.js";
 import { PreferenceSwitch } from "./preference-switch.js";

@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { join } from "node:path";
-import { desktopOrigin } from "@anishelf/contracts/defaults";
+import { desktopOrigin } from "@mihako/contracts/defaults";
 import Database from "better-sqlite3";
 import { expect, test, vi } from "vitest";
 import {
@@ -112,7 +112,7 @@ test("device sign-in persists only a digest and authorizes API writes and media 
 	});
 	expect(current.json()).toEqual(session);
 	expect(current.headers["set-cookie"]).toBeUndefined();
-	const sqlite = new Database(join(dataDir, "anishelf.sqlite"), {
+	const sqlite = new Database(join(dataDir, "mihako.sqlite"), {
 		readonly: true,
 	});
 	try {

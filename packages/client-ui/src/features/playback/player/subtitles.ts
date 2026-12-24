@@ -1,6 +1,6 @@
-import { readNetworkBlob } from "@anishelf/client-core/connection";
-import { subtitleConstraints } from "@anishelf/contracts/defaults";
-import type { MediaTimeline } from "@anishelf/contracts/media";
+import { readNetworkBlob } from "@mihako/client-core/connection";
+import { subtitleConstraints } from "@mihako/contracts/defaults";
+import type { MediaTimeline } from "@mihako/contracts/media";
 import type { ExternalSubtitleTrack } from "libmedia-react-player";
 import { getClientRuntime } from "../../../shared/api/connection.js";
 import { discoverSubtitles } from "../../media/public.js";

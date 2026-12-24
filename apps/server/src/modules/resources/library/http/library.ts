@@ -8,7 +8,7 @@ import {
 	ResourceCommandSchema,
 	ResourceParamsSchema,
 	ScanResponseSchema,
-} from "@anishelf/contracts/schemas";
+} from "@mihako/contracts/schemas";
 import type { HttpInstance } from "../../../../transport/instance.js";
 import type { LibraryApplication } from "../application/library.js";
 import {

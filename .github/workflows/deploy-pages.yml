@@ -36,8 +36,8 @@ jobs:
           cache: npm
       - name: Build static website
         run: |
-          npm ci --workspace @anishelf/website
-          npm run build --workspace @anishelf/website
+          npm ci --workspace @mihako/website
+          npm run build --workspace @mihako/website
       - name: Include the standalone MyAnimeList callback
         run: |
           cp apps/web/public/mal-callback.html apps/web/public/mal-callback.js apps/website/dist/

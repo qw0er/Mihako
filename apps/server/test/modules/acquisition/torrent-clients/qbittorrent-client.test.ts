@@ -28,8 +28,8 @@ const torrent = {
 	upspeed: 3,
 	save_path: "/downloads",
 	content_path: "/downloads/episode.mkv",
-	category: "anishelf",
-	tags: "anishelf-1, managed",
+	category: "mihako",
+	tags: "mihako-1, managed",
 };
 function defaultResponse(path: string): string {
 	const bodies: Record<string, string> = {
@@ -349,8 +349,8 @@ test("magnet and torrent multipart fields preserve explicit placement and tags",
 	expect(writes).toHaveLength(2);
 	for (const request of writes) {
 		expect(request.form?.get("savepath")).toBe("/downloads/anime");
-		expect(request.form?.get("tags")).toBe("anishelf-42");
-		expect(request.form?.get("category")).toBe("anishelf");
+		expect(request.form?.get("tags")).toBe("mihako-42");
+		expect(request.form?.get("category")).toBe("mihako");
 		expect(request.form?.get("stopped")).toBe("true");
 		expect(request.form?.get("useAutoTMM")).toBe("false");
 	}
@@ -410,7 +410,7 @@ test("selective add references cached metadata and expansion sends only the new 
 		expect(form?.get("file")).toBeNull();
 		expect(form?.get("filePriorities")).toBe("0,1,1,0,0");
 		expect(form?.get("contentLayout")).toBe("Original");
-		expect(form?.get("tags")).toBe("anishelf-1");
+		expect(form?.get("tags")).toBe("mihako-1");
 	}
 	const expansion = requests.find(({ path }) =>
 		path.endsWith("/torrents/filePrio"),
@@ -673,12 +673,12 @@ test("unknown protocol states block import and log once without raw payloads", a
 });
 
 test.each([
-	["anishelf", "anishelf-42, unrelated", "42"],
-	["anishelf", "anishelf-42, anishelf-42", "42"],
-	["other", "anishelf-42", null],
-	["anishelf", "unrelated", null],
-	["anishelf", "anishelf-", null],
-	["anishelf", "anishelf-42, anishelf-43", null],
+	["mihako", "mihako-42, unrelated", "42"],
+	["mihako", "mihako-42, mihako-42", "42"],
+	["other", "mihako-42", null],
+	["mihako", "unrelated", null],
+	["mihako", "mihako-", null],
+	["mihako", "mihako-42, mihako-43", null],
 ])(
 	"verifies durable ownership for category %s and tags %s",
 	async (category, tags, expected) => {

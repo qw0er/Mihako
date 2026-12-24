@@ -1,4 +1,4 @@
-import { workKey } from "@anishelf/contracts/references";
+import { workKey } from "@mihako/contracts/references";
 import pino from "pino";
 import { expect, test } from "vitest";
 import { ApplicationDatabase } from "../../../src/app/bootstrap/database.js";

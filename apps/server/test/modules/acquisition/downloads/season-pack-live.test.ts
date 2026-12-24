@@ -27,14 +27,14 @@ import { packCatalog } from "./support/season-pack-catalog.js";
 setupTestLifecycle();
 afterEach(() => vi.restoreAllMocks());
 
-const url = process.env.ANISHELF_TEST_QBITTORRENT_URL;
+const url = process.env.MIHAKO_TEST_QBITTORRENT_URL;
 
 test.skipIf(!url)(
 	"a live qBittorrent task expands from E03 to a season and recovers after restart",
 	async () => {
 		if (!url) throw new Error("Missing isolated qBittorrent URL.");
-		const username = process.env.ANISHELF_TEST_QBITTORRENT_USERNAME ?? "";
-		const password = process.env.ANISHELF_TEST_QBITTORRENT_PASSWORD ?? "";
+		const username = process.env.MIHAKO_TEST_QBITTORRENT_USERNAME ?? "";
+		const password = process.env.MIHAKO_TEST_QBITTORRENT_PASSWORD ?? "";
 		const client = createQbittorrentClient({
 			url,
 			username,

@@ -1,4 +1,4 @@
-import { trackingScopeId } from "@anishelf/contracts/tracking";
+import { trackingScopeId } from "@mihako/contracts/tracking";
 import type { Logger } from "pino";
 import { DomainError } from "../../../shared/errors.js";
 import type { TrackingListSnapshot } from "../domain/list.js";

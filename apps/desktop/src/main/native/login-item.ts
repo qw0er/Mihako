@@ -12,7 +12,7 @@ import type { DesktopLoginItemState } from "../../ipc/desktop.js";
 
 export const LAUNCH_AT_LOGIN_FLAG = "--launch-at-login";
 
-const linuxAutostartFile = "app.anishelf.desktop.desktop";
+const linuxAutostartFile = "app.mihako.desktop.desktop";
 
 interface NativeLoginItem {
 	getOpenAtLogin(): boolean;
@@ -108,8 +108,8 @@ function buildAutostartEntry(
 		"[Desktop Entry]",
 		"Type=Application",
 		"Version=1.0",
-		"Name=Anishelf",
-		"Comment=Start Anishelf when you sign in",
+		"Name=Mihako",
+		"Comment=Start Mihako when you sign in",
 		`Exec=${command}`,
 		"Terminal=false",
 		"Hidden=false",

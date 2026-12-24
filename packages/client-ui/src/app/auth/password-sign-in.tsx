@@ -1,4 +1,3 @@
-import { Library } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
@@ -14,12 +13,7 @@ export function SignInPanel({ children }: { children: ReactNode }) {
 	return (
 		<main className="grid min-h-screen place-items-center bg-background p-6">
 			<div className="w-full max-w-sm space-y-5 rounded-2xl border bg-card p-6 shadow-surface sm:p-7">
-				<div
-					className="app-brand-mark mx-auto size-11 rounded-2xl shadow-xs"
-					aria-hidden="true"
-				>
-					<Library size={20} />
-				</div>
+				<div className="app-brand-mark mx-auto size-11" aria-hidden="true" />
 				{children}
 			</div>
 		</main>

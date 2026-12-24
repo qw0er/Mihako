@@ -4,7 +4,7 @@ import {
 	SubscriptionSaveSchema,
 	SubscriptionToggleSchema,
 	SubscriptionViewSchema,
-} from "@anishelf/contracts/schemas/subscriptions";
+} from "@mihako/contracts/schemas/subscriptions";
 import { Type } from "typebox";
 import type { HttpInstance } from "../../../../transport/instance.js";
 import type { SubscriptionApi } from "../../public.js";

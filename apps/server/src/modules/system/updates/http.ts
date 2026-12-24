@@ -1,7 +1,4 @@
-import {
-	BuildInfoSchema,
-	UpdateCheckSchema,
-} from "@anishelf/contracts/schemas";
+import { BuildInfoSchema, UpdateCheckSchema } from "@mihako/contracts/schemas";
 import { Type } from "typebox";
 import { buildInfo } from "../../../platform/build-info.js";
 import { DomainError } from "../../../shared/errors.js";

@@ -2,11 +2,11 @@ import { readFile } from "node:fs/promises";
 import type {
 	ExtractionEvidence,
 	WorkCandidate,
-} from "@anishelf/anime-identification";
+} from "@mihako/anime-identification";
 import {
 	identificationDefaults,
 	rankCandidates,
-} from "@anishelf/anime-identification";
+} from "@mihako/anime-identification";
 import { type Static, Type } from "typebox";
 import { Check } from "typebox/value";
 

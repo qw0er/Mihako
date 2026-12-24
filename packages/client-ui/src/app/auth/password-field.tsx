@@ -1,4 +1,4 @@
-import { maximumPasswordLength } from "@anishelf/contracts/defaults";
+import { maximumPasswordLength } from "@mihako/contracts/defaults";
 import type { ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import { Input } from "../../shared/components/ui/input.js";

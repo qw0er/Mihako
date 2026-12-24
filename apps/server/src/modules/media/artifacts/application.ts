@@ -1,8 +1,8 @@
-import type { PreparedMediaItem } from "@anishelf/contracts/http";
+import type { PreparedMediaItem } from "@mihako/contracts/http";
 import {
 	type MediaExecutionProgress,
 	MediaToolError,
-} from "@anishelf/media-tools";
+} from "@mihako/media-tools";
 import PQueue from "p-queue";
 import { DomainError } from "../../../shared/errors.js";
 import type { ResolvedSource } from "../../resources/public.js";

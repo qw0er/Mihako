@@ -1,4 +1,4 @@
-import type { ExternalWorkReference } from "@anishelf/contracts/references";
+import type { ExternalWorkReference } from "@mihako/contracts/references";
 import type { ReferenceRegistry } from "./application/registry.js";
 import type { WorkCorrespondenceService } from "./application/work-correspondence.js";
 import type { WorkReference } from "./domain/model.js";

@@ -67,7 +67,7 @@ export async function fixture(
 	mapReleaseFiles?: ReleaseAssessmentApi["mapReleaseFiles"],
 	lifecycle?: Parameters<typeof createDownloadsModule>[1],
 ) {
-	const dir = await mkdtemp(join(tmpdir(), "anishelf-downloads-"));
+	const dir = await mkdtemp(join(tmpdir(), "mihako-downloads-"));
 	cleanup.push(() => rm(dir, { recursive: true, force: true }));
 	let db = persistent
 		? ApplicationDatabase.open(dir)

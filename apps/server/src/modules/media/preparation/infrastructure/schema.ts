@@ -1,4 +1,4 @@
-import type { MediaInfo } from "@anishelf/media-tools";
+import type { MediaInfo } from "@mihako/media-tools";
 import { sql } from "drizzle-orm";
 import {
 	check,

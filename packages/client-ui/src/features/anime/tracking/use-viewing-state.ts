@@ -1,4 +1,4 @@
-import { trackingScopeId } from "@anishelf/contracts/tracking";
+import { trackingScopeId } from "@mihako/contracts/tracking";
 
 import { useQuery } from "@tanstack/react-query";
 import type {

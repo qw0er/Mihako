@@ -14,7 +14,7 @@ const [ffmpeg, ffprobe] = await Promise.all([
 ]);
 let fixture: string;
 beforeAll(async () => {
-	fixture = await mkdtemp(join(tmpdir(), "anishelf-media-tools-"));
+	fixture = await mkdtemp(join(tmpdir(), "mihako-media-tools-"));
 });
 afterAll(async () => {
 	await rm(fixture, { recursive: true, force: true });

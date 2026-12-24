@@ -20,7 +20,7 @@ let libraryApp: LibraryApplication;
 let app: ReturnType<typeof createHttpApp>;
 
 beforeEach(async () => {
-	fixture = await mkdtemp(join(tmpdir(), "anishelf-settings-http-"));
+	fixture = await mkdtemp(join(tmpdir(), "mihako-settings-http-"));
 	dataDir = join(fixture, "data");
 	root = join(fixture, "中文 media");
 	await mkdir(dataDir);

@@ -2,7 +2,7 @@ import {
 	DeviceLoginRequestSchema,
 	DeviceLoginResponseSchema,
 	DeviceSessionSchema,
-} from "@anishelf/contracts/schemas/authentication";
+} from "@mihako/contracts/schemas/authentication";
 import type { FastifyRequest } from "fastify";
 import { DomainError } from "../../../../shared/errors.js";
 import type { HttpInstance } from "../../../../transport/instance.js";

@@ -5,7 +5,7 @@ import type {
 	LibraryResponse,
 	ResourceDto,
 	ScanStateDto,
-} from "@anishelf/contracts/http";
+} from "@mihako/contracts/http";
 import { fileDto } from "../../../../transport/presenters/file.js";
 import type {
 	DirectoryInfo,

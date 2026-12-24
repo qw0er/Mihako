@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import type { BuildInfo } from "@anishelf/contracts/http";
+import type { BuildInfo } from "@mihako/contracts/http";
 
 function loadBuildInfo(): BuildInfo {
 	try {

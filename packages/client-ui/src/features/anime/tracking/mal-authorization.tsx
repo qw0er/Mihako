@@ -12,7 +12,7 @@ import {
 	NativeSelectOption,
 } from "../../../shared/components/ui/native-select.js";
 
-const pages = "https://qw0er.github.io/Anishelf/mal-callback.html";
+const pages = "https://qw0er.github.io/Mihako/mal-callback.html";
 const loopback = ["localhost", "127.0.0.1", "[::1]"];
 export function automaticCallback(
 	desktop: boolean,
@@ -107,7 +107,7 @@ export function MalAuthorization({
 		const channel =
 			manual || typeof BroadcastChannel === "undefined"
 				? null
-				: new BroadcastChannel("anishelf-mal");
+				: new BroadcastChannel("mihako-mal");
 		if (channel)
 			channel.onmessage = (event) => {
 				if (typeof event.data === "string") receive(event.data);

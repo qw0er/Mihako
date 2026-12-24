@@ -1,7 +1,7 @@
 import { constants } from "node:fs";
 import { lstat, mkdir, open, readdir, statfs } from "node:fs/promises";
 import { join } from "node:path";
-import type { MediaInfo } from "@anishelf/media-tools";
+import type { MediaInfo } from "@mihako/media-tools";
 import type { Logger } from "pino";
 import {
 	isWindowsSharingError,

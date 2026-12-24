@@ -2,7 +2,7 @@ import {
 	browserPlatform,
 	type ClientPlatform,
 	createSystemMediaHost,
-} from "@anishelf/client-ui/browser-platform";
+} from "@mihako/client-ui/browser-platform";
 import appIcon from "../../../assets/app-icon.png?inline";
 import type { DesktopBridge } from "../../ipc/desktop.js";
 import { createDesktopExternalPlayers } from "./external-players.js";

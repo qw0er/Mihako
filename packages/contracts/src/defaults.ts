@@ -2,7 +2,7 @@ export const defaultLanguage = "en";
 
 export const maximumPasswordLength = 128;
 
-export const desktopOrigin = "anishelf://desktop";
+export const desktopOrigin = "mihako://desktop";
 
 /** Default address shared by the server and the Web development proxy. */
 export const serverDefaults = Object.freeze({

@@ -1,6 +1,6 @@
 import { sep } from "node:path";
-import type { IdentificationResult } from "@anishelf/anime-identification";
-import { workKey } from "@anishelf/contracts/references";
+import type { IdentificationResult } from "@mihako/anime-identification";
+import { workKey } from "@mihako/contracts/references";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { LRUCache } from "lru-cache";
 import type { Store } from "../../../platform/database/store.js";

@@ -3,8 +3,8 @@ import {
 	type ExtractionEvidence,
 	type ReleaseParser,
 	releaseFilenameMatchesEpisode,
-} from "@anishelf/anime-identification";
-import { workReference } from "@anishelf/contracts/references";
+} from "@mihako/anime-identification";
+import { workReference } from "@mihako/contracts/references";
 import type {
 	AcceptedAcquisitionTarget,
 	AcquisitionCommitGuard,

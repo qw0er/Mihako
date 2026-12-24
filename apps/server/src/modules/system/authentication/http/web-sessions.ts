@@ -1,9 +1,9 @@
+import cookie from "@fastify/cookie";
+import session from "@fastify/session";
 import {
 	AuthSessionResponseSchema,
 	LoginRequestSchema,
-} from "@anishelf/contracts/schemas/authentication";
-import cookie from "@fastify/cookie";
-import session from "@fastify/session";
+} from "@mihako/contracts/schemas/authentication";
 import type { FastifyReply, FastifyRequest, Session } from "fastify";
 import type { Logger } from "pino";
 import type { HttpInstance } from "../../../../transport/instance.js";
@@ -20,7 +20,7 @@ declare module "fastify" {
 		csrfToken?: string;
 	}
 }
-export const sessionCookieName = "anishelf_session";
+export const sessionCookieName = "mihako_session";
 const sessionCookie = {
 	path: "/",
 	httpOnly: true,

@@ -1,7 +1,7 @@
 import {
 	developmentDefaults,
 	serverDefaults,
-} from "@anishelf/contracts/defaults";
+} from "@mihako/contracts/defaults";
 import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
@@ -14,7 +14,7 @@ const playerPackage = "node_modules/libmedia-react-player/";
 const apiTarget = `http://${serverDefaults.host}:${serverDefaults.port}`;
 export default defineConfig({
 	define: {
-		__ANISHELF_BUILD__: JSON.stringify(loadClientBuild(import.meta.url)),
+		__MIHAKO_BUILD__: JSON.stringify(loadClientBuild(import.meta.url)),
 	},
 	resolve: { tsconfigPaths: true },
 	build: {
@@ -57,8 +57,8 @@ export default defineConfig({
 		VitePWA({
 			injectRegister: null,
 			manifest: {
-				name: "Anishelf",
-				short_name: "Anishelf",
+				name: "Mihako",
+				short_name: "Mihako",
 				description: "Your local media shelf.",
 				start_url: "/",
 				scope: "/",
@@ -83,7 +83,7 @@ export default defineConfig({
 							!/^\/api(?:\/|$)/.test(url.pathname),
 						handler: "NetworkFirst",
 						options: {
-							cacheName: "anishelf-pages",
+							cacheName: "mihako-pages",
 							expiration: { maxEntries: 50, maxAgeSeconds: 7 * 24 * 60 * 60 },
 							precacheFallback: { fallbackURL: "/index.html" },
 						},
@@ -94,7 +94,7 @@ export default defineConfig({
 							/^\/assets\/libmedia-player-[^/]+\.js$/.test(url.pathname),
 						handler: "CacheFirst",
 						options: {
-							cacheName: "anishelf-player",
+							cacheName: "mihako-player",
 							expiration: { maxEntries: 12, maxAgeSeconds: 30 * 24 * 60 * 60 },
 							cacheableResponse: { statuses: [200] },
 						},

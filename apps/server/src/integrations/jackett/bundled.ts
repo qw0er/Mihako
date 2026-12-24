@@ -91,7 +91,7 @@ export class BundledJackett {
 					await readFile(
 						resolve(
 							dirname(this.options.path ?? ""),
-							"../.anishelf-bootstrap.json",
+							"../.mihako-bootstrap.json",
 						),
 						"utf8",
 					),

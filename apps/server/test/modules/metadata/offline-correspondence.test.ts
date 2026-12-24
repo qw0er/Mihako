@@ -277,7 +277,7 @@ test("falls back to live search when offline mapping points to a mismatched work
 });
 
 test("independent episode catalogs survive restart and only the conflicting peer is discarded", async () => {
-	const dir = await mkdtemp(join(tmpdir(), "anishelf-episode-proof-"));
+	const dir = await mkdtemp(join(tmpdir(), "mihako-episode-proof-"));
 	const anime = work("anilist", "154587");
 	const peer = work("bangumi", "400602");
 	const other = work("secondary", "400602");

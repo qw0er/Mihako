@@ -5,16 +5,16 @@ import { pathToFileURL } from "node:url";
 /** Authorize first-run setup before Jackett can create its native configuration. */
 export async function initialize(configDir) {
 	await mkdir(configDir, { recursive: true });
-	const marker = join(configDir, ".anishelf-bootstrap.json");
+	const marker = join(configDir, ".mihako-bootstrap.json");
 	const pending = `${marker}.pending`;
 	const entries = await readdir(configDir);
-	if (entries.includes(".anishelf-bootstrap.json")) {
+	if (entries.includes(".mihako-bootstrap.json")) {
 		const value = JSON.parse(await readFile(marker, "utf8"));
 		if (value.version !== 1 || value.initialize !== true)
 			throw new Error("Invalid Jackett initialization marker.");
 		return "authorized";
 	}
-	if (entries.some((name) => name !== ".anishelf-bootstrap.json.pending"))
+	if (entries.some((name) => name !== ".mihako-bootstrap.json.pending"))
 		return "existing";
 	await writeFile(pending, JSON.stringify({ version: 1, initialize: true }), {
 		mode: 0o644,

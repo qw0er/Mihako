@@ -7,7 +7,7 @@ import {
 	Textarea,
 	Tooltip,
 	toast,
-} from "@anishelf/client-ui";
+} from "@mihako/client-ui";
 import { FolderOpen } from "lucide-react";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";

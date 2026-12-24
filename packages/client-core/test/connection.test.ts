@@ -1,9 +1,9 @@
-import { isRequestCancelled } from "@anishelf/client-core";
+import { isRequestCancelled } from "@mihako/client-core";
 import {
 	createServerConnection,
 	readNetworkBlob,
-} from "@anishelf/client-core/connection";
-import { createCookieConnection } from "@anishelf/client-core/cookie-authentication";
+} from "@mihako/client-core/connection";
+import { createCookieConnection } from "@mihako/client-core/cookie-authentication";
 import { expect, test, vi } from "vitest";
 
 test("JSON requests and resource addresses use the same configured server", async () => {

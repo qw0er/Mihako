@@ -1,5 +1,5 @@
 import { posix } from "node:path";
-import { subtitleExtensionFormats } from "@anishelf/contracts/subtitles";
+import { subtitleExtensionFormats } from "@mihako/contracts/subtitles";
 
 function stem(path: string) {
 	return path.slice(0, -posix.extname(path).length);

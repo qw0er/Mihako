@@ -3,7 +3,7 @@ import { constants, type Dirent, type Stats } from "node:fs";
 import type { FileHandle } from "node:fs/promises";
 import { access, lstat, open, readdir, realpath, stat } from "node:fs/promises";
 import { extname, join, relative } from "node:path";
-import { subtitleMimeTypes } from "@anishelf/contracts/subtitles";
+import { subtitleMimeTypes } from "@mihako/contracts/subtitles";
 import { pathContains, relativePathParts } from "../../../../platform/paths.js";
 import { storageRules } from "../../../../platform/storage.js";
 import { DomainError } from "../../../../shared/errors.js";

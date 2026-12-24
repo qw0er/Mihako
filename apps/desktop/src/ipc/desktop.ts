@@ -1,4 +1,4 @@
-import type { OfflineCacheHost } from "@anishelf/contracts/offline-cache";
+import type { OfflineCacheHost } from "@mihako/contracts/offline-cache";
 
 export interface CommandPlayerDraft {
 	name: string;

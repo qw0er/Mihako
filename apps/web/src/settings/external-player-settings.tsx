@@ -4,7 +4,7 @@ import {
 	FieldHelp,
 	Input,
 	maximumPlayerTemplateLength,
-} from "@anishelf/client-ui";
+} from "@mihako/client-ui";
 import { useTranslation } from "react-i18next";
 
 export function WebExternalPlayerSettings() {

@@ -1,8 +1,8 @@
-import type { BuildInfo, UpdateCheck } from "@anishelf/contracts/http";
+import type { BuildInfo, UpdateCheck } from "@mihako/contracts/http";
 import type { Logger } from "pino";
 import { compare, valid } from "semver";
 
-const repository = "https://github.com/qw0er/Anishelf";
+const repository = "https://github.com/qw0er/Mihako";
 const cacheMs = 60 * 60 * 1000;
 
 export class UpdateChecker {
@@ -55,11 +55,11 @@ export class UpdateChecker {
 
 	private async load(forced: boolean): Promise<UpdateCheck> {
 		const response = await this.fetchRelease(
-			"https://api.github.com/repos/qw0er/Anishelf/releases/latest",
+			"https://api.github.com/repos/qw0er/Mihako/releases/latest",
 			{
 				headers: {
 					Accept: "application/vnd.github+json",
-					"User-Agent": "Anishelf-update-check",
+					"User-Agent": "Mihako-update-check",
 				},
 				signal: AbortSignal.timeout(10_000),
 			},

@@ -41,7 +41,7 @@ function absolutePath(value: string, name: string): string {
 function trustedProxies(value: string): string[] {
 	const entries = value.split(",").map((entry) => entry.trim());
 	if (entries.length > 64)
-		invalid("ANISHELF_TRUSTED_PROXIES allows at most 64 entries.");
+		invalid("MIHAKO_TRUSTED_PROXIES allows at most 64 entries.");
 	for (const entry of entries) {
 		if (["loopback", "linklocal", "uniquelocal"].includes(entry)) continue;
 		try {
@@ -49,7 +49,7 @@ function trustedProxies(value: string): string[] {
 			else ipaddr.parse(entry);
 		} catch {
 			invalid(
-				"ANISHELF_TRUSTED_PROXIES must contain comma-separated IP addresses, CIDRs or loopback/linklocal/uniquelocal aliases.",
+				"MIHAKO_TRUSTED_PROXIES must contain comma-separated IP addresses, CIDRs or loopback/linklocal/uniquelocal aliases.",
 			);
 		}
 	}
@@ -60,7 +60,7 @@ function allowedHosts(value: string): string[] {
 	if (!value.trim()) return [];
 	const entries = value.split(",").map((entry) => entry.trim());
 	if (entries.length > 64)
-		invalid("ANISHELF_ALLOWED_HOSTS allows at most 64 entries.");
+		invalid("MIHAKO_ALLOWED_HOSTS allows at most 64 entries.");
 	return entries.map((entry) => {
 		try {
 			if (!/^[a-zA-Z0-9.[\]:-]+$/.test(entry))
@@ -72,28 +72,28 @@ function allowedHosts(value: string): string[] {
 			return url.hostname;
 		} catch {
 			return invalid(
-				"ANISHELF_ALLOWED_HOSTS must contain comma-separated hostnames or IP addresses without ports or wildcards.",
+				"MIHAKO_ALLOWED_HOSTS must contain comma-separated hostnames or IP addresses without ports or wildcards.",
 			);
 		}
 	});
 }
 
 function initialRoots(env: Environment): string[] | undefined {
-	const value = env.ANISHELF_INITIAL_RESOURCE_ROOTS;
+	const value = env.MIHAKO_INITIAL_RESOURCE_ROOTS;
 	if (value === undefined) return undefined;
 	const paths = value.split(delimiter).map((path) => path.trim());
 	if (paths.length > 64)
 		invalid(
-			`ANISHELF_INITIAL_RESOURCE_ROOTS must contain at most 64 absolute paths separated by "${delimiter}".`,
+			`MIHAKO_INITIAL_RESOURCE_ROOTS must contain at most 64 absolute paths separated by "${delimiter}".`,
 		);
 	return paths.map((path) =>
-		absolutePath(path, "ANISHELF_INITIAL_RESOURCE_ROOTS"),
+		absolutePath(path, "MIHAKO_INITIAL_RESOURCE_ROOTS"),
 	);
 }
 
 function serviceUrl(
 	env: Environment,
-	key: "ANISHELF_QBITTORRENT_API_URL" | "ANISHELF_JIKAN_BASE_URL",
+	key: "MIHAKO_QBITTORRENT_API_URL" | "MIHAKO_JIKAN_BASE_URL",
 ): string | undefined {
 	const value = env[key];
 	if (value === undefined || !value.trim()) return undefined;
@@ -125,7 +125,7 @@ function serviceUrl(
 }
 
 function defaultDataDir(): string {
-	return userDataDir("anishelf", false);
+	return userDataDir("mihako", false);
 }
 
 function systemService(env: Environment): boolean {
@@ -186,16 +186,16 @@ function parseHttpOrigin(value: string, name: string): string {
 export function parseDeploymentConfig(
 	env: Environment = process.env,
 ): DeploymentConfig {
-	if (env.ANISHELF_CONFIG !== undefined) {
+	if (env.MIHAKO_CONFIG !== undefined) {
 		invalid(
-			"ANISHELF_CONFIG is no longer supported. Set ANISHELF_DATA_DIR to your existing data directory and migrate other TOML settings to environment variables.",
+			"MIHAKO_CONFIG is no longer supported. Set MIHAKO_DATA_DIR to your existing data directory and migrate other TOML settings to environment variables.",
 		);
 	}
-	const host = env.ANISHELF_HOST ?? deploymentDefaults.host;
+	const host = env.MIHAKO_HOST ?? deploymentDefaults.host;
 	if (!isIP(host)) {
-		invalid("ANISHELF_HOST must be an IPv4 or IPv6 address.");
+		invalid("MIHAKO_HOST must be an IPv4 or IPv6 address.");
 	}
-	const rawPort = env.ANISHELF_PORT ?? String(deploymentDefaults.port);
+	const rawPort = env.MIHAKO_PORT ?? String(deploymentDefaults.port);
 	const port = Number(rawPort);
 	if (
 		!/^\d+$/.test(rawPort) ||
@@ -203,101 +203,99 @@ export function parseDeploymentConfig(
 		port < 1 ||
 		port > 65535
 	) {
-		invalid("ANISHELF_PORT must be an integer between 1 and 65535.");
+		invalid("MIHAKO_PORT must be an integer between 1 and 65535.");
 	}
 	const isSystemService =
 		systemService(env) ||
 		(process.platform === "linux" && process.getuid?.() === 0);
 	const dataDir =
-		env.ANISHELF_DATA_DIR === undefined
+		env.MIHAKO_DATA_DIR === undefined
 			? isSystemService
-				? "/var/lib/anishelf"
+				? "/var/lib/mihako"
 				: defaultDataDir()
-			: absolutePath(env.ANISHELF_DATA_DIR, "ANISHELF_DATA_DIR");
-	const level = env.ANISHELF_LOG_LEVEL ?? deploymentDefaults.logLevel;
+			: absolutePath(env.MIHAKO_DATA_DIR, "MIHAKO_DATA_DIR");
+	const level = env.MIHAKO_LOG_LEVEL ?? deploymentDefaults.logLevel;
 	if (!(logLevels as readonly string[]).includes(level)) {
-		invalid(`ANISHELF_LOG_LEVEL must be one of: ${logLevels.join(", ")}.`);
+		invalid(`MIHAKO_LOG_LEVEL must be one of: ${logLevels.join(", ")}.`);
 	}
 	const destination =
-		env.ANISHELF_LOG_DESTINATION ?? deploymentDefaults.logDestination;
+		env.MIHAKO_LOG_DESTINATION ?? deploymentDefaults.logDestination;
 	let logging: LoggingConfig;
 	if (destination === "stdout") {
-		if (env.ANISHELF_LOG_PATH !== undefined)
-			invalid(
-				"ANISHELF_LOG_PATH requires ANISHELF_LOG_DESTINATION=file or both.",
-			);
+		if (env.MIHAKO_LOG_PATH !== undefined)
+			invalid("MIHAKO_LOG_PATH requires MIHAKO_LOG_DESTINATION=file or both.");
 		for (const name of [
-			"ANISHELF_LOG_MAX_SIZE_BYTES",
-			"ANISHELF_LOG_MAX_FILES",
-			"ANISHELF_LOG_ROTATE_INTERVAL",
+			"MIHAKO_LOG_MAX_SIZE_BYTES",
+			"MIHAKO_LOG_MAX_FILES",
+			"MIHAKO_LOG_ROTATE_INTERVAL",
 		]) {
 			if (env[name] !== undefined) invalid(`${name} requires file logging.`);
 		}
 		logging = { level: level as LogLevel, destination };
 	} else if (destination === "file" || destination === "both") {
 		const interval =
-			env.ANISHELF_LOG_ROTATE_INTERVAL ?? deploymentDefaults.logRotateInterval;
+			env.MIHAKO_LOG_ROTATE_INTERVAL ?? deploymentDefaults.logRotateInterval;
 		if (interval !== "1h" && interval !== "1d")
-			invalid("ANISHELF_LOG_ROTATE_INTERVAL must be '1h' or '1d'.");
+			invalid("MIHAKO_LOG_ROTATE_INTERVAL must be '1h' or '1d'.");
 		logging = {
 			level: level as LogLevel,
 			destination,
 			path:
-				env.ANISHELF_LOG_PATH === undefined
+				env.MIHAKO_LOG_PATH === undefined
 					? isSystemService
-						? "/var/log/anishelf/anishelf.log"
-						: join(userLogDir("anishelf", false), "anishelf.log")
-					: absolutePath(env.ANISHELF_LOG_PATH, "ANISHELF_LOG_PATH"),
+						? "/var/log/mihako/mihako.log"
+						: join(userLogDir("mihako", false), "mihako.log")
+					: absolutePath(env.MIHAKO_LOG_PATH, "MIHAKO_LOG_PATH"),
 			rotation: {
 				maxSizeBytes: positiveInteger(
-					env.ANISHELF_LOG_MAX_SIZE_BYTES,
+					env.MIHAKO_LOG_MAX_SIZE_BYTES,
 					deploymentDefaults.logMaxSizeBytes,
-					"ANISHELF_LOG_MAX_SIZE_BYTES",
+					"MIHAKO_LOG_MAX_SIZE_BYTES",
 				),
 				maxFiles: positiveInteger(
-					env.ANISHELF_LOG_MAX_FILES,
+					env.MIHAKO_LOG_MAX_FILES,
 					deploymentDefaults.logMaxFiles,
-					"ANISHELF_LOG_MAX_FILES",
+					"MIHAKO_LOG_MAX_FILES",
 				),
 				interval,
 			},
 		};
 	} else {
-		invalid("ANISHELF_LOG_DESTINATION must be 'stdout', 'file', or 'both'.");
+		invalid("MIHAKO_LOG_DESTINATION must be 'stdout', 'file', or 'both'.");
 	}
 	const resourceInitializers = initialRoots(env);
-	const apiUrl = serviceUrl(env, "ANISHELF_QBITTORRENT_API_URL");
-	const jikanBaseUrl = serviceUrl(env, "ANISHELF_JIKAN_BASE_URL")?.slice(0, -1);
+	const apiUrl = serviceUrl(env, "MIHAKO_QBITTORRENT_API_URL");
+	const jikanBaseUrl = serviceUrl(env, "MIHAKO_JIKAN_BASE_URL")?.slice(0, -1);
 	const mediaTools = {
 		ffmpegPath:
-			env.ANISHELF_FFMPEG_PATH === undefined
+			env.MIHAKO_FFMPEG_PATH === undefined
 				? deploymentDefaults.ffmpeg
-				: absolutePath(env.ANISHELF_FFMPEG_PATH, "ANISHELF_FFMPEG_PATH"),
+				: absolutePath(env.MIHAKO_FFMPEG_PATH, "MIHAKO_FFMPEG_PATH"),
 		ffprobePath:
-			env.ANISHELF_FFPROBE_PATH === undefined
+			env.MIHAKO_FFPROBE_PATH === undefined
 				? deploymentDefaults.ffprobe
-				: absolutePath(env.ANISHELF_FFPROBE_PATH, "ANISHELF_FFPROBE_PATH"),
+				: absolutePath(env.MIHAKO_FFPROBE_PATH, "MIHAKO_FFPROBE_PATH"),
 	};
 	return {
 		host,
 		port,
-		...(!env.ANISHELF_PUBLIC_ORIGIN
+		...(!env.MIHAKO_PUBLIC_ORIGIN
 			? {}
 			: {
 					publicOrigin: parseHttpOrigin(
-						env.ANISHELF_PUBLIC_ORIGIN,
-						"ANISHELF_PUBLIC_ORIGIN",
+						env.MIHAKO_PUBLIC_ORIGIN,
+						"MIHAKO_PUBLIC_ORIGIN",
 					),
 				}),
-		...(env.ANISHELF_TRUSTED_PROXIES === undefined
+		...(env.MIHAKO_TRUSTED_PROXIES === undefined
 			? {}
-			: { trustedProxies: trustedProxies(env.ANISHELF_TRUSTED_PROXIES) }),
-		allowedHosts: allowedHosts(env.ANISHELF_ALLOWED_HOSTS ?? ""),
+			: { trustedProxies: trustedProxies(env.MIHAKO_TRUSTED_PROXIES) }),
+		allowedHosts: allowedHosts(env.MIHAKO_ALLOWED_HOSTS ?? ""),
 		...resolveStorageLayout(
 			dataDir,
-			env.ANISHELF_CACHE_DIR === undefined
+			env.MIHAKO_CACHE_DIR === undefined
 				? undefined
-				: absolutePath(env.ANISHELF_CACHE_DIR, "ANISHELF_CACHE_DIR"),
+				: absolutePath(env.MIHAKO_CACHE_DIR, "MIHAKO_CACHE_DIR"),
 			isSystemService,
 		),
 		...(resourceInitializers === undefined
@@ -305,30 +303,30 @@ export function parseDeploymentConfig(
 			: { initialResourceRoots: resourceInitializers }),
 		...(jikanBaseUrl ? { jikanBaseUrl } : {}),
 		...(apiUrl === undefined ? {} : { qbittorrentApiUrl: apiUrl }),
-		...(env.ANISHELF_BUNDLED_QBITTORRENT_CONNECTION_FILE === undefined
+		...(env.MIHAKO_BUNDLED_QBITTORRENT_CONNECTION_FILE === undefined
 			? {}
 			: {
 					bundledQbittorrentConnectionFile: absolutePath(
-						env.ANISHELF_BUNDLED_QBITTORRENT_CONNECTION_FILE,
-						"ANISHELF_BUNDLED_QBITTORRENT_CONNECTION_FILE",
+						env.MIHAKO_BUNDLED_QBITTORRENT_CONNECTION_FILE,
+						"MIHAKO_BUNDLED_QBITTORRENT_CONNECTION_FILE",
 					),
 				}),
-		...(env.ANISHELF_BUNDLED_JACKETT_CONFIG_FILE === undefined
+		...(env.MIHAKO_BUNDLED_JACKETT_CONFIG_FILE === undefined
 			? {}
 			: {
 					bundledJackettConfigFile: absolutePath(
-						env.ANISHELF_BUNDLED_JACKETT_CONFIG_FILE,
-						"ANISHELF_BUNDLED_JACKETT_CONFIG_FILE",
+						env.MIHAKO_BUNDLED_JACKETT_CONFIG_FILE,
+						"MIHAKO_BUNDLED_JACKETT_CONFIG_FILE",
 					),
 				}),
 		logging,
 		mediaTools,
-		...(env.ANISHELF_FRONTEND_DIR === undefined
+		...(env.MIHAKO_FRONTEND_DIR === undefined
 			? {}
 			: {
 					frontendDir: absolutePath(
-						env.ANISHELF_FRONTEND_DIR,
-						"ANISHELF_FRONTEND_DIR",
+						env.MIHAKO_FRONTEND_DIR,
+						"MIHAKO_FRONTEND_DIR",
 					),
 				}),
 	};

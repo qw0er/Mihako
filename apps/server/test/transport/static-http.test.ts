@@ -10,14 +10,14 @@ let app: ReturnType<typeof createHttpApp>;
 const headers = { host: "127.0.0.1:3000" };
 
 beforeEach(async () => {
-	fixture = await mkdtemp(join(tmpdir(), "anishelf-static-"));
+	fixture = await mkdtemp(join(tmpdir(), "mihako-static-"));
 	const root = join(fixture, "web");
 	await mkdir(join(root, "assets"), { recursive: true });
 	await writeFile(
 		join(root, "index.html"),
-		"<!doctype html><title>Anishelf</title>",
+		"<!doctype html><title>Mihako</title>",
 	);
-	await writeFile(join(root, "assets", "app.js"), "console.log('Anishelf');");
+	await writeFile(join(root, "assets", "app.js"), "console.log('Mihako');");
 	await writeFile(join(root, ".secret"), "hidden");
 	await writeFile(join(fixture, "settings.json"), "private settings");
 	app = createHttpApp({
@@ -40,7 +40,7 @@ test.each(["/", "/directories/example?directory=root", "/files/example"])(
 		expect(response.statusCode).toBe(200);
 		expect(response.headers["content-type"]).toContain("text/html");
 		expect(response.headers["cache-control"]).toBe("no-cache");
-		expect(response.body).toContain("<title>Anishelf</title>");
+		expect(response.body).toContain("<title>Mihako</title>");
 		const head = await app.inject({ method: "HEAD", url, headers });
 		expect(head.statusCode).toBe(200);
 		expect(head.body).toBe("");
@@ -51,7 +51,7 @@ test("serves assets and leaves API responses separate from SPA navigation", asyn
 	const asset = await app.inject({ url: "/assets/app.js", headers });
 	expect(asset.statusCode).toBe(200);
 	expect(asset.headers["content-type"]).toContain("javascript");
-	expect(asset.body).toBe("console.log('Anishelf');");
+	expect(asset.body).toBe("console.log('Mihako');");
 	expect((await app.inject({ url: "/api/health", headers })).json()).toEqual({
 		status: "ok",
 	});
@@ -87,7 +87,7 @@ test("fails startup with an actionable message when the frontend was not built",
 	await rm(join(fixture, "web", "index.html"));
 	await expect(app.ready()).rejects.toMatchObject({
 		code: "CONFIG_INVALID",
-		message: expect.stringContaining("npm run build --workspace @anishelf/web"),
+		message: expect.stringContaining("npm run build --workspace @mihako/web"),
 	});
 });
 

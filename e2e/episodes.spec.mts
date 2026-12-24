@@ -4,7 +4,7 @@ import type {
 	MetadataAiringResponse,
 	SavePlaybackProgressRequest,
 	TrackingPreviewResponse,
-} from "@anishelf/contracts/http";
+} from "@mihako/contracts/http";
 import { expect, type Page } from "@playwright/test";
 import {
 	fixtureWork,

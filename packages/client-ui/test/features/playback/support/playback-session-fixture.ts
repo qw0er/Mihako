@@ -1,7 +1,4 @@
-import {
-	type MediaTimeline,
-	originalTimeline,
-} from "@anishelf/contracts/media";
+import { type MediaTimeline, originalTimeline } from "@mihako/contracts/media";
 import { afterEach, beforeEach, vi } from "vitest";
 import * as playbackApi from "../../../../src/features/playback/player/api.js";
 import { playbackPolicy } from "../../../../src/features/playback/player/policy.js";

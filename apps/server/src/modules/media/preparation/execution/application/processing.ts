@@ -7,7 +7,7 @@ import {
 	type MediaProcessEvent,
 	type MediaStream,
 	MediaToolError,
-} from "@anishelf/media-tools";
+} from "@mihako/media-tools";
 import type { Logger } from "pino";
 import { type DeepReadonly, freeze } from "../../../../../shared/policy.js";
 import type { ResourceAccessApi } from "../../../../resources/public.js";

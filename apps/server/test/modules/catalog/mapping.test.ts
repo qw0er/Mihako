@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { AnitomyIdentificationParser } from "@anishelf/anime-identification";
+import { AnitomyIdentificationParser } from "@mihako/anime-identification";
 import { expect, test } from "vitest";
 import { IdentificationApplication } from "../../../src/modules/identification/application/identification.js";
 import { resourceRootId } from "../../../src/modules/resources/resource-access/domain/identity.js";

@@ -1,7 +1,7 @@
 import {
 	mappingSelection,
 	proposeMapping,
-} from "@anishelf/anime-identification/mapping";
+} from "@mihako/anime-identification/mapping";
 import type { CatalogReviewItem } from "../../../shared/api/contracts.js";
 
 /** Candidate-specific suggestions; submitting still requires preview and confirmation. */

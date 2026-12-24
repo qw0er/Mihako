@@ -1,4 +1,4 @@
-import { offlineCachePath } from "@anishelf/contracts/offline-cache";
+import { offlineCachePath } from "@mihako/contracts/offline-cache";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { ComponentProps, ReactElement } from "react";
 import {

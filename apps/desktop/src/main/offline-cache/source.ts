@@ -1,17 +1,17 @@
 import { extname } from "node:path";
-import { subtitleConstraints } from "@anishelf/contracts/defaults";
+import { subtitleConstraints } from "@mihako/contracts/defaults";
 import type {
 	CatalogSourceResponse,
 	FileResponse,
 	MediaAccessLinkResponse,
 	SubtitleDiscoveryResponse,
-} from "@anishelf/contracts/http";
+} from "@mihako/contracts/http";
 import {
 	matchesOriginalMediaLink,
 	originalMediaPath,
-} from "@anishelf/contracts/media";
-import type { OfflineCacheFailure } from "@anishelf/contracts/offline-cache";
-import { subtitleFormats } from "@anishelf/contracts/subtitles";
+} from "@mihako/contracts/media";
+import type { OfflineCacheFailure } from "@mihako/contracts/offline-cache";
+import { subtitleFormats } from "@mihako/contracts/subtitles";
 
 export interface CacheServer {
 	key: string;

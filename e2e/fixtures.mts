@@ -37,25 +37,25 @@ export const test = base.extend<{
 	configured: [true, { option: true }],
 	hostWeb: [true, { option: true }],
 	backend: async ({ media, configured, hostWeb }, use, testInfo) => {
-		const directory = await mkdtemp(join(tmpdir(), "anishelf-e2e-"));
+		const directory = await mkdtemp(join(tmpdir(), "mihako-e2e-"));
 		const mediaDirectory = join(directory, "media");
 		const logPath = join(directory, "backend.log");
-		const ffmpeg = process.env.ANISHELF_FFMPEG_PATH || "ffmpeg";
+		const ffmpeg = process.env.MIHAKO_FFMPEG_PATH || "ffmpeg";
 		const env = {
 			PATH: process.env.PATH,
 			PATHEXT: process.env.PATHEXT,
-			ANISHELF_DATA_DIR: join(directory, "data"),
-			ANISHELF_CACHE_DIR: join(directory, "cache"),
-			ANISHELF_HOST: "127.0.0.1",
-			ANISHELF_LOG_DESTINATION: "file",
-			ANISHELF_LOG_LEVEL: "debug",
-			ANISHELF_LOG_PATH: logPath,
-			ANISHELF_FRONTEND_DIR: hostWeb
+			MIHAKO_DATA_DIR: join(directory, "data"),
+			MIHAKO_CACHE_DIR: join(directory, "cache"),
+			MIHAKO_HOST: "127.0.0.1",
+			MIHAKO_LOG_DESTINATION: "file",
+			MIHAKO_LOG_LEVEL: "debug",
+			MIHAKO_LOG_PATH: logPath,
+			MIHAKO_FRONTEND_DIR: hostWeb
 				? join(repository, "apps/web/dist")
 				: undefined,
-			ANISHELF_INITIAL_RESOURCE_ROOTS: configured ? mediaDirectory : undefined,
-			ANISHELF_FFMPEG_PATH: process.env.ANISHELF_FFMPEG_PATH,
-			ANISHELF_FFPROBE_PATH: process.env.ANISHELF_FFPROBE_PATH,
+			MIHAKO_INITIAL_RESOURCE_ROOTS: configured ? mediaDirectory : undefined,
+			MIHAKO_FFMPEG_PATH: process.env.MIHAKO_FFMPEG_PATH,
+			MIHAKO_FFPROBE_PATH: process.env.MIHAKO_FFPROBE_PATH,
 		};
 		try {
 			await mkdir(mediaDirectory);

@@ -16,7 +16,7 @@ afterEach(async () => {
 	for (const close of cleanup.splice(0).reverse()) await close();
 });
 test("Source connector settings and unified diagnostics require authentication and CSRF, and project safe evidence", async () => {
-	const dataDir = await mkdtemp(join(tmpdir(), "anishelf-jackett-http-"));
+	const dataDir = await mkdtemp(join(tmpdir(), "mihako-jackett-http-"));
 	cleanup.push(() => rm(dataDir, { recursive: true, force: true }));
 	const database = ApplicationDatabase.open(dataDir);
 	cleanup.push(async () => database.close());

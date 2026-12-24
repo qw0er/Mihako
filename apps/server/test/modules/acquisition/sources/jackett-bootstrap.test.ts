@@ -25,7 +25,7 @@ afterEach(async () => {
 	}
 });
 async function fixture() {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-jackett-native-"));
+	const directory = await mkdtemp(join(tmpdir(), "mihako-jackett-native-"));
 	cleanup.push(() => rm(directory, { recursive: true, force: true }));
 	const logger = pino({ level: "silent" });
 	await mkdir(join(directory, "Jackett"));
@@ -87,7 +87,7 @@ async function fixture() {
 }
 async function fresh(f: Awaited<ReturnType<typeof fixture>>) {
 	await writeFile(
-		join(f.directory, ".anishelf-bootstrap.json"),
+		join(f.directory, ".mihako-bootstrap.json"),
 		JSON.stringify({ version: 1, initialize: true }),
 	);
 	// Jackett has already started before Backend first observes its configuration.
@@ -160,7 +160,7 @@ test("Backend starting before Jackett waits without creating a legacy waiting jo
 	const schedule = vi.spyOn(globalThis, "setTimeout");
 	const f = await fixture();
 	await writeFile(
-		join(f.directory, ".anishelf-bootstrap.json"),
+		join(f.directory, ".mihako-bootstrap.json"),
 		JSON.stringify({ version: 1, initialize: true }),
 	);
 	const active = await f.open();

@@ -12,11 +12,11 @@ Use [the Web entry](../../apps/web/src/main.tsx) as the reference host. It calls
 completes, the host passes its sign-in page to
 `createClientRoutes({ loginElement })` and mounts `ClientApp` with the resulting
 routes. Hosts can compose their sign-in pages with the shared `SignInPanel` and
-`PasswordSignInForm`. Import `@anishelf/client-ui/styles.css` through
+`PasswordSignInForm`. Import `@mihako/client-ui/styles.css` through
 the host's build pipeline. The public entry and stylesheet are the supported
 imports for application hosts.
 
-Supply a `ClientAuthentication` from `@anishelf/client-core/authentication`
+Supply a `ClientAuthentication` from `@mihako/client-core/authentication`
 alongside the connection. Its `signIn`, `getSession` and `signOut` methods
 drive the shared password form, route guard, foreground session checks and logout.
 The session result exposes authentication status without credentials. The
@@ -106,7 +106,7 @@ background playback and offline viewing remain optional later work.
 On iOS home-screen standalone PWAs, WebKit caches the native status bar appearance
 at launch and does not reliably repaint the status bar when the system light or
 dark appearance changes while the app is running (force-closing and reopening the
-PWA picks up the new system appearance). Anishelf intentionally uses standard
+PWA picks up the new system appearance). Mihako intentionally uses standard
 in-place `meta[name="theme-color"]` updates without iOS-specific meta-replacement
 workarounds or `black-translucent` status bar overrides.
 

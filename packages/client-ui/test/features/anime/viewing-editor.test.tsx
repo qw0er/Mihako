@@ -1,4 +1,4 @@
-import { cloudTrackingCapabilities } from "@anishelf/contracts/tracking";
+import { cloudTrackingCapabilities } from "@mihako/contracts/tracking";
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { ViewingState } from "../../../src/features/anime/tracking/use-viewing-state.js";

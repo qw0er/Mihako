@@ -8,7 +8,7 @@ import { openCacheDatabase } from "../../../../src/app/bootstrap/cache-database.
 import { ApplicationDatabase } from "../../../../src/app/bootstrap/database.js";
 
 test("keeps durable state when the cache is cleared or corrupt", async () => {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-cache-upgrade-"));
+	const directory = await mkdtemp(join(tmpdir(), "mihako-cache-upgrade-"));
 	const dataDir = join(directory, "data");
 	const cacheDir = join(directory, "cache");
 	await mkdir(dataDir);
@@ -38,7 +38,7 @@ test("keeps durable state when the cache is cleared or corrupt", async () => {
 			migrated.close();
 		}
 
-		const durable = new Database(join(dataDir, "anishelf.sqlite"), {
+		const durable = new Database(join(dataDir, "mihako.sqlite"), {
 			readonly: true,
 		});
 		try {
@@ -92,7 +92,7 @@ test("keeps durable state when the cache is cleared or corrupt", async () => {
 });
 
 test("rebuilds cache.sqlite when the schema fingerprint changes and preserves data when unchanged", async () => {
-	const cacheDir = await mkdtemp(join(tmpdir(), "anishelf-cache-schema-"));
+	const cacheDir = await mkdtemp(join(tmpdir(), "mihako-cache-schema-"));
 	const cachePath = join(cacheDir, "cache.sqlite");
 	const info = vi.fn();
 	const warn = vi.fn();

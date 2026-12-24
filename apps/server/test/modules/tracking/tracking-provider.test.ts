@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import { mkdir, mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { workKey, workReference } from "@anishelf/contracts/references";
-import { cloudTrackingCapabilities } from "@anishelf/contracts/tracking";
+import { workKey, workReference } from "@mihako/contracts/references";
+import { cloudTrackingCapabilities } from "@mihako/contracts/tracking";
 import pino from "pino";
 import { afterEach, expect, test, vi } from "vitest";
 import { ApplicationDatabase } from "../../../src/app/bootstrap/database.js";
@@ -57,7 +57,7 @@ const accountId = externalId("fixture", "user/alpha");
 const mediaId = workKey(reference);
 
 async function fixture(persistent = false, connect = true) {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-provider-"));
+	const directory = await mkdtemp(join(tmpdir(), "mihako-provider-"));
 	cleanup.push(() => rm(directory, { recursive: true, force: true }));
 	const cacheDir = join(directory, "cache");
 	await mkdir(cacheDir);

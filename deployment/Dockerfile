@@ -17,14 +17,14 @@ COPY packages/client-core/package.json ./packages/client-core/package.json
 COPY packages/client-ui/package.json ./packages/client-ui/package.json
 COPY packages/media-tools/package.json ./packages/media-tools/package.json
 COPY scripts/build-info.mjs ./scripts/build-info.mjs
-ARG ANISHELF_BUILD_TAG=""
-ARG ANISHELF_BUILD_COMMIT=""
-ARG ANISHELF_BUILD_CHANNEL=development
-ARG ANISHELF_BUILD_TIME=""
-ENV ANISHELF_BUILD_TAG=$ANISHELF_BUILD_TAG \
-    ANISHELF_BUILD_COMMIT=$ANISHELF_BUILD_COMMIT \
-    ANISHELF_BUILD_CHANNEL=$ANISHELF_BUILD_CHANNEL \
-    ANISHELF_BUILD_TIME=$ANISHELF_BUILD_TIME
+ARG MIHAKO_BUILD_TAG=""
+ARG MIHAKO_BUILD_COMMIT=""
+ARG MIHAKO_BUILD_CHANNEL=development
+ARG MIHAKO_BUILD_TIME=""
+ENV MIHAKO_BUILD_TAG=$MIHAKO_BUILD_TAG \
+    MIHAKO_BUILD_COMMIT=$MIHAKO_BUILD_COMMIT \
+    MIHAKO_BUILD_CHANNEL=$MIHAKO_BUILD_CHANNEL \
+    MIHAKO_BUILD_TIME=$MIHAKO_BUILD_TIME
 RUN npm ci && npm rebuild better-sqlite3
 
 FROM dependencies AS backend-build
@@ -32,9 +32,9 @@ COPY packages/anime-identification/src/ ./packages/anime-identification/src/
 COPY packages/contracts/src/ ./packages/contracts/src/
 COPY packages/media-tools/src/ ./packages/media-tools/src/
 COPY apps/server/ ./apps/server/
-RUN npm run build --workspace @anishelf/backend \
+RUN npm run build --workspace @mihako/backend \
     && rm -rf node_modules apps/server/node_modules apps/web/node_modules \
-    && npm ci --omit=dev --workspace @anishelf/backend \
+    && npm ci --omit=dev --workspace @mihako/backend \
     && npm rebuild better-sqlite3 \
     && mkdir -p apps/server/node_modules
 
@@ -46,22 +46,22 @@ COPY packages/contracts/src/ ./packages/contracts/src/
 COPY apps/web/ ./apps/web/
 COPY scripts/client-build.mts ./scripts/client-build.mts
 COPY CHANGELOG.md ./CHANGELOG.md
-RUN npm run build --workspace @anishelf/web
+RUN npm run build --workspace @mihako/web
 
 FROM node:24-trixie-slim AS backend
 WORKDIR /app
 ENV NODE_ENV=production \
-    ANISHELF_HOST=0.0.0.0 \
-    ANISHELF_PORT=3000 \
-    ANISHELF_DATA_DIR=/var/lib/anishelf \
-    ANISHELF_CACHE_DIR=/var/cache/anishelf \
-    ANISHELF_FFMPEG_PATH=/usr/bin/ffmpeg \
-    ANISHELF_FFPROBE_PATH=/usr/bin/ffprobe
+    MIHAKO_HOST=0.0.0.0 \
+    MIHAKO_PORT=3000 \
+    MIHAKO_DATA_DIR=/var/lib/mihako \
+    MIHAKO_CACHE_DIR=/var/cache/mihako \
+    MIHAKO_FFMPEG_PATH=/usr/bin/ffmpeg \
+    MIHAKO_FFPROBE_PATH=/usr/bin/ffprobe
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ffmpeg ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
-    && mkdir -p /var/lib/anishelf /var/cache/anishelf /data/media \
-    && chown -R node:node /var/lib/anishelf /var/cache/anishelf /data
+    && mkdir -p /var/lib/mihako /var/cache/mihako /data/media \
+    && chown -R node:node /var/lib/mihako /var/cache/mihako /data
 COPY --from=backend-build /app/node_modules ./node_modules
 COPY --from=backend-build /app/packages/anime-identification ./packages/anime-identification
 COPY --from=backend-build /app/packages/contracts ./packages/contracts
@@ -76,7 +76,7 @@ COPY deployment/jackett-init.mjs ./package/jackett-init.mjs
 EXPOSE 3000
 USER node
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-    CMD node -e 'fetch(`http://${process.env.ANISHELF_HOST === "0.0.0.0" ? "127.0.0.1" : process.env.ANISHELF_HOST === "::" ? "[::1]" : process.env.ANISHELF_HOST.includes(":") ? `[${process.env.ANISHELF_HOST}]` : process.env.ANISHELF_HOST}:${process.env.ANISHELF_PORT}/api/health`).then(r => { if (!r.ok) process.exit(1); }).catch(() => process.exit(1));'
+    CMD node -e 'fetch(`http://${process.env.MIHAKO_HOST === "0.0.0.0" ? "127.0.0.1" : process.env.MIHAKO_HOST === "::" ? "[::1]" : process.env.MIHAKO_HOST.includes(":") ? `[${process.env.MIHAKO_HOST}]` : process.env.MIHAKO_HOST}:${process.env.MIHAKO_PORT}/api/health`).then(r => { if (!r.ok) process.exit(1); }).catch(() => process.exit(1));'
 CMD ["node", "apps/server/dist/index.js"]
 
 FROM caddy:2-alpine AS web

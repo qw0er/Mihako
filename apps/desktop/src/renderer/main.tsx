@@ -3,9 +3,9 @@ import {
 	ClientSessionLifecycle,
 	createClientRoutes,
 	initializeClient,
-} from "@anishelf/client-ui";
-import type { BuildInfo } from "@anishelf/contracts/http";
-import { offlineCachePath } from "@anishelf/contracts/offline-cache";
+} from "@mihako/client-ui";
+import type { BuildInfo } from "@mihako/contracts/http";
+import { offlineCachePath } from "@mihako/contracts/offline-cache";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createHashRouter } from "react-router";
@@ -20,7 +20,7 @@ import { ServerConnectionSettings } from "./settings/server-connection-settings.
 import { syncWindowControlsTheme } from "./window-controls-theme.js";
 import "./styles.css";
 
-declare const __ANISHELF_BUILD__: { buildInfo: BuildInfo; changelog: string };
+declare const __MIHAKO_BUILD__: { buildInfo: BuildInfo; changelog: string };
 
 const mount = document.getElementById("app");
 if (!mount) throw new Error("Desktop mount point is missing.");
@@ -28,7 +28,7 @@ const root = createRoot(mount);
 
 async function start() {
 	const desktop = window.desktop;
-	if (!desktop) throw new Error("Open Anishelf in Electron.");
+	if (!desktop) throw new Error("Open Mihako in Electron.");
 	syncWindowControlsTheme(desktop);
 
 	const session = new ClientSessionLifecycle({
@@ -54,7 +54,7 @@ async function start() {
 	const runtime = await initializeClient({
 		...client,
 		platform,
-		...__ANISHELF_BUILD__,
+		...__MIHAKO_BUILD__,
 		onAuthRequired,
 		navigate: (path) => session.navigate(path),
 		restartSession: (path) => session.restart(path),
@@ -165,7 +165,7 @@ void start().catch((error: unknown) => {
 	});
 	root.render(
 		<main className="grid min-h-screen place-items-center p-6">
-			<p role="alert">Could not start Anishelf Desktop.</p>
+			<p role="alert">Could not start Mihako Desktop.</p>
 		</main>,
 	);
 });

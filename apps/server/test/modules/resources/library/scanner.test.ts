@@ -26,7 +26,7 @@ function progress(): ScanTraversalProgress {
 	};
 }
 beforeEach(async () => {
-	fixture = await mkdtemp(join(tmpdir(), "anishelf-traversal-"));
+	fixture = await mkdtemp(join(tmpdir(), "mihako-traversal-"));
 	await writeFile(join(fixture, "episode.mp4"), "video");
 	resources = await ResourceAccess.create({ resourceRoots: [fixture] });
 });

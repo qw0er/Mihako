@@ -1,7 +1,7 @@
 import {
 	mapReleaseVideos,
 	type ReleaseParser,
-} from "@anishelf/anime-identification";
+} from "@mihako/anime-identification";
 import type { Logger } from "pino";
 import { matchVideoSidecars } from "../../../shared/video-sidecars.js";
 import { getVideoMimeType } from "../../resources/public.js";

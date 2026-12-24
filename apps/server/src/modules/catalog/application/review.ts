@@ -1,4 +1,4 @@
-import type { IdentificationResult } from "@anishelf/anime-identification";
+import type { IdentificationResult } from "@mihako/anime-identification";
 import { relativePathParts } from "../../../platform/paths.js";
 import { DomainError } from "../../../shared/errors.js";
 import { MetadataError, workTitle } from "../../metadata/public.js";

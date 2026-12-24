@@ -16,7 +16,7 @@ const { lang } = Astro.props;
 const zh = lang === "zh-CN";
 const t = (en: string, cn: string) => (zh ? cn : en);
 const base = import.meta.env.BASE_URL;
-const repo = "https://github.com/qw0er/Anishelf";
+const repo = "https://github.com/qw0er/Mihako";
 const guide = `${repo}/blob/main/docs/guide/`;
 const download = `${repo}/releases/latest`;
 const description = t(
@@ -28,7 +28,7 @@ const slides = [
 		library,
 		t("Library", "媒体库"),
 		t(
-			"Browse your collection by title or viewing status. Anishelf identifies shows and episodes across your folders.",
+			"Browse your collection by title or viewing status. Mihako identifies shows and episodes across your folders.",
 			"自动识别多个目录中的动画和剧集，按标题或观看状态浏览收藏。",
 		),
 	],
@@ -76,8 +76,8 @@ const questions = [
 	[
 		t("Where does the anime come from?", "动画资源从哪里来？"),
 		t(
-			"Anishelf comes without videos. Add folders you already own or configure sources and qBittorrent to download releases you have permission to use.",
-			"Anishelf 不提供片源。你可以添加已有的动画目录，或配置资源来源和 qBittorrent 下载有权使用的内容。",
+			"Mihako comes without videos. Add folders you already own or configure sources and qBittorrent to download releases you have permission to use.",
+			"Mihako 不提供片源。你可以添加已有的动画目录，或配置资源来源和 qBittorrent 下载有权使用的内容。",
 		),
 	],
 	[
@@ -103,7 +103,7 @@ const questions = [
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<title>
-			Anishelf — {t("Your personal anime library", "你的私人动画媒体库")}
+			Mihako — {t("Your personal anime library", "你的私人动画媒体库")}
 		</title>
 		<meta name="description" content={description}>
 		<meta property="og:image" content={new URL(social, Astro.site).href}>
@@ -114,7 +114,7 @@ const questions = [
 	<body>
 		<header>
 			<a class="brand" href={base + (zh ? "zh-cn/" : "")}
-				><img src={logo} width="44" height="44" alt="">Anishelf</a
+				><img src={logo} width="44" height="44" alt="">Mihako</a
 			>
 			<nav>
 				<a href="#features">{t("Features", "功能")}</a>
@@ -189,7 +189,7 @@ const questions = [
 			</section>
 			<section id="features" aria-label={t("Features", "功能")}>
 				<fieldset>
-					<legend>{t("Explore Anishelf", "浏览 Anishelf")}</legend>
+					<legend>{t("Explore Mihako", "浏览 Mihako")}</legend>
 					{slides.map(([src, title, caption], i) => (
 						<Fragment>
 							<input
@@ -226,7 +226,7 @@ const questions = [
 			</section>
 		</main>
 		<footer>
-			<strong>Anishelf</strong><a href={download}>{t("Download", "下载")}</a
+			<strong>Mihako</strong><a href={download}>{t("Download", "下载")}</a
 			><a href={`${guide}README.md`}>{t("Docs", "文档")}</a
 			><a href={repo}>GitHub</a
 			><a href={`${repo}/blob/main/LICENSE`}>AGPL-3.0</a>

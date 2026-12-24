@@ -1,4 +1,4 @@
-import { desktopOrigin } from "@anishelf/contracts/defaults";
+import { desktopOrigin } from "@mihako/contracts/defaults";
 import { net, type Session, type WebContents } from "electron";
 
 import { isDeviceToken } from "./device-token.js";
@@ -17,7 +17,7 @@ export async function signInDevice(
 		response = await net.fetch(new URL(deviceSessionsPath, origin).href, {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({ name: "Anishelf Desktop", password }),
+			body: JSON.stringify({ name: "Mihako Desktop", password }),
 			credentials: "omit",
 			redirect: "error",
 			signal: AbortSignal.timeout(15000),

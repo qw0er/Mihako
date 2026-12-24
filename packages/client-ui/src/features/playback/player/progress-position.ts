@@ -1,4 +1,4 @@
-import { type MediaTimeline, sourceTimeMs } from "@anishelf/contracts/media";
+import { type MediaTimeline, sourceTimeMs } from "@mihako/contracts/media";
 import type { SavePlaybackProgressRequest } from "../../../shared/api/contracts.js";
 
 export type Position = Pick<

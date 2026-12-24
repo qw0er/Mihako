@@ -3,11 +3,11 @@ import { join } from "node:path";
 import type {
 	IdentificationResult,
 	WorkCandidate,
-} from "@anishelf/anime-identification";
+} from "@mihako/anime-identification";
 import {
 	AnitomyIdentificationParser,
 	identificationDefaults,
-} from "@anishelf/anime-identification";
+} from "@mihako/anime-identification";
 import {
 	automaticBlockers,
 	automaticProposal,

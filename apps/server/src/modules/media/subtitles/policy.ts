@@ -1,5 +1,5 @@
-import { subtitleConstraints } from "@anishelf/contracts/defaults";
-import { subtitleExtensionFormats } from "@anishelf/contracts/subtitles";
+import { subtitleConstraints } from "@mihako/contracts/defaults";
+import { subtitleExtensionFormats } from "@mihako/contracts/subtitles";
 import {
 	type DeepReadonly,
 	freeze,

@@ -5,7 +5,7 @@ import {
 	CardHeader,
 	CardTitle,
 	FieldError,
-} from "@anishelf/client-ui";
+} from "@mihako/client-ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type {

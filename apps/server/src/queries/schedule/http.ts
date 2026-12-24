@@ -1,7 +1,7 @@
 import {
 	AnimeScheduleQuerySchema,
 	AnimeScheduleSchema,
-} from "@anishelf/contracts/schemas/anime-schedule";
+} from "@mihako/contracts/schemas/anime-schedule";
 import { sendRevalidatedJson } from "../../transport/cache.js";
 import type { HttpInstance } from "../../transport/instance.js";
 import type { ScheduleQueries } from "./query.js";

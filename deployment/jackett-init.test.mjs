@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { initialize } from "./jackett-init.mjs";
 
 test("empty configuration is authorized before Jackett starts and survives reruns", async (t) => {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-jackett-init-"));
+	const directory = await mkdtemp(join(tmpdir(), "mihako-jackett-init-"));
 	t.after(() => rm(directory, { recursive: true, force: true }));
 	assert.equal(await initialize(directory), "initialized");
 	await mkdir(join(directory, "Jackett"));
@@ -17,7 +17,7 @@ test("empty configuration is authorized before Jackett starts and survives rerun
 	assert.equal(await initialize(directory), "authorized");
 	assert.deepEqual(
 		JSON.parse(
-			await readFile(join(directory, ".anishelf-bootstrap.json"), "utf8"),
+			await readFile(join(directory, ".mihako-bootstrap.json"), "utf8"),
 		),
 		{ version: 1, initialize: true },
 	);
@@ -28,18 +28,18 @@ test("empty configuration is authorized before Jackett starts and survives rerun
 });
 
 test("existing installations never acquire first-run authorization", async (t) => {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-jackett-existing-"));
+	const directory = await mkdtemp(join(tmpdir(), "mihako-jackett-existing-"));
 	t.after(() => rm(directory, { recursive: true, force: true }));
 	await mkdir(join(directory, "Jackett"));
 	assert.equal(await initialize(directory), "existing");
-	await assert.rejects(readFile(join(directory, ".anishelf-bootstrap.json")), {
+	await assert.rejects(readFile(join(directory, ".mihako-bootstrap.json")), {
 		code: "ENOENT",
 	});
 });
 
 test("an interrupted marker write can be recovered before the service starts", async (t) => {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-jackett-pending-"));
+	const directory = await mkdtemp(join(tmpdir(), "mihako-jackett-pending-"));
 	t.after(() => rm(directory, { recursive: true, force: true }));
-	await writeFile(join(directory, ".anishelf-bootstrap.json.pending"), "{");
+	await writeFile(join(directory, ".mihako-bootstrap.json.pending"), "{");
 	assert.equal(await initialize(directory), "initialized");
 });

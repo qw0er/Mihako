@@ -1,10 +1,10 @@
-import type { WorkCandidate } from "@anishelf/anime-identification";
+import type { WorkCandidate } from "@mihako/anime-identification";
 import {
 	AnitomyIdentificationParser,
 	matchingTitle,
 	normalizeTitle,
 	titleEvidence,
-} from "@anishelf/anime-identification";
+} from "@mihako/anime-identification";
 import { expect, test } from "vitest";
 import { safeReview } from "../../../src/modules/catalog/application/context.js";
 import {

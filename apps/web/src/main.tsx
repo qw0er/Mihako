@@ -1,15 +1,15 @@
-import { createCookieConnection } from "@anishelf/client-core/cookie-authentication";
+import { createCookieConnection } from "@mihako/client-core/cookie-authentication";
 import {
 	ClientApp,
 	ClientSessionLifecycle,
 	createClientRoutes,
 	initializeClient,
-} from "@anishelf/client-ui";
+} from "@mihako/client-ui";
 import {
 	browserPlatform,
 	createSystemMediaHost,
-} from "@anishelf/client-ui/browser-platform";
-import type { BuildInfo } from "@anishelf/contracts/http";
+} from "@mihako/client-ui/browser-platform";
+import type { BuildInfo } from "@mihako/contracts/http";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter } from "react-router";
@@ -18,7 +18,7 @@ import { registerPwa } from "./platform/pwa.js";
 import { WebExternalPlayerSettings } from "./settings/external-player-settings.js";
 import "./styles.css";
 
-declare const __ANISHELF_BUILD__: { buildInfo: BuildInfo; changelog: string };
+declare const __MIHAKO_BUILD__: { buildInfo: BuildInfo; changelog: string };
 
 registerPwa();
 
@@ -49,7 +49,7 @@ async function start() {
 			: undefined;
 	const runtime = await initializeClient({
 		...cookieConnection,
-		...__ANISHELF_BUILD__,
+		...__MIHAKO_BUILD__,
 		onAuthRequired,
 		platform: {
 			...browserPlatform,

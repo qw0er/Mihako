@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { workReference } from "@anishelf/contracts/references";
+import { workReference } from "@mihako/contracts/references";
 import { DomainError } from "../../../../shared/errors.js";
 import type { SourceSnapshot } from "../../sources/public.js";
 import type {

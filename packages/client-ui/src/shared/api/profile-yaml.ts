@@ -2,7 +2,7 @@ import type {
 	ProfileYamlDraft,
 	ProfileYamlFile,
 	ProfileYamlResult,
-} from "@anishelf/contracts/schemas/profile-yaml";
+} from "@mihako/contracts/schemas/profile-yaml";
 import { type RequestOptions, request } from "./client.js";
 
 const paths = {

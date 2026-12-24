@@ -39,9 +39,9 @@ const backendRuntimeDependencies = {
 	...identificationDependencies,
 	...mediaToolsDependencies,
 };
-delete backendRuntimeDependencies["@anishelf/contracts"];
-delete backendRuntimeDependencies["@anishelf/anime-identification"];
-delete backendRuntimeDependencies["@anishelf/media-tools"];
+delete backendRuntimeDependencies["@mihako/contracts"];
+delete backendRuntimeDependencies["@mihako/anime-identification"];
+delete backendRuntimeDependencies["@mihako/media-tools"];
 
 console.info("desktop.package.preparing", { stagingDir });
 await rm(stagingDir, { recursive: true, force: true });
@@ -106,13 +106,13 @@ await writeFile(
 	join(stagingDir, "package.json"),
 	`${JSON.stringify(
 		{
-			name: "anishelf-desktop",
-			productName: "Anishelf",
-			desktopName: "app.anishelf.desktop.desktop",
+			name: "mihako-desktop",
+			productName: "Mihako",
+			desktopName: "app.mihako.desktop.desktop",
 			version: rootPackage.version,
-			description: "Anishelf desktop client",
+			description: "Mihako desktop client",
 			author: { name: rootPackage.author, email: "m15517892713@gmail.com" },
-			homepage: "https://github.com/qw0er/Anishelf",
+			homepage: "https://github.com/qw0er/Mihako",
 			license: rootPackage.license,
 			type: "module",
 			main: "dist/main/index.js",
@@ -121,8 +121,8 @@ await writeFile(
 				...desktopMainDependencies,
 			},
 			build: {
-				appId: "app.anishelf.desktop",
-				artifactName: `anishelf-desktop-\${version}-\${arch}.\${ext}`,
+				appId: "app.mihako.desktop",
+				artifactName: `mihako-desktop-\${version}-\${arch}.\${ext}`,
 				electronVersion,
 				// better-sqlite3 ships Node-API prebuilds for the release targets.
 				npmRebuild: false,

@@ -1,4 +1,4 @@
-import type { MediaTimeline } from "@anishelf/contracts/media";
+import type { MediaTimeline } from "@mihako/contracts/media";
 import { useQueryClient } from "@tanstack/react-query";
 import type { LibmediaPlaybackSnapshot } from "libmedia-react-player";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";

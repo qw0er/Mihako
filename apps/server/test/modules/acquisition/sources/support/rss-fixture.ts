@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { AnitomyIdentificationParser } from "@anishelf/anime-identification";
+import { AnitomyIdentificationParser } from "@mihako/anime-identification";
 import pino from "pino";
 import { afterEach, vi } from "vitest";
 import { ApplicationDatabase } from "../../../../../src/app/bootstrap/database.js";
@@ -61,7 +61,7 @@ export const assessor = new AnimeReleaseAssessment(
 export async function fixture(
 	createClient?: Parameters<typeof createAcquisitionModule>[0]["createClient"],
 ) {
-	const dataDir = await mkdtemp(join(tmpdir(), "anishelf-rss-"));
+	const dataDir = await mkdtemp(join(tmpdir(), "mihako-rss-"));
 	cleanup.push(() => rm(dataDir, { recursive: true, force: true }));
 	const database = ApplicationDatabase.openMemory();
 	cleanup.push(async () => database.close());

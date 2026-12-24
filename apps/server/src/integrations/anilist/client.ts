@@ -77,7 +77,7 @@ export class AniListWrapper implements AniListClient {
 				},
 				plugins: [
 					{
-						name: "anishelf-operation",
+						name: "mihako-operation",
 						priority: -20,
 						beforeRequest: (ctx) => {
 							signal.throwIfAborted();

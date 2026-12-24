@@ -27,7 +27,7 @@ From the repository root:
 
 ```sh
 node --import tsx scripts/manual-tests/anime-corpus.mts summary
-node --import tsx scripts/manual-tests/anime-corpus.mts generate /tmp/anishelf-anime-corpus
+node --import tsx scripts/manual-tests/anime-corpus.mts generate /tmp/mihako-anime-corpus
 node --import tsx scripts/manual-tests/anime-identification-corpus.mts test
 ```
 
@@ -59,7 +59,7 @@ Run the actual Identification application, candidate ranking, episode proposal a
 Catalog automatic-admission predicate against the frozen AniList projections:
 
 ```sh
-node --import tsx scripts/manual-tests/anime-identification-corpus.mts test > /tmp/anishelf-matching-report.json
+node --import tsx scripts/manual-tests/anime-identification-corpus.mts test > /tmp/mihako-matching-report.json
 ```
 
 The audit covers all 369 filename cases and 50 directory-scenario resources (419
@@ -249,7 +249,7 @@ provide separate denominators. Scores do not represent probabilities.
 labels for 40 base cases. Each label is backed by an explicit `SxxEyy` filename or
 existing curated local-number evidence, frozen same-work Bangumi episode data
 and AniList count bounds. The loader rejects stale versions, wrong identities,
-changed source numbering and unsupported labels. These are Anishelf local slots,
+changed source numbering and unsupported labels. These are Mihako local slots,
 not a claimed canonical AniList episode catalog. Bangumi `ep` alone is never used
 to invent a cross-provider offset. Original corpus answers remain unchanged.
 

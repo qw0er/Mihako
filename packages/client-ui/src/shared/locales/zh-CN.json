@@ -27,7 +27,7 @@
 		"loading": "正在加载时间表…"
 	},
 	"app": {
-		"name": "Anishelf",
+		"name": "Mihako",
 		"library": "媒体库",
 		"settings": "设置",
 		"primaryNavigation": "主导航",
@@ -84,8 +84,8 @@
 		"startScan": "无法开始扫描。",
 		"mediaPlayback": "此浏览器无法播放该媒体。",
 		"playbackLoad": "无法加载已保存的播放位置。请重试以打开视频。",
-		"playbackSave": "无法将播放位置保存到 Anishelf，请重试。",
-		"playbackSaveRetrying": "播放位置尚未保存到 Anishelf，正在自动重试。",
+		"playbackSave": "无法将播放位置保存到 Mihako，请重试。",
+		"playbackSaveRetrying": "播放位置尚未保存到 Mihako，正在自动重试。",
 		"network": "无法连接服务器，请检查连接后重试。",
 		"invalidResponse": "服务器返回了无效响应，请重试。",
 		"requestFailed": "请求失败，请重试。",
@@ -111,7 +111,7 @@
 			"RESOURCE_ACCESS_DENIED": "没有访问此资源的权限。",
 			"SCAN_FAILED": "媒体库扫描失败。",
 			"INVALID_REQUEST": "请求无效。",
-			"NETWORK_HOST_REJECTED": "此主机名不被允许，请检查 ANISHELF_ALLOWED_HOSTS。",
+			"NETWORK_HOST_REJECTED": "此主机名不被允许，请检查 MIHAKO_ALLOWED_HOSTS。",
 			"NETWORK_ORIGIN_REJECTED": "请求来源与访问地址不匹配，请检查 URL 和可信代理配置。",
 			"REQUEST_FORBIDDEN": "此请求不被允许。",
 			"ROUTE_NOT_FOUND": "找不到请求的接口。",
@@ -1011,14 +1011,14 @@
 	},
 	"startupSettings": {
 		"title": "启动",
-		"launchAtLogin": "登录电脑时启动 Anishelf",
+		"launchAtLogin": "登录电脑时启动 Mihako",
 		"startHiddenAtLogin": "登录自启时隐藏窗口",
 		"unavailable": "仅打包后的应用支持开机启动。",
 		"saveFailed": "无法保存启动设置，请重试。"
 	},
 	"desktopSettings": {
 		"title": "窗口与托盘",
-		"description": "开启后台运行后，关闭窗口时本机后端的任务会继续执行。托盘图标会保持显示，可从托盘重新打开窗口或退出 Anishelf。",
+		"description": "开启后台运行后，关闭窗口时本机后端的任务会继续执行。托盘图标会保持显示，可从托盘重新打开窗口或退出 Mihako。",
 		"showTrayIcon": "显示托盘图标",
 		"keepRunningInBackground": "关闭窗口后继续运行",
 		"loadFailed": "无法加载桌面设置。",
@@ -1039,7 +1039,7 @@
 		"address": "服务器地址",
 		"addressHelp": "远程服务器需使用 HTTPS。本机地址可以使用 HTTP。",
 		"invalidAddress": "请输入不含路径、凭据、查询参数或片段的服务器地址。远程地址需使用 HTTPS。",
-		"invalidResponse": "该地址没有返回有效的 Anishelf 健康检查响应。",
+		"invalidResponse": "该地址没有返回有效的 Mihako 健康检查响应。",
 		"unreachable": "无法连接到服务器。请检查地址后重试。",
 		"saveFailed": "无法保存服务器地址，请重试。",
 		"busy": "正在更改服务器，请稍候。",
@@ -1049,7 +1049,7 @@
 	},
 	"auth": {
 		"login": {
-			"title": "登录 Anishelf",
+			"title": "登录 Mihako",
 			"description": "请输入服务器访问密码。",
 			"password": "密码",
 			"signingIn": "正在登录…",
@@ -1205,7 +1205,7 @@
 				"invalid_file_path": "种子包含不支持的文件路径。",
 				"torrent_unavailable": "无法读取种子，获取任务将自动重试。",
 				"externally_removed": "使用“重试获取”重新添加此剧集。",
-				"external_task_conflict": "已有任务不由 Anishelf 管理，请在 WebUI 中处理。",
+				"external_task_conflict": "已有任务不由 Mihako 管理，请在 WebUI 中处理。",
 				"submission_unconfirmed": "提交结果不确定，已停止自动重新提交；请在重试前检查 WebUI。",
 				"unsupported_file_layout": "下载文件不是受支持的单集布局。",
 				"association_requires_review": "实际文件需要通过本地审核才能关联。",

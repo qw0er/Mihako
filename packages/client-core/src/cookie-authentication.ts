@@ -1,4 +1,4 @@
-import type { AuthSessionResponse } from "@anishelf/contracts/http";
+import type { AuthSessionResponse } from "@mihako/contracts/http";
 import { throwIfCancelled } from "./api-client.ts";
 import type { ClientAuthentication, ClientSession } from "./authentication.ts";
 import { createServerConnection } from "./connection.ts";

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { workReference } from "@anishelf/contracts/references";
+import { workReference } from "@mihako/contracts/references";
 import { DownloadError } from "./model.js";
 
 export const maximumDownloadFilePathLength = 4096;

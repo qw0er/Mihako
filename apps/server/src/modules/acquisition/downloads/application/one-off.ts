@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type {
 	EpisodeBatchRequest,
 	EpisodeBatchResult,
-} from "@anishelf/contracts/http";
+} from "@mihako/contracts/http";
 import { DomainError } from "../../../../shared/errors.js";
 import { fingerprint } from "../../../../shared/fingerprint.js";
 import type { AcquisitionTarget } from "../../../identification/public.js";

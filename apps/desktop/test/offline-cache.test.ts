@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-import { desktopOrigin } from "@anishelf/contracts/defaults";
+import { desktopOrigin } from "@mihako/contracts/defaults";
 import type { Session, WebContents } from "electron";
 import { afterEach, expect, test, vi } from "vitest";
 import { DesktopOfflineCache } from "../src/main/offline-cache/cache.js";
@@ -121,8 +121,7 @@ async function setup(
 	options: { directory?: string; downloads?: DownloadSession } = {},
 ) {
 	const directory =
-		options.directory ??
-		(await mkdtemp(join(tmpdir(), "anishelf-cache-test-")));
+		options.directory ?? (await mkdtemp(join(tmpdir(), "mihako-cache-test-")));
 	if (!options.directory) directories.push(directory);
 	const downloads = options.downloads ?? new DownloadSession();
 	const db = new OfflineCacheStore(join(directory, "test.sqlite"));
@@ -245,7 +244,7 @@ test("keeps disk failures retryable and refuses to publish a replaced source", a
 });
 
 test("recovers interrupted entries and discards unpublished media on startup", async () => {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-cache-recovery-"));
+	const directory = await mkdtemp(join(tmpdir(), "mihako-cache-recovery-"));
 	directories.push(directory);
 	const id = "9cb14031-711d-4620-a6fd-8b0323221575";
 	const db = new OfflineCacheStore(join(directory, "test.sqlite"));
@@ -278,7 +277,7 @@ test("recovers interrupted entries and discards unpublished media on startup", a
 });
 
 test("refuses an unsupported offline index without resetting it", async () => {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-cache-format-"));
+	const directory = await mkdtemp(join(tmpdir(), "mihako-cache-format-"));
 	directories.push(directory);
 	const path = join(directory, "index.sqlite");
 	const db = new DatabaseSync(path);
@@ -300,7 +299,7 @@ test("refuses an unsupported offline index without resetting it", async () => {
 	}
 });
 test("offline index preserves insertion order, uniqueness and resume data across restart", async () => {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-cache-index-test-"));
+	const directory = await mkdtemp(join(tmpdir(), "mihako-cache-index-test-"));
 	directories.push(directory);
 	const path = join(directory, "index.sqlite");
 	const record: CacheRecord = {

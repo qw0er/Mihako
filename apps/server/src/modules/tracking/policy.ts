@@ -1,8 +1,8 @@
-import { workKey } from "@anishelf/contracts/references";
+import { workKey } from "@mihako/contracts/references";
 import {
 	acceptsTrackingSource,
 	trackingScopeId,
-} from "@anishelf/contracts/tracking";
+} from "@mihako/contracts/tracking";
 import type { TrackingStatus } from "./domain/model.js";
 import type { TrackingTargetResolver } from "./ports.js";
 import type { TrackingBindingsApi } from "./public.js";

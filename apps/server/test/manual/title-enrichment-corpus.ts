@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { workKey } from "@anishelf/contracts/references";
+import { workKey } from "@mihako/contracts/references";
 import pino from "pino";
 import { AniListProvider } from "../../src/integrations/anilist/metadata.js";
 import type {

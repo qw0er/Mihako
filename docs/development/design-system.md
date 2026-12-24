@@ -1,4 +1,4 @@
-# Anishelf Design System
+# Mihako Design System
 
 This document owns design principles and the reasoning behind interface decisions.
 [Requirements](../requirements.md) owns product behavior and scope;

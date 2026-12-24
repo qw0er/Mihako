@@ -1,5 +1,5 @@
 {
-	"name": "@anishelf/desktop",
+	"name": "@mihako/desktop",
 	"version": "1.0.0",
 	"private": true,
 	"type": "module",
@@ -7,7 +7,7 @@
 	"scripts": {
 		"prebuild": "node ../../scripts/build-info.mjs apps/desktop",
 		"build": "tsc && vite build",
-		"predev": "npm run build --workspace @anishelf/backend",
+		"predev": "npm run build --workspace @mihako/backend",
 		"dev": "node dev.mjs",
 		"install:electron": "install-electron",
 		"start": "electron .",
@@ -16,9 +16,9 @@
 		"package": "npm run build && node prepare-package.mjs && electron-builder --projectDir dist/package"
 	},
 	"dependencies": {
-		"@anishelf/client-core": "1.0.0",
-		"@anishelf/client-ui": "1.0.0",
-		"@anishelf/contracts": "1.0.0",
+		"@mihako/client-core": "1.0.0",
+		"@mihako/client-ui": "1.0.0",
+		"@mihako/contracts": "1.0.0",
 		"better-sqlite3": "^13.2.0",
 		"drizzle-orm": "^0.45.4",
 		"lucide-react": "^1.87.0",

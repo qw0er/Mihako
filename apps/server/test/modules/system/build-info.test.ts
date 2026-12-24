@@ -17,7 +17,7 @@ afterEach(() => {
 		rmSync(path, { recursive: true, force: true });
 });
 function build(env: Record<string, string>) {
-	const root = mkdtempSync(join(tmpdir(), "anishelf-build-info-"));
+	const root = mkdtempSync(join(tmpdir(), "mihako-build-info-"));
 	fixtures.push(root);
 	for (const name of ["scripts", "apps/server", "apps/web"]) {
 		mkdirSync(join(root, name), { recursive: true });
@@ -36,10 +36,10 @@ function build(env: Record<string, string>) {
 		{
 			env: {
 				...process.env,
-				ANISHELF_BUILD_TAG: "",
-				ANISHELF_BUILD_CHANNEL: "development",
-				ANISHELF_BUILD_COMMIT: "abc123",
-				ANISHELF_BUILD_TIME: "2026-10-24T00:00:00Z",
+				MIHAKO_BUILD_TAG: "",
+				MIHAKO_BUILD_CHANNEL: "development",
+				MIHAKO_BUILD_COMMIT: "abc123",
+				MIHAKO_BUILD_TIME: "2026-10-24T00:00:00Z",
 				...env,
 			},
 			encoding: "utf8",
@@ -52,8 +52,8 @@ test.each([
 	["", "testing"],
 ])("embeds matching %s build identities", (tag, channel) => {
 	const { root, result } = build({
-		ANISHELF_BUILD_TAG: tag,
-		ANISHELF_BUILD_CHANNEL: channel,
+		MIHAKO_BUILD_TAG: tag,
+		MIHAKO_BUILD_CHANNEL: channel,
 	});
 	expect(result.status).toBe(0);
 	const backend = readFileSync(
@@ -71,9 +71,7 @@ test.each([
 	});
 });
 test("blocks mismatched release versions, untagged stable builds, and invalid build times", () => {
-	expect(build({ ANISHELF_BUILD_TAG: "v1.2.4" }).result.status).not.toBe(0);
-	expect(build({ ANISHELF_BUILD_CHANNEL: "stable" }).result.status).not.toBe(0);
-	expect(build({ ANISHELF_BUILD_TIME: "not-a-date" }).result.status).not.toBe(
-		0,
-	);
+	expect(build({ MIHAKO_BUILD_TAG: "v1.2.4" }).result.status).not.toBe(0);
+	expect(build({ MIHAKO_BUILD_CHANNEL: "stable" }).result.status).not.toBe(0);
+	expect(build({ MIHAKO_BUILD_TIME: "not-a-date" }).result.status).not.toBe(0);
 });

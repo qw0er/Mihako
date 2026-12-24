@@ -5,7 +5,7 @@ import { expect, test } from "vitest";
 import { createExternalPlayerStore } from "../src/main/native/external-player-store.js";
 
 async function fixture() {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-players-"));
+	const directory = await mkdtemp(join(tmpdir(), "mihako-players-"));
 	const executable = join(
 		directory,
 		process.platform === "win32" ? "mpv.exe" : "mpv",

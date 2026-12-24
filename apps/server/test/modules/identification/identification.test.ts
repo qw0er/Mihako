@@ -12,7 +12,7 @@ import {
 	AnitomyIdentificationParser,
 	proposeMapping,
 	type WorkCandidate,
-} from "@anishelf/anime-identification";
+} from "@mihako/anime-identification";
 import { parse } from "anitomy-ng";
 import pino from "pino";
 import { afterEach, expect, test, vi } from "vitest";
@@ -71,7 +71,7 @@ async function fixture(
 	paths = ["Frieren - 01.mkv"],
 	periodicRefreshMs = libraryRuntimePolicy.library.periodicRefreshMs,
 ) {
-	const base = await mkdtemp(join(tmpdir(), "anishelf-identification-"));
+	const base = await mkdtemp(join(tmpdir(), "mihako-identification-"));
 	const requestedRoot = join(base, "media");
 	await mkdir(requestedRoot);
 	const root = await realpath(requestedRoot);

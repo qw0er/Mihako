@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { cloudTrackingCapabilities } from "@anishelf/contracts/tracking";
+import { cloudTrackingCapabilities } from "@mihako/contracts/tracking";
 import pino from "pino";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { ApplicationDatabase } from "../../../src/app/bootstrap/database.js";
@@ -61,7 +61,7 @@ function anilistStatus(): TrackingStatus {
 
 describe("TrackingBindingService", () => {
 	test("preserves tracking bindings across restart", () => {
-		const dir = mkdtempSync(join(tmpdir(), "anishelf-w13-migration-"));
+		const dir = mkdtempSync(join(tmpdir(), "mihako-w13-migration-"));
 		cleanupDirs.push(dir);
 
 		const db = ApplicationDatabase.open(dir);
@@ -368,7 +368,7 @@ describe("TrackingBindingService", () => {
 	test("HTTP binding and entry routes expose inspection, save, remove, and cross-provider entry lookup", async () => {
 		const db = openMemoryDb();
 		const status = anilistStatus();
-		const dir = mkdtempSync(join(tmpdir(), "anishelf-w13-metadata-"));
+		const dir = mkdtempSync(join(tmpdir(), "mihako-w13-metadata-"));
 		cleanupDirs.push(dir);
 		const metadata = await createMetadataModule({
 			dataDir: dir,

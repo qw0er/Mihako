@@ -11,7 +11,7 @@ import { libraryPolicy } from "../../../../src/modules/resources/library/policy.
 vi.mock("chokidar", () => ({ watch: vi.fn() }));
 
 test("closing before Chokidar is ready releases it once and ignores late events", async () => {
-	const temporary = await mkdtemp(join(tmpdir(), "anishelf-subscription-"));
+	const temporary = await mkdtemp(join(tmpdir(), "mihako-subscription-"));
 	const root = await realpath(temporary);
 	const opened = Promise.withResolvers<void>();
 	const native = Object.assign(new EventEmitter(), {

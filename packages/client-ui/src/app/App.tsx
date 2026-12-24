@@ -1,5 +1,5 @@
 import "../shared/i18n.js";
-import { offlineCachePath } from "@anishelf/contracts/offline-cache";
+import { offlineCachePath } from "@mihako/contracts/offline-cache";
 import {
 	Outlet,
 	ScrollRestoration,

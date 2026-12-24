@@ -69,7 +69,7 @@ export function registerAuthorization(
 			if (!localOnly) requireDeviceTransport(request, false);
 			const device = sessions.authenticate(authorization);
 			if (!device) {
-				reply.header("WWW-Authenticate", 'Bearer realm="Anishelf"');
+				reply.header("WWW-Authenticate", 'Bearer realm="Mihako"');
 				request.log.debug(
 					{ event: "auth.device_token_rejected" },
 					"Device authentication rejected.",
@@ -91,7 +91,7 @@ export function registerAuthorization(
 		}
 		if (localOnly || isDesktopApiRequest(request)) {
 			if (await mediaLinks.permits(request.method, url)) return;
-			reply.header("WWW-Authenticate", 'Bearer realm="Anishelf"');
+			reply.header("WWW-Authenticate", 'Bearer realm="Mihako"');
 			throw new DomainError("AUTH_REQUIRED", "Sign in to continue.");
 		}
 		// Cookie-only changes are excluded from @fastify/session's dirty tracking.

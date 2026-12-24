@@ -1,7 +1,7 @@
 import type {
 	ExtractionEvidence,
 	IdentificationResult,
-} from "@anishelf/anime-identification";
+} from "@mihako/anime-identification";
 import type {
 	CachedMetadata,
 	WorkReference as ProviderReference,

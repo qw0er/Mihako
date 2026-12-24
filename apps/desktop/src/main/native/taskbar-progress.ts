@@ -1,4 +1,4 @@
-import type { OfflineCacheEntry } from "@anishelf/contracts/offline-cache";
+import type { OfflineCacheEntry } from "@mihako/contracts/offline-cache";
 import type { ProgressBarOptions } from "electron";
 
 export interface TaskbarProgressTarget {

@@ -6,7 +6,7 @@ const rendererAsset = /^\/assets\/[\w@.-]+\.(?:js|css|wasm|woff2)$/;
 export function registerRendererScheme() {
 	protocol.registerSchemesAsPrivileged([
 		{
-			scheme: "anishelf",
+			scheme: "mihako",
 			privileges: {
 				standard: true,
 				secure: true,
@@ -21,10 +21,9 @@ export function registerRendererProtocol(
 	getServerOrigin: () => string,
 	getCacheOrigin: () => string | undefined,
 ) {
-	const development =
-		!app.isPackaged && process.env.ANISHELF_DESKTOP_DEV === "1";
+	const development = !app.isPackaged && process.env.MIHAKO_DESKTOP_DEV === "1";
 	if (development) console.info("desktop.renderer_development_server_enabled");
-	protocol.handle("anishelf", async (request) => {
+	protocol.handle("mihako", async (request) => {
 		const url = new URL(request.url);
 		const path = url.pathname === "/" ? "/index.html" : url.pathname;
 		// Vite emits flat, hashed asset names.
@@ -65,6 +64,6 @@ export function registerRendererProtocol(
 		return new Response(response.body, { status: response.status, headers });
 	});
 	return () => {
-		protocol.unhandle("anishelf");
+		protocol.unhandle("mihako");
 	};
 }

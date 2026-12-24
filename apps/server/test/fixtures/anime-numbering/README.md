@@ -12,8 +12,8 @@ From the repository root:
 
 ```sh
 node --import tsx scripts/manual-tests/anime-numbering-corpus.mts summary
-node --import tsx scripts/manual-tests/anime-numbering-corpus.mts test > /tmp/anishelf-numbering-report.json
-npm run test --workspace @anishelf/backend -- test/modules/identification/numbering-corpus.test.ts
+node --import tsx scripts/manual-tests/anime-numbering-corpus.mts test > /tmp/mihako-numbering-report.json
+npm run test --workspace @mihako/backend -- test/modules/identification/numbering-corpus.test.ts
 ```
 
 `test` is the default command. JSON reports use stdout; structured lifecycle/error

@@ -14,7 +14,7 @@ let fixture: string;
 const config = { ffmpegPath: "/test/ffmpeg", ffprobePath: "/test/ffprobe" };
 
 beforeEach(async () => {
-	fixture = await mkdtemp(join(tmpdir(), "anishelf-tool-recovery-"));
+	fixture = await mkdtemp(join(tmpdir(), "mihako-tool-recovery-"));
 	now = Date.now();
 	fail = true;
 	vi.spyOn(Date, "now").mockImplementation(() => now);

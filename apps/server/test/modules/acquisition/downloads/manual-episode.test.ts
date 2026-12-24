@@ -4,7 +4,7 @@ import type {
 	EpisodeBatchResult,
 	ManualBatchPreviewResult,
 	ManualEpisodePreviewResult,
-} from "@anishelf/contracts/http";
+} from "@mihako/contracts/http";
 import { toTorrentFile } from "parse-torrent";
 import { afterEach, expect, test, vi } from "vitest";
 import { JackettConnection } from "../../../../src/integrations/jackett/connection.js";

@@ -1,4 +1,4 @@
-import { workCandidate } from "@anishelf/anime-identification";
+import { workCandidate } from "@mihako/anime-identification";
 import type { IdentificationMetadata } from "../../modules/identification/public.js";
 export function createIdentificationMetadata(
 	metadata: Pick<

@@ -17,7 +17,7 @@ afterEach(async () => {
 	vi.useRealTimers();
 });
 async function fixture() {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-source-lifecycle-"));
+	const directory = await mkdtemp(join(tmpdir(), "mihako-source-lifecycle-"));
 	cleanup.push(() => rm(directory, { recursive: true, force: true }));
 	const logger = pino({ level: "silent" });
 	let configuration: JackettConfiguration | null = null;

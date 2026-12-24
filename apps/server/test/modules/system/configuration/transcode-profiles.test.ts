@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { TranscodeProfileSchema } from "@anishelf/contracts/schemas/transcode-profiles";
+import { TranscodeProfileSchema } from "@mihako/contracts/schemas/transcode-profiles";
 import pino from "pino";
 import { Check } from "typebox/value";
 import { afterEach, beforeEach, expect, test } from "vitest";
@@ -14,12 +14,12 @@ import { createHttpApp } from "../../../support/http.js";
 
 let directory: string;
 beforeEach(async () => {
-	directory = await mkdtemp(join(tmpdir(), "anishelf-profiles-"));
+	directory = await mkdtemp(join(tmpdir(), "mihako-profiles-"));
 });
 afterEach(async () => {
 	await rm(directory, { recursive: true, force: true });
 });
-const load = () => ConfigurationService.load({ ANISHELF_DATA_DIR: directory });
+const load = () => ConfigurationService.load({ MIHAKO_DATA_DIR: directory });
 const customProfile = () => ({
 	...structuredClone(builtinTranscodeProfiles[0]),
 	id: "custom:small",

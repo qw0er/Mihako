@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="930" viewBox="0 0 1200 930" role="img" aria-labelledby="title desc">
-<title id="title">Anishelf system architecture</title>
+<title id="title">Mihako system architecture</title>
 <desc id="desc">Browser clients connect through an optional TLS proxy to Caddy Web, which serves React and proxies API traffic to one Node backend; the Electron desktop client runs the shared React UI with offline cache and connects via device API to a bundled or external backend. Ten modules own System, Resources, Media, Playback, Identity, Metadata, Catalog, Tracking, Identification and Acquisition. They use SQLite, confined media storage, FFmpeg and external services through their owning adapters. Backend confines original media access; qBittorrent writes downloads.</desc>
 <defs>
 <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#64748b"/></marker>
 </defs>
 <rect width="1200" height="930" fill="#f8fafc"/>
 <g font-family="DejaVu Sans, Arial, sans-serif" fill="#172a43">
-<text x="40" y="48" font-size="28" font-weight="700">Anishelf · System architecture</text>
+<text x="40" y="48" font-size="28" font-weight="700">Mihako · System architecture</text>
 <text x="40" y="79" font-size="16" fill="#475569">Web and Electron desktop clients · One backend process · Six business modules</text>
 <rect x="40" y="105" width="240" height="105" rx="12" fill="#eff6ff" stroke="#cbd5e1"/>
 <text x="58" y="137" font-size="19" font-weight="700">Browser</text>

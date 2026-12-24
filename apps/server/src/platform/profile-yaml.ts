@@ -5,7 +5,7 @@ import {
 	type ProfileYamlFile,
 	type ProfileYamlResult,
 	profileYamlMaxBytes,
-} from "@anishelf/contracts/schemas/profile-yaml";
+} from "@mihako/contracts/schemas/profile-yaml";
 import type { Logger } from "pino";
 import { DomainError } from "../shared/errors.js";
 import { fingerprint } from "../shared/fingerprint.js";

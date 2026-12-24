@@ -1,7 +1,7 @@
 import {
 	matchesOriginalMediaLink,
 	originalMediaPath,
-} from "@anishelf/contracts/media";
+} from "@mihako/contracts/media";
 import type { QueryClient } from "@tanstack/react-query";
 import {
 	ApiClientError,

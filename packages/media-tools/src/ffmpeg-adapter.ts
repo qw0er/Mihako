@@ -3,7 +3,7 @@ import { isAbsolute } from "node:path";
 import {
 	TranscodeAudioSchema,
 	TranscodeVideoSchema,
-} from "@anishelf/contracts/schemas/transcode-profiles";
+} from "@mihako/contracts/schemas/transcode-profiles";
 import { Check } from "typebox/value";
 import type { EncodingOptions } from "./encoding.ts";
 import {

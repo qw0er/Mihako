@@ -1,4 +1,4 @@
-import type { MediaInfo } from "@anishelf/media-tools";
+import type { MediaInfo } from "@mihako/media-tools";
 import { and, asc, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { LRUCache } from "lru-cache";
 import type { Store } from "../../../../platform/database/store.js";

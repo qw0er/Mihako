@@ -1,5 +1,5 @@
-import { workKey } from "@anishelf/contracts/references";
-import { cloudTrackingCapabilities } from "@anishelf/contracts/tracking";
+import { workKey } from "@mihako/contracts/references";
+import { cloudTrackingCapabilities } from "@mihako/contracts/tracking";
 import pino from "pino";
 import { expect, test, vi } from "vitest";
 import { createHttpApp } from "../../src/app/bootstrap/http.js";

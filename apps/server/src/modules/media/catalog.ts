@@ -1,5 +1,5 @@
-import { originalTimeline } from "@anishelf/contracts/media";
-import { type MediaInfo, MediaToolError } from "@anishelf/media-tools";
+import { originalTimeline } from "@mihako/contracts/media";
+import { type MediaInfo, MediaToolError } from "@mihako/media-tools";
 import type { Logger } from "pino";
 import { DomainError } from "../../shared/errors.js";
 import { fingerprint } from "../../shared/fingerprint.js";

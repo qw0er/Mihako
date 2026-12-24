@@ -122,7 +122,7 @@ test("published output inspection survives restart and existing cache entries ar
 	expect(f.database.preparation.artifact(id)?.info?.streams[0]?.codec).toBe(
 		"h264",
 	);
-	const raw = new Database(join(f.dataDir, "anishelf.sqlite"));
+	const raw = new Database(join(f.dataDir, "mihako.sqlite"));
 	try {
 		raw
 			.prepare("UPDATE prepared_artifacts SET info = NULL WHERE id = ?")

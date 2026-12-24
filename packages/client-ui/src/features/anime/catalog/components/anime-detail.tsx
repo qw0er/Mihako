@@ -1,5 +1,5 @@
-import { workKey } from "@anishelf/contracts/references";
-import { sourceEpisodeProgress } from "@anishelf/contracts/tracking";
+import { workKey } from "@mihako/contracts/references";
+import { sourceEpisodeProgress } from "@mihako/contracts/tracking";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { ArrowLeft, RefreshCw } from "lucide-react";
 import { type ReactNode, useEffect, useRef } from "react";

@@ -1,5 +1,5 @@
 {
-	"name": "@anishelf/media-tools",
+	"name": "@mihako/media-tools",
 	"version": "1.0.0",
 	"private": true,
 	"type": "module",
@@ -17,7 +17,7 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
-		"@anishelf/contracts": "1.0.0",
+		"@mihako/contracts": "1.0.0",
 		"file-type": "^22.3.0",
 		"typebox": "^1.4.7"
 	},

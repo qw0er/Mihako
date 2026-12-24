@@ -1,4 +1,4 @@
-import { readNetworkBlob } from "@anishelf/client-core/connection";
+import { readNetworkBlob } from "@mihako/client-core/connection";
 import type {
 	SystemMediaAction,
 	SystemMediaHost,

@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { AnitomyIdentificationParser } from "@anishelf/anime-identification";
+import { AnitomyIdentificationParser } from "@mihako/anime-identification";
 import pino from "pino";
 import { afterEach, expect, test, vi } from "vitest";
 import { ApplicationDatabase } from "../../../../src/app/bootstrap/database.js";
@@ -25,7 +25,7 @@ afterEach(async () => {
 });
 const logger = pino({ enabled: false });
 async function fixture() {
-	const base = await mkdtemp(join(tmpdir(), "anishelf-ingestion-"));
+	const base = await mkdtemp(join(tmpdir(), "mihako-ingestion-"));
 	cleanup.push(() => rm(base, { recursive: true, force: true }));
 	const root = join(base, "media");
 	await mkdir(root);

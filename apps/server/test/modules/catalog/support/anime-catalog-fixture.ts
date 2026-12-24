@@ -72,7 +72,7 @@ export async function fixture(
 	artworkFetch?: typeof fetch,
 	persistent = false,
 ) {
-	const base = await mkdtemp(join(tmpdir(), "anishelf-catalog-"));
+	const base = await mkdtemp(join(tmpdir(), "mihako-catalog-"));
 	cleanups.push(() => rm(base, { recursive: true, force: true }));
 	const requestedRoot = join(base, "media");
 	await mkdir(requestedRoot);

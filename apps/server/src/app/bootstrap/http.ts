@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { desktopOrigin } from "@anishelf/contracts/defaults";
-import { HealthResponseSchema } from "@anishelf/contracts/schemas";
 import compress from "@fastify/compress";
 import cors, { type FastifyCorsOptions } from "@fastify/cors";
 import type { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
+import { desktopOrigin } from "@mihako/contracts/defaults";
+import { HealthResponseSchema } from "@mihako/contracts/schemas";
 import Fastify, {
 	type FastifyPluginAsync,
 	LogController,

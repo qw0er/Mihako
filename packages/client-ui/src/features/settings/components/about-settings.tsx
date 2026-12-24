@@ -24,7 +24,7 @@ import { toast } from "../../../shared/components/ui/toast.js";
 import { formatDateTime } from "../../../shared/lib/time.js";
 import type { ClientUpdateCheck } from "../../../shared/platform.js";
 
-const repository = "https://github.com/qw0er/Anishelf";
+const repository = "https://github.com/qw0er/Mihako";
 function readReleases(changelog: string) {
 	return changelog
 		.split(/^## /m)
@@ -129,7 +129,7 @@ export function AboutSettings({
 		<div className="stack-page">
 			<Card className="settings-section lg:grid">
 				<CardHeader>
-					<CardTitle>{desktop ? "Anishelf Desktop" : "Anishelf"}</CardTitle>
+					<CardTitle>{desktop ? "Mihako Desktop" : "Mihako"}</CardTitle>
 					<CardDescription>{t("about.description")}</CardDescription>
 					<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
 						{[

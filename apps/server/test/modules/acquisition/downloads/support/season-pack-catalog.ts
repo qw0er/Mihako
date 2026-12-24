@@ -1,4 +1,4 @@
-import { AnitomyIdentificationParser } from "@anishelf/anime-identification";
+import { AnitomyIdentificationParser } from "@mihako/anime-identification";
 import { vi } from "vitest";
 import { AcquisitionIngestion } from "../../../../../src/app/workflows/download-ingestion.js";
 import { AnimeCatalogApplication } from "../../../../../src/modules/catalog/application/catalog.js";

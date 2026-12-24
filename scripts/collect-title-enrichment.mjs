@@ -6,8 +6,7 @@ import { resolve } from "node:path";
 const root = resolve("apps/server/test/fixtures/title-enrichment");
 const { seeds } = JSON.parse(await readFile(`${root}/seeds.json`, "utf8"));
 const headers = {
-	"User-Agent":
-		"qw0er/Anishelf title-corpus (https://github.com/qw0er/Anishelf)",
+	"User-Agent": "qw0er/Mihako title-corpus (https://github.com/qw0er/Mihako)",
 	"Content-Type": "application/json",
 };
 const selection =

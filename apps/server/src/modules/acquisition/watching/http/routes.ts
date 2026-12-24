@@ -5,7 +5,7 @@ import {
 	WatchingPreviewInputSchema,
 	WatchingPreviewSchema,
 	WatchingStatusSchema,
-} from "@anishelf/contracts/schemas/watching";
+} from "@mihako/contracts/schemas/watching";
 import type { HttpInstance } from "../../../../transport/instance.js";
 import type { WatchingApi } from "../public.js";
 export function registerWatchingRoutes(app: HttpInstance, api: WatchingApi) {

@@ -9,7 +9,7 @@ import {
 	MetadataRelationsResponseSchema,
 	MetadataSearchQuerySchema,
 	MetadataSearchResponseSchema,
-} from "@anishelf/contracts/schemas/metadata";
+} from "@mihako/contracts/schemas/metadata";
 import { Type } from "typebox";
 import { sendCachedAsset } from "../../transport/cache.js";
 import type { HttpInstance } from "../../transport/instance.js";

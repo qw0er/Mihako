@@ -91,7 +91,7 @@ test("query telemetry is projected and immutable specifications are not rewritte
 	expect(task.spec.settings).not.toHaveProperty("identity");
 	expect(task.spec.settings).not.toHaveProperty("sourceVersion");
 	expect(task.state.progress).toHaveProperty("outputBytes", 10);
-	const raw = new Database(join(f.dataDir, "anishelf.sqlite"));
+	const raw = new Database(join(f.dataDir, "mihako.sqlite"));
 	try {
 		expect(raw.pragma("foreign_key_check")).toEqual([]);
 	} finally {

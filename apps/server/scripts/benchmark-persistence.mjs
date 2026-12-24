@@ -8,8 +8,8 @@ import { pathToFileURL } from "node:url";
 import sharp from "sharp";
 import { compareSqlite } from "./benchmark-sqlite.mjs";
 
-const backend = process.env.ANISHELF_BENCHMARK_BACKEND_DIR
-	? pathToFileURL(resolve(process.env.ANISHELF_BENCHMARK_BACKEND_DIR) + sep)
+const backend = process.env.MIHAKO_BENCHMARK_BACKEND_DIR
+	? pathToFileURL(resolve(process.env.MIHAKO_BENCHMARK_BACKEND_DIR) + sep)
 	: new URL("../dist/", import.meta.url);
 const fileCount = 5_000;
 const coverCount = 12;
@@ -65,12 +65,12 @@ async function scan(root) {
 		{
 			env: {
 				...process.env,
-				ANISHELF_DATA_DIR: data,
-				ANISHELF_CACHE_DIR: join(root, "cache"),
-				ANISHELF_INITIAL_RESOURCE_ROOTS: library,
-				ANISHELF_HOST: "127.0.0.1",
-				ANISHELF_LOG_LEVEL: "info",
-				ANISHELF_LOG_DESTINATION: "stdout",
+				MIHAKO_DATA_DIR: data,
+				MIHAKO_CACHE_DIR: join(root, "cache"),
+				MIHAKO_INITIAL_RESOURCE_ROOTS: library,
+				MIHAKO_HOST: "127.0.0.1",
+				MIHAKO_LOG_LEVEL: "info",
+				MIHAKO_LOG_DESTINATION: "stdout",
 			},
 			stdio: ["ignore", "pipe", "inherit"],
 		},
@@ -209,7 +209,7 @@ async function hotPaths(root) {
 			sourceVersion: "v1",
 		}).id;
 		const { generation } = db.playback.openGeneration(sourceId);
-		const wal = join(directory, "anishelf.sqlite-wal");
+		const wal = join(directory, "mihako.sqlite-wal");
 		const before = (await stat(wal)).size;
 		const playback = measurement();
 		playback.sample();
@@ -240,8 +240,8 @@ async function hotPaths(root) {
 
 const root = await mkdtemp(
 	join(
-		process.env.ANISHELF_BENCHMARK_WORK_DIR ?? tmpdir(),
-		"anishelf-persistence-benchmark-",
+		process.env.MIHAKO_BENCHMARK_WORK_DIR ?? tmpdir(),
+		"mihako-persistence-benchmark-",
 	),
 );
 try {

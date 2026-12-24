@@ -1,4 +1,4 @@
-import { cloudTrackingCapabilities } from "@anishelf/contracts/tracking";
+import { cloudTrackingCapabilities } from "@mihako/contracts/tracking";
 import type { TrackingAccountResponse } from "../../src/shared/api/contracts.js";
 export const trackingProvider: TrackingAccountResponse["provider"] = {
 	key: "anilist",

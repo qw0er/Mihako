@@ -32,13 +32,13 @@ let directory: string;
 let dataDir: string;
 const logger = pino({ enabled: false });
 beforeEach(async () => {
-	directory = await mkdtemp(join(tmpdir(), "anishelf-unified-"));
+	directory = await mkdtemp(join(tmpdir(), "mihako-unified-"));
 	dataDir = join(directory, "data");
 });
 afterEach(async () => {
 	await rm(directory, { recursive: true, force: true });
 });
-const environment = () => ({ ANISHELF_DATA_DIR: dataDir });
+const environment = () => ({ MIHAKO_DATA_DIR: dataDir });
 
 test("missing settings use current defaults without generating a policy or settings file", async () => {
 	const service = await ConfigurationService.load(environment());
@@ -57,7 +57,7 @@ test("missing settings use current defaults without generating a policy or setti
 test("initial resource root persists once and later UI changes survive reload", async () => {
 	const root = join(directory, "media");
 	await mkdir(root);
-	const env = { ...environment(), ANISHELF_INITIAL_RESOURCE_ROOTS: root };
+	const env = { ...environment(), MIHAKO_INITIAL_RESOURCE_ROOTS: root };
 	const service = await ConfigurationService.load(env);
 	expect(service.settings).toEqual({ resourceRoots: [root] });
 	const file = join(dataDir, "settings.json");
@@ -90,7 +90,7 @@ for (const kind of ["missing", "file", "nested", "same", "ancestor", "symlink"])
 			await expect(
 				ConfigurationService.load({
 					...environment(),
-					ANISHELF_INITIAL_RESOURCE_ROOTS: root,
+					MIHAKO_INITIAL_RESOURCE_ROOTS: root,
 				}),
 			).rejects.toMatchObject({ code: "CONFIG_INVALID" });
 			await expect(
@@ -109,7 +109,7 @@ test.skipIf(process.getuid?.() === 0 || process.platform === "win32")(
 			await expect(
 				ConfigurationService.load({
 					...environment(),
-					ANISHELF_INITIAL_RESOURCE_ROOTS: root,
+					MIHAKO_INITIAL_RESOURCE_ROOTS: root,
 				}),
 			).rejects.toMatchObject({ code: "CONFIG_INVALID" });
 			await expect(
@@ -126,7 +126,7 @@ test("existing settings win over unavailable initial media; malformed settings a
 	const file = join(dataDir, "settings.json");
 	const env = {
 		...environment(),
-		ANISHELF_INITIAL_RESOURCE_ROOTS: join(directory, "missing"),
+		MIHAKO_INITIAL_RESOURCE_ROOTS: join(directory, "missing"),
 	};
 	await writeFile(file, '{"resourceRoots":[]}');
 	expect((await ConfigurationService.load(env)).settings).toEqual({
@@ -146,7 +146,7 @@ test("concurrent initializers publish one complete settings file without overwri
 		roots.map((root) =>
 			ConfigurationService.load({
 				...environment(),
-				ANISHELF_INITIAL_RESOURCE_ROOTS: root,
+				MIHAKO_INITIAL_RESOURCE_ROOTS: root,
 			}),
 		),
 	);

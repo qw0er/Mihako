@@ -86,7 +86,7 @@ async function fixture(
 	titleDisplayPreference: () => import("../../../src/modules/metadata/public.js").TitleDisplayPreference = () =>
 		"native",
 ) {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-unified-"));
+	const directory = await mkdtemp(join(tmpdir(), "mihako-unified-"));
 	cleanup.push(() => rm(directory, { recursive: true, force: true }));
 	let database = ApplicationDatabase.open(directory);
 	const first = provider("anilist", "10", {
@@ -295,7 +295,7 @@ test("HTTP exposes capabilities and source selection but has no association comm
 });
 
 test("metadata.providers() exposes capabilities.name for third-party providers without hardcoded mapping", async () => {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-three-providers-"));
+	const directory = await mkdtemp(join(tmpdir(), "mihako-three-providers-"));
 	cleanup.push(() => rm(directory, { recursive: true, force: true }));
 	const database = ApplicationDatabase.openMemory();
 	const tmdb = provider("tmdb", "30");
@@ -689,7 +689,7 @@ test("search does not query peer providers when titleDisplayPreference is alread
 });
 
 test("search short-circuits across three metadata providers once titleDisplayPreference is satisfied", async () => {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-short-circuit-"));
+	const directory = await mkdtemp(join(tmpdir(), "mihako-short-circuit-"));
 	cleanup.push(() => rm(directory, { recursive: true, force: true }));
 	const database = ApplicationDatabase.openMemory();
 	const one = provider("anilist", "10");

@@ -211,7 +211,7 @@ test("Bangumi rejects ambiguous chapter catalogs before any write", async () => 
 });
 
 test("confirmation switches provider across restart and recovers partial writes as conflicts", async () => {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-bangumi-tracking-"));
+	const directory = await mkdtemp(join(tmpdir(), "mihako-bangumi-tracking-"));
 	let db = ApplicationDatabase.open(directory);
 	const { provider, client, watched } = fixture([101, 103]);
 	let oldSignal: AbortSignal | undefined;

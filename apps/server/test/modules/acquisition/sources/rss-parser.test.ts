@@ -1,4 +1,4 @@
-import { AnitomyIdentificationParser } from "@anishelf/anime-identification";
+import { AnitomyIdentificationParser } from "@mihako/anime-identification";
 import { MockAgent } from "undici";
 import { expect, test, vi } from "vitest";
 import {

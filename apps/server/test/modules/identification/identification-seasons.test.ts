@@ -1,8 +1,8 @@
-import type { WorkCandidate } from "@anishelf/anime-identification";
+import type { WorkCandidate } from "@mihako/anime-identification";
 import {
 	AnitomyIdentificationParser,
 	titleEvidence,
-} from "@anishelf/anime-identification";
+} from "@mihako/anime-identification";
 import { expect, test } from "vitest";
 import { automaticProposal } from "../../../src/modules/catalog/domain/admission.js";
 import type { ReviewRecord } from "../../../src/modules/catalog/domain/model.js";

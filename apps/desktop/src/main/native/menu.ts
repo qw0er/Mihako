@@ -1,8 +1,8 @@
-import { offlineCachePath } from "@anishelf/contracts/offline-cache";
+import { offlineCachePath } from "@mihako/contracts/offline-cache";
 import { Menu, type MenuItemConstructorOptions } from "electron";
 import { type DesktopLocale, resolveDesktopLocale } from "./locale.js";
 
-const repositoryUrl = "https://github.com/qw0er/Anishelf";
+const repositoryUrl = "https://github.com/qw0er/Mihako";
 const guideUrl = `${repositoryUrl}/tree/main/docs/guide`;
 const issuesUrl = `${repositoryUrl}/issues`;
 const releasesUrl = `${repositoryUrl}/releases`;

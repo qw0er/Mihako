@@ -5,7 +5,7 @@ import type {
 	ExternalPlayerDraft,
 	ExternalPlayerHost,
 	PlayerMedia,
-} from "@anishelf/client-ui/browser-platform";
+} from "@mihako/client-ui/browser-platform";
 import type { DesktopBridge } from "../../ipc/desktop.js";
 import type {
 	CommandPlayerConfig,

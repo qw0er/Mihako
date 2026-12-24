@@ -18,7 +18,7 @@ import {
 	CatalogSourceSchema,
 	IdentificationStatusSchema,
 	LocalWorkDetailSchema,
-} from "@anishelf/contracts/schemas/anime-catalog";
+} from "@mihako/contracts/schemas/anime-catalog";
 import { Type } from "typebox";
 import { DomainError } from "../../../shared/errors.js";
 import { sendCachedAsset } from "../../../transport/cache.js";
@@ -33,7 +33,7 @@ export function registerCatalogRoutes(
 	identification?: {
 		reidentify(fileId: string): Promise<void>;
 		reidentifyPending(): void;
-		getStatus(): import("@anishelf/contracts/http").IdentificationStatusResponse;
+		getStatus(): import("@mihako/contracts/http").IdentificationStatusResponse;
 	},
 ): void {
 	app.addHook("onSend", async (request, reply) => {

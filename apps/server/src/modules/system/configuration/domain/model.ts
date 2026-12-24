@@ -1,4 +1,4 @@
-import type { MediaToolsConfig } from "@anishelf/media-tools";
+import type { MediaToolsConfig } from "@mihako/media-tools";
 import type { LoggingConfig } from "../../../../platform/logging/config.js";
 import type { StorageLayout } from "../../../../platform/storage-layout.js";
 /** Validated startup settings resolved from defaults and environment variables. */

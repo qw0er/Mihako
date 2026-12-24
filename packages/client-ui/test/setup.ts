@@ -1,4 +1,4 @@
-import { createCookieConnection } from "@anishelf/client-core/cookie-authentication";
+import { createCookieConnection } from "@mihako/client-core/cookie-authentication";
 import { afterEach, expect, vi } from "vitest";
 import changelog from "../../../CHANGELOG.md?raw";
 import { browserPlatform } from "../src/app/browser-platform.js";
@@ -20,7 +20,7 @@ if (typeof document !== "undefined" && !document.fonts) {
 
 function onAuthRequired() {
 	if (typeof window !== "undefined")
-		window.dispatchEvent(new Event("anishelf:auth-required"));
+		window.dispatchEvent(new Event("mihako:auth-required"));
 }
 
 function downloadFile(url: string, filename: string) {

@@ -9,7 +9,7 @@ export function createLocalDeviceSession(token: string, logger: Logger) {
 
 	const session: DeviceSession = {
 		id: randomUUID(),
-		name: "Anishelf Desktop",
+		name: "Mihako Desktop",
 		createdAt: Date.now(),
 		// This in-memory session lasts until the backend instance stops.
 		expiresAt: 8_640_000_000_000_000,

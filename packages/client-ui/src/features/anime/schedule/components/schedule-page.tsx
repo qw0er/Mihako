@@ -1,5 +1,5 @@
-import { workKey } from "@anishelf/contracts/references";
-import { trackingScopeId } from "@anishelf/contracts/tracking";
+import { workKey } from "@mihako/contracts/references";
+import { trackingScopeId } from "@mihako/contracts/tracking";
 import { differenceInCalendarDays } from "date-fns";
 import { CalendarDays, Library, Play, Settings } from "lucide-react";
 import { useEffect, useState } from "react";

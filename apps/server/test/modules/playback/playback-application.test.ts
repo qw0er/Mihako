@@ -22,7 +22,7 @@ let now: number;
 let fileId: string;
 const logger = pino({ enabled: false });
 beforeEach(async () => {
-	directory = await mkdtemp(join(tmpdir(), "anishelf-playback-"));
+	directory = await mkdtemp(join(tmpdir(), "mihako-playback-"));
 	root = join(directory, "media");
 	await mkdir(root);
 	await writeFile(join(root, "episode.mp4"), "source");

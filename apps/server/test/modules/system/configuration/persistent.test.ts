@@ -26,7 +26,7 @@ let fixture: string;
 let dataDir: string;
 let resourceRoots: string;
 beforeEach(async () => {
-	fixture = await mkdtemp(join(tmpdir(), "anishelf-settings-"));
+	fixture = await mkdtemp(join(tmpdir(), "mihako-settings-"));
 	dataDir = join(fixture, "data");
 	resourceRoots = join(fixture, "中文 media");
 	await mkdir(dataDir);

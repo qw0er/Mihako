@@ -1,4 +1,4 @@
-import { identificationSearchQueries } from "@anishelf/anime-identification";
+import { identificationSearchQueries } from "@mihako/anime-identification";
 import { expect, test, vi } from "vitest";
 import {
 	evaluateRetrievalCorpus,

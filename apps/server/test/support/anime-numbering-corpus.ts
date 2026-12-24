@@ -3,12 +3,12 @@ import type {
 	IdentificationResult,
 	MappingProposal,
 	RankedCandidate,
-} from "@anishelf/anime-identification";
+} from "@mihako/anime-identification";
 import {
 	applyNumberingContext,
 	identificationDefaults,
 	proposeMapping,
-} from "@anishelf/anime-identification";
+} from "@mihako/anime-identification";
 import { type Static, Type } from "typebox";
 import { Check } from "typebox/value";
 import {

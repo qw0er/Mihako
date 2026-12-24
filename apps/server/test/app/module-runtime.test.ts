@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { MediaTools } from "@anishelf/media-tools";
+import { MediaTools } from "@mihako/media-tools";
 import pino from "pino";
 import { expect, test, vi } from "vitest";
 import { ApplicationDatabase } from "../../src/app/bootstrap/database.js";
@@ -18,13 +18,13 @@ import { createSystemModule } from "../../src/modules/system/create.js";
 import { TrackingModule } from "../../src/modules/tracking/application/tracking.js";
 
 test("large modules expose capability objects and quiesce without destroying shared sources", async () => {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-module-runtime-"));
+	const directory = await mkdtemp(join(tmpdir(), "mihako-module-runtime-"));
 	const root = join(directory, "media");
 	await mkdir(root);
 	const logger = pino({ enabled: false });
 	const system = await createSystemModule({
-		ANISHELF_DATA_DIR: join(directory, "data"),
-		ANISHELF_INITIAL_RESOURCE_ROOTS: root,
+		MIHAKO_DATA_DIR: join(directory, "data"),
+		MIHAKO_INITIAL_RESOURCE_ROOTS: root,
 	});
 	const database = ApplicationDatabase.open(system.api.deployment.dataDir);
 	const tools = MediaTools.create(
@@ -174,9 +174,9 @@ test("app waits for producers and releases every owner even if one shutdown fail
 });
 
 test("failed work assembly unwinds tracking, mapping and catalog before activation", async () => {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-assembly-"));
+	const directory = await mkdtemp(join(tmpdir(), "mihako-assembly-"));
 	const logger = pino({ enabled: false });
-	const system = await createSystemModule({ ANISHELF_DATA_DIR: directory });
+	const system = await createSystemModule({ MIHAKO_DATA_DIR: directory });
 	const database = ApplicationDatabase.openMemory();
 	const resources = await createResourcesModule({ system: system.api, logger });
 	const tracking = vi.spyOn(TrackingModule.prototype, "close");

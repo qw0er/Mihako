@@ -1,4 +1,4 @@
-# Anishelf Requirements
+# Mihako Requirements
 
 - [1. Product Goal and Document Scope](#1-product-goal-and-document-scope)
 - [2. Feature Inventory and Version Tracking](#2-feature-inventory-and-version-tracking)
@@ -13,7 +13,7 @@
 
 ## 1. Product Goal and Document Scope
 
-Anishelf is a personal animation media library intended to connect:
+Mihako is a personal animation media library intended to connect:
 
 **tracking → resource discovery → downloading → library ingestion → Web / desktop playback → viewing history → external tracker synchronization**.
 
@@ -203,13 +203,13 @@ See the [archived V2 requirements and design](history.md#v2-requirements).
 
 #### Manual Cross-Provider Tracking Binding (W13)
 
-Users may select metadata sources and external tracking accounts independently. Works from the same provider as the connected tracking account sync directly, while cross-provider works resolve in layered priority: explicit user-confirmed bindings (`tracking_bindings` in `anishelf.sqlite`, with optional `episode_offset`) take highest precedence, followed by verified automatic cross-source correspondence (`WorkCorrespondenceService` backed by M14 offline ID mappings and bidirectional metadata verification) when reliable, and falling back to manual user binding when automatic correspondence is unavailable or ambiguous.
+Users may select metadata sources and external tracking accounts independently. Works from the same provider as the connected tracking account sync directly, while cross-provider works resolve in layered priority: explicit user-confirmed bindings (`tracking_bindings` in `mihako.sqlite`, with optional `episode_offset`) take highest precedence, followed by verified automatic cross-source correspondence (`WorkCorrespondenceService` backed by M14 offline ID mappings and bidirectional metadata verification) when reliable, and falling back to manual user binding when automatic correspondence is unavailable or ambiguous.
 
 Cross-database correspondence and offline ID mapping (M14) recommend candidate targets alongside direct search or ID/URL lookup. Automatic tracking requires bidirectional work verification and compatible episode numbering. Works with different or uncertain numbering require manual confirmation of the target and any offset. Users can inspect, override, adjust episode offsets, or remove manual bindings at any time without altering the work's primary metadata identity or losing local playback history.
 
 #### Local Tracking (W14)
 
-Select Local in Account settings to track every work using the Anishelf server's
+Select Local in Account settings to track every work using the Mihako server's
 durable database. Local supports Planning, Watching, Completed, Paused, Dropped,
 and Rewatching, alongside independently editable cumulative episode progress.
 The Library, work details, and playback share the same record for each work.
@@ -246,7 +246,7 @@ See [resource search and release selection (S09)](implemented-requirements.md#re
 | C03 | Read external-player state when the selected integration exposes it, including playing/paused state, position, and playback end | Not started | Deferred | Browser invocation reads no native state | — |
 | C04 | Control desktop playback, pause, and seeking from the Web | Not started | Optional | — | — |
 | C06 | Manage multiple devices and transfer playback sessions | Partial | Optional | [Device sessions; playback transfer remains](#desktop-delivery-notes) | 2.0.0 |
-| C08 | Android and iOS applications for connecting to a remote Anishelf server, browsing the library and playing media with the shared Web player | Not started | Deferred | — | — |
+| C08 | Android and iOS applications for connecting to a remote Mihako server, browsing the library and playing media with the shared Web player | Not started | Deferred | — | — |
 | C11 | Mobile picture-in-picture playback | Not started | Optional | — | — |
 | C12 | Casting | Not started | Optional | — | — |
 | C13 | Mobile background playback | Not started | Optional | — | — |
@@ -283,7 +283,7 @@ the planned scope.
 
 #### Online Database Hot Backup (O27)
 
-Provide an API or CLI command to export a consistent snapshot of `anishelf.sqlite`
+Provide an API or CLI command to export a consistent snapshot of `mihako.sqlite`
 using SQLite's online backup mechanism (`db.backup()`) without stopping a running
 Backend process.
 
@@ -388,7 +388,7 @@ SQLite page-cache tuning and `immutable` browser caching are in place.
 
 #### Extensible Storage Nodes (WI20)
 
-Allow one Anishelf installation to discover and play media across storage nodes,
+Allow one Mihako installation to discover and play media across storage nodes,
 including network storage, cloud drives and storage hosted on other servers.
 Show each node's connection status and capabilities. The media library spans
 the configured nodes, which can use separate filesystems. Preserve stable

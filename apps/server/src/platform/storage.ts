@@ -3,7 +3,7 @@ export const storageRules = Object.freeze({
 	directoryMode: 0o700,
 	fileMode: 0o600,
 	settingsFile: "settings.json",
-	databaseFile: "anishelf.sqlite",
+	databaseFile: "mihako.sqlite",
 	subtitleCacheSegments: Object.freeze(["cache", "subtitles"]),
 	pendingSuffix: ".pending",
 	sourceVersion: "stat-v1",

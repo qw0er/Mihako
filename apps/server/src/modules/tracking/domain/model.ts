@@ -1,7 +1,7 @@
 import {
 	standaloneTrackingCapabilities,
 	type TrackingCapabilities,
-} from "@anishelf/contracts/tracking";
+} from "@mihako/contracts/tracking";
 import { type ViewingStatus, viewingStatuses } from "./viewing.js";
 export interface TrackingAccount {
 	id: string;

@@ -1,7 +1,7 @@
 import type {
 	ClientPlatform,
 	VideoDownloadProgress,
-} from "@anishelf/client-ui/browser-platform";
+} from "@mihako/client-ui/browser-platform";
 import type { DesktopBridge } from "../../ipc/desktop.js";
 
 export function createVideoDownloads(

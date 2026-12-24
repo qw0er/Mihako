@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { AnitomyIdentificationParser } from "@anishelf/anime-identification";
+import { AnitomyIdentificationParser } from "@mihako/anime-identification";
 import { expect, test } from "vitest";
 import { selectCandidates } from "../../../src/modules/acquisition/release-selection.js";
 import type { ReleaseEvidence } from "../../../src/modules/acquisition/sources/public.js";
@@ -377,7 +377,7 @@ test("persisted waiting and profile selection survive database/module restart an
 	const { createAcquisitionModule } = await import(
 		"../../../src/app/composition/acquisition.js"
 	);
-	const dir = await mkdtemp(join(tmpdir(), "anishelf-profile-restart-"));
+	const dir = await mkdtemp(join(tmpdir(), "mihako-profile-restart-"));
 	let database = ApplicationDatabase.open(dir);
 	let now = 1000;
 	let xml: string | null =
@@ -514,7 +514,7 @@ test("built-in collection windows unlock at their declared thresholds", () => {
 });
 
 test("invalid custom acquisition profiles fall back to built-ins and report an issue", async () => {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-acquisition-"));
+	const directory = await mkdtemp(join(tmpdir(), "mihako-acquisition-"));
 	try {
 		await writeFile(
 			join(directory, "acquisition-profiles.yaml"),

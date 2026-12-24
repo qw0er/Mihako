@@ -4,7 +4,7 @@ import type {
 	MediaProcessingOptions,
 	MediaProcessingPlan,
 	ServerMediaCapabilities,
-} from "@anishelf/media-tools";
+} from "@mihako/media-tools";
 import type { DeepReadonly } from "../../../../shared/policy.js";
 /** Immutable work specification shared by planners and execution consumers. */
 export interface MediaExecutionSpecification {

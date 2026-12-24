@@ -1,4 +1,4 @@
-import type { OfflineCacheHost } from "@anishelf/contracts/offline-cache";
+import type { OfflineCacheHost } from "@mihako/contracts/offline-cache";
 
 export interface ClientStorage {
 	getItem(key: string): string | null;
@@ -139,7 +139,7 @@ export interface ClientPlatform {
 	}): () => void;
 }
 
-import type { UpdateCheck } from "@anishelf/contracts/http";
+import type { UpdateCheck } from "@mihako/contracts/http";
 
 export type ClientUpdateCheck = Omit<UpdateCheck, "status"> & {
 	status: UpdateCheck["status"] | "no-package";

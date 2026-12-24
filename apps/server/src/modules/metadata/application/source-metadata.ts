@@ -1,4 +1,4 @@
-import { workKey } from "@anishelf/contracts/references";
+import { workKey } from "@mihako/contracts/references";
 import type { Logger } from "pino";
 import { isValidSearchQuery } from "../../../shared/search-query.js";
 import { detailFreshnessMs, metadataDefaults as policy } from "../defaults.js";

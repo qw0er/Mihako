@@ -1,5 +1,5 @@
-import { MediaAccessLinkResponseSchema } from "@anishelf/contracts/schemas/authentication";
-import { ResourceParamsSchema } from "@anishelf/contracts/schemas/common";
+import { MediaAccessLinkResponseSchema } from "@mihako/contracts/schemas/authentication";
+import { ResourceParamsSchema } from "@mihako/contracts/schemas/common";
 import type { Logger } from "pino";
 import { DomainError } from "../../../../shared/errors.js";
 import type { HttpInstance } from "../../../../transport/instance.js";

@@ -1,4 +1,4 @@
-import { AnitomyIdentificationParser } from "@anishelf/anime-identification";
+import { AnitomyIdentificationParser } from "@mihako/anime-identification";
 import { expect, test } from "vitest";
 import { createIdentificationMetadata } from "../../../src/app/composition/identification-metadata.js";
 import { IdentificationApplication } from "../../../src/modules/identification/application/identification.js";

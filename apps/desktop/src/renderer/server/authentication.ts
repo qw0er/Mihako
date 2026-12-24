@@ -1,6 +1,6 @@
-import { ApiClientError, throwIfCancelled } from "@anishelf/client-core";
-import type { ClientAuthentication } from "@anishelf/client-core/authentication";
-import type { createServerConnection } from "@anishelf/client-core/connection";
+import { ApiClientError, throwIfCancelled } from "@mihako/client-core";
+import type { ClientAuthentication } from "@mihako/client-core/authentication";
+import type { createServerConnection } from "@mihako/client-core/connection";
 import type { DesktopBridge } from "../../ipc/desktop.js";
 
 const currentDevicePath = "/api/auth/device-sessions/current";

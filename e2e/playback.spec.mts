@@ -1,7 +1,7 @@
 import type {
 	HistoryResponse,
 	SavePlaybackProgressResponse,
-} from "@anishelf/contracts/http";
+} from "@mihako/contracts/http";
 import { expect, type Page, type Request } from "@playwright/test";
 import { sampleName, test } from "./fixtures.mts";
 import {

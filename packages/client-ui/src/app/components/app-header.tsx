@@ -1,4 +1,4 @@
-import { offlineCachePath } from "@anishelf/contracts/offline-cache";
+import { offlineCachePath } from "@mihako/contracts/offline-cache";
 import {
 	CalendarDays,
 	FolderOpen,
@@ -96,9 +96,7 @@ export default function AppHeader({
 		<header className="app-shell-header" inert={pending}>
 			<div className="app-brand-row">
 				<Link className="app-brand" to="/" aria-label={t("app.name")}>
-					<span className="app-brand-mark" aria-hidden="true">
-						<Library size={16} />
-					</span>
+					<span className="app-brand-mark size-7" aria-hidden="true" />
 					<span>{t("app.name")}</span>
 				</Link>
 			</div>

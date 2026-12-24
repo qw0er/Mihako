@@ -36,7 +36,7 @@ function downloadFile(url: string, filename: string) {
 	}
 }
 
-const preferencesChanged = "anishelf:preference-changed";
+const preferencesChanged = "mihako:preference-changed";
 
 let browserExternalPlayers: ExternalPlayerHost | undefined;
 

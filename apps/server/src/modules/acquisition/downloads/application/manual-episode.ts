@@ -8,7 +8,7 @@ import type {
 	ManualEpisodeDownloadInput,
 	ManualEpisodePreviewInput,
 	ManualEpisodePreviewResult,
-} from "@anishelf/contracts/http";
+} from "@mihako/contracts/http";
 import { abortable } from "../../../../shared/abortable.js";
 import { DomainError } from "../../../../shared/errors.js";
 import { fingerprint } from "../../../../shared/fingerprint.js";

@@ -1,4 +1,4 @@
-import { trackingScopeId } from "@anishelf/contracts/tracking";
+import { trackingScopeId } from "@mihako/contracts/tracking";
 import { queryOptions } from "@tanstack/react-query";
 import { request } from "../../../shared/api/client.js";
 import type {

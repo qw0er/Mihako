@@ -8,7 +8,7 @@ import {
 	SourceTestInputSchema,
 	SourceTestSchema,
 	SourceUpdateSchema,
-} from "@anishelf/contracts/schemas/sources";
+} from "@mihako/contracts/schemas/sources";
 import type { HttpInstance } from "../../../../transport/instance.js";
 import type { SourcesApi } from "../public.js";
 

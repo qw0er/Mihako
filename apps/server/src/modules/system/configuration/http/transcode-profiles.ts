@@ -1,7 +1,7 @@
 import {
 	SelectTranscodeProfileSchema,
 	TranscodeProfileCatalogSchema,
-} from "@anishelf/contracts/schemas";
+} from "@mihako/contracts/schemas";
 import type { HttpInstance } from "../../../../transport/instance.js";
 import { registerProfileYamlRoutes } from "../../../../transport/profile-yaml.js";
 import type { SystemApi } from "../../public.js";

@@ -712,7 +712,7 @@ test("an indivisible video commits all of its authorized episodes in one Catalog
 			.map(({ number }) => number)
 			.sort(),
 	).toEqual(["3", "4"]);
-	const raw = new Database(join(f.dir, "anishelf.sqlite"), { readonly: true });
+	const raw = new Database(join(f.dir, "mihako.sqlite"), { readonly: true });
 	try {
 		expect(
 			raw
@@ -891,7 +891,7 @@ test("one pack imports independently and survives receipt replay, a broken sidec
 	});
 	expect(f.add).toHaveBeenCalledTimes(1);
 
-	const raw = new Database(join(f.dir, "anishelf.sqlite"), { readonly: true });
+	const raw = new Database(join(f.dir, "mihako.sqlite"), { readonly: true });
 	try {
 		expect(
 			raw

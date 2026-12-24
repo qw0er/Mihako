@@ -5,8 +5,8 @@ import { join } from "node:path";
 import type {
 	PreparationRequest,
 	PreparationStartResponse,
-} from "@anishelf/contracts/http";
-import { parseMediaInfo } from "@anishelf/media-tools";
+} from "@mihako/contracts/http";
+import { parseMediaInfo } from "@mihako/media-tools";
 import pino from "pino";
 import { afterEach, expect, vi } from "vitest";
 import { ApplicationDatabase } from "../../../../../src/app/bootstrap/database.js";
@@ -54,7 +54,7 @@ export async function fixture(
 		maximumQueuedTasks?: number;
 	} = {},
 ) {
-	const root = await mkdtemp(join(tmpdir(), "anishelf-preparation-"));
+	const root = await mkdtemp(join(tmpdir(), "mihako-preparation-"));
 	cleanup.push(() => rm(root, { recursive: true, force: true }));
 	const media = join(root, "media");
 	const dataDir = join(root, "data");

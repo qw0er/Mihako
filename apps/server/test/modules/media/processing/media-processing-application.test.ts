@@ -5,7 +5,7 @@ import {
 	type MediaProcessingPlan,
 	parseMediaInfo,
 	unknownMediaCapabilities,
-} from "@anishelf/media-tools";
+} from "@mihako/media-tools";
 import pino from "pino";
 import { afterEach, expect, test, vi } from "vitest";
 import { MediaInspectionApplication } from "../../../../src/modules/media/inspection/application.js";
@@ -20,7 +20,7 @@ afterEach(async () => {
 	await Promise.all(cleanup.splice(0).map((fn) => fn()));
 });
 async function fixture(block = false) {
-	const root = await mkdtemp(join(tmpdir(), "anishelf-processing-app-"));
+	const root = await mkdtemp(join(tmpdir(), "mihako-processing-app-"));
 	await writeFile(join(root, "source.mp4"), "source");
 	const index = new LibraryIndex();
 	const library = createLibraryModule({

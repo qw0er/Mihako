@@ -50,7 +50,7 @@ const target: AcquisitionTarget = {
 };
 async function fixture(manifestPreview?: Pick<ManifestPreview, "preview">) {
 	const directory = await mkdtemp(
-		join(tmpdir(), "anishelf-subscription-search-"),
+		join(tmpdir(), "mihako-subscription-search-"),
 	);
 	cleanup.push(() => rm(directory, { recursive: true, force: true }));
 	const db = ApplicationDatabase.openMemory();

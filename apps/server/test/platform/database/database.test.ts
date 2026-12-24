@@ -26,7 +26,7 @@ const identity = {
 	sourceVersion: "v1",
 };
 beforeEach(async () => {
-	directory = await mkdtemp(join(tmpdir(), "anishelf-db-"));
+	directory = await mkdtemp(join(tmpdir(), "mihako-db-"));
 	database = ApplicationDatabase.open(directory);
 });
 afterEach(async () => {
@@ -134,7 +134,7 @@ it("replaces active candidates in disposable cache and prunes expired durable re
 		createdAt: now,
 	});
 
-	const raw = new Database(join(directory, "anishelf.sqlite"));
+	const raw = new Database(join(directory, "mihako.sqlite"));
 	try {
 		expect(
 			raw
@@ -164,7 +164,7 @@ it.each([
 	"UPDATE __drizzle_migrations SET created_at = 42",
 ])("rejects a mismatched ledger before writing (%s)", (statement) => {
 	database.close();
-	const path = join(directory, "anishelf.sqlite");
+	const path = join(directory, "mihako.sqlite");
 	const raw = new Database(path);
 	try {
 		expect(raw.pragma("user_version", { simple: true })).toBe(2);
@@ -182,7 +182,7 @@ it.each([
 
 it("keeps pending reviews unassigned and timestamps decisions in the repository", () => {
 	const source = database.playback.registerSource(identity, 1);
-	const raw = new Database(join(directory, "anishelf.sqlite"));
+	const raw = new Database(join(directory, "mihako.sqlite"));
 	try {
 		raw
 			.prepare(
@@ -249,7 +249,7 @@ describe("playback persistence", () => {
 		expect(replaced.id).not.toBe(source.id);
 		expect(otherRoot.id).not.toBe(source.id);
 		expect(database.playback.get(replaced.id)).toBeUndefined();
-		const raw = new Database(join(directory, "anishelf.sqlite"));
+		const raw = new Database(join(directory, "mihako.sqlite"));
 		try {
 			expect(
 				raw.prepare("SELECT count(*) AS count FROM __drizzle_migrations").get(),
@@ -423,7 +423,7 @@ describe("playback persistence", () => {
 		expect(database.playback.get(source.id)?.lastSequence).toBe(0);
 		database.playback.save({ ...update, positionMs: 200 });
 		expect(database.playback.get(source.id)?.positionMs).toBe(100);
-		const raw = new Database(join(directory, "anishelf.sqlite"));
+		const raw = new Database(join(directory, "mihako.sqlite"));
 		try {
 			raw.pragma("foreign_keys = ON");
 			expect(() =>
@@ -446,7 +446,7 @@ describe("playback persistence", () => {
 		await import("node:fs/promises").then(({ mkdir }) =>
 			mkdir(brokenDirectory),
 		);
-		const path = join(brokenDirectory, "anishelf.sqlite");
+		const path = join(brokenDirectory, "mihako.sqlite");
 		const content = Buffer.from("not a sqlite database");
 		await writeFile(path, content);
 		expect(() => ApplicationDatabase.open(brokenDirectory)).toThrow();

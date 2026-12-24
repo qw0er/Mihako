@@ -1,4 +1,4 @@
-import { ChangePasswordRequestSchema } from "@anishelf/contracts/schemas/authentication";
+import { ChangePasswordRequestSchema } from "@mihako/contracts/schemas/authentication";
 import type { FastifyRequest } from "fastify";
 import { DomainError } from "../../../../shared/errors.js";
 import type { HttpInstance } from "../../../../transport/instance.js";

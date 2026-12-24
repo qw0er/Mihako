@@ -1,10 +1,10 @@
-import type { MediaProcessingPlan } from "@anishelf/media-tools";
-import { canMux } from "@anishelf/media-tools/acceptance-policy";
-import { filterName } from "@anishelf/media-tools/encoding-policy";
+import type { MediaProcessingPlan } from "@mihako/media-tools";
+import { canMux } from "@mihako/media-tools/acceptance-policy";
+import { filterName } from "@mihako/media-tools/encoding-policy";
 import {
 	matchesAudioTarget,
 	matchesVideoTarget,
-} from "@anishelf/media-tools/stream-copy-policy";
+} from "@mihako/media-tools/stream-copy-policy";
 import { fingerprint } from "../../../../../shared/fingerprint.js";
 import { type DeepReadonly, freeze } from "../../../../../shared/policy.js";
 import type { TranscodeProfile } from "../../../../system/public.js";

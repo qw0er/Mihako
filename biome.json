@@ -54,8 +54,8 @@
 							"options": {
 								"patterns": [
 									{
-										"group": ["@anishelf/backend", "@anishelf/backend/**"],
-										"message": "Use @anishelf/contracts for the shared protocol."
+										"group": ["@mihako/backend", "@mihako/backend/**"],
+										"message": "Use @mihako/contracts for the shared protocol."
 									}
 								]
 							}

@@ -1,4 +1,4 @@
-import type { MediaExecutionProgress } from "@anishelf/media-tools";
+import type { MediaExecutionProgress } from "@mihako/media-tools";
 import type {
 	PreparationFailureReason,
 	PreparationState,

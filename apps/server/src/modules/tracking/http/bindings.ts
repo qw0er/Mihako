@@ -1,7 +1,7 @@
 import {
 	TrackingBindingInspectionSchema,
 	TrackingBindingSaveSchema,
-} from "@anishelf/contracts/schemas/tracking-binding";
+} from "@mihako/contracts/schemas/tracking-binding";
 import { Type } from "typebox";
 import type { HttpInstance } from "../../../transport/instance.js";
 import type { TrackingBindingsApi } from "../public.js";

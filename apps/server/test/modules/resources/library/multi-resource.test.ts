@@ -10,7 +10,7 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
-import { parseMediaInfo } from "@anishelf/media-tools";
+import { parseMediaInfo } from "@mihako/media-tools";
 import pino from "pino";
 import { afterEach, expect, test, vi } from "vitest";
 import { ApplicationDatabase } from "../../../../src/app/bootstrap/database.js";
@@ -33,7 +33,7 @@ afterEach(async () => {
 });
 async function fixture() {
 	const base = await realpath(
-		await mkdtemp(join(tmpdir(), "anishelf-multi-root-")),
+		await mkdtemp(join(tmpdir(), "mihako-multi-root-")),
 	);
 	cleanup.push(() => rm(base, { recursive: true, force: true }));
 	const roots = [join(base, "disk-a", "media"), join(base, "disk-b", "media")];
@@ -44,7 +44,7 @@ async function fixture() {
 	}
 	const dataDir = join(base, "data");
 	const configuration = await ConfigurationService.load({
-		ANISHELF_DATA_DIR: dataDir,
+		MIHAKO_DATA_DIR: dataDir,
 	});
 	await configuration.update({ resourceRoots: roots });
 	const records: Record<string, unknown>[] = [];
@@ -374,8 +374,8 @@ test("plural startup initialization validates all paths and preserves existing s
 	const f = await fixture();
 	const dataDir = join(f.base, "fresh-data");
 	const service = await ConfigurationService.load({
-		ANISHELF_DATA_DIR: dataDir,
-		ANISHELF_INITIAL_RESOURCE_ROOTS: f.roots.join(delimiter),
+		MIHAKO_DATA_DIR: dataDir,
+		MIHAKO_INITIAL_RESOURCE_ROOTS: f.roots.join(delimiter),
 	});
 	expect(service.settings.resourceRoots).toEqual(f.roots);
 	expect(
@@ -383,14 +383,14 @@ test("plural startup initialization validates all paths and preserves existing s
 			.resourceRoots,
 	).toEqual(f.roots);
 	const reloaded = await ConfigurationService.load({
-		ANISHELF_DATA_DIR: dataDir,
-		ANISHELF_INITIAL_RESOURCE_ROOTS: join(f.base, "missing"),
+		MIHAKO_DATA_DIR: dataDir,
+		MIHAKO_INITIAL_RESOURCE_ROOTS: join(f.base, "missing"),
 	});
 	expect(reloaded.settings.resourceRoots).toEqual(f.roots);
 	await expect(
 		ConfigurationService.load({
-			ANISHELF_DATA_DIR: join(f.base, "invalid-data"),
-			ANISHELF_INITIAL_RESOURCE_ROOTS: [
+			MIHAKO_DATA_DIR: join(f.base, "invalid-data"),
+			MIHAKO_INITIAL_RESOURCE_ROOTS: [
 				f.roots[0],
 				join(f.roots[0] as string, "nested"),
 			].join(delimiter),

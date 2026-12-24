@@ -16,7 +16,7 @@ Media contains `inspection`, `preparation/planning`, `preparation/execution`,
 never queries browser capabilities or decides whether a file needs preparation.
 Execution remains a private preparation collaborator. Artifacts owns publication,
 reader leases and deletion; tasks retain the source/plan provenance needed to validate
-those files. `@anishelf/media-tools` owns FFmpeg and FFprobe discovery, capability
+those files. `@mihako/media-tools` owns FFmpeg and FFprobe discovery, capability
 inspection and process execution. Existing queue, recovery and free-space
 safeguards are retained.
 
@@ -36,7 +36,7 @@ unverified original trial. Access/version failures still prevent delivery.
 
 Each completed asset describes actual inspected bytes, independent of current
 profile settings. Output audio positions map back to source stream indices.
-The player reports the loaded file's stream index. Anishelf uses the asset's
+The player reports the loaded file's stream index. Mihako uses the asset's
 audio inventory to map that index back to the source and to distinguish tracks
 with the same language. An explicit silent selection is stored as `audio=none`.
 Version links remain source/version-bound.
@@ -48,7 +48,7 @@ its own inventory when opened, and users explicitly choose newly prepared copies
 
 ## Frontend lifecycle
 
-Anishelf opens a progress session and resolves the selected asset before starting
+Mihako opens a progress session and resolves the selected asset before starting
 the player. It maps the last source position to the asset clock and passes it as
 `initialPositionMs`. Autoplay and progress saving wait for a successful
 `initialPositionResult` in the active player session's `onReady` event. A failed restore
@@ -60,7 +60,7 @@ The player uses the application's interface language. Its settings menu shows me
 information and its seek bar shows estimated buffered data. Playback speed and
 subtitle preferences are saved on the current client. The last chosen subtitle is
 matched by track identity on the same asset revision and by language on other
-files. Anishelf continues to select audio by the source stream index in the
+files. Mihako continues to select audio by the source stream index in the
 playback selection and maps it to the selected asset's exact stream.
 
 Normal-play evidence is sampled independently of network saves. Pauses, buffering,
@@ -100,7 +100,7 @@ reader with the same media credentials. The player caches the result for the
 current session. JASSUB failures leave the selected ASS/SSA track available
 through the player's basic subtitle renderer.
 
-Anishelf discovers matching text and bitmap sidecars through the version-bound
+Mihako discovers matching text and bitmap sidecars through the version-bound
 subtitle API. These include SRT, WebVTT, ASS, SSA, PGS, VobSub, MKS and DVB-SUB. It passes each complete file as a Blob and applies
 the asset's media origin minus the source origin as the subtitle offset. A
 failed or timed-out sidecar read leaves the other tracks available.
@@ -139,7 +139,7 @@ authentication.
 
 The player package reports HEVC Main 10 with AAC in Matroska verified in Chrome
 and packaged Electron. Player-level tests also exercised styled ASS with attached
-fonts, timed text sidecars and embedded PGS. Full Anishelf validation in the
+fonts, timed text sidecars and embedded PGS. Full Mihako validation in the
 packaged desktop client, including authenticated HTTP range seeks, remains pending.
 
 Exercise real files in both clients when validating release builds. Cover

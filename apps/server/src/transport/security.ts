@@ -1,7 +1,4 @@
-import {
-	desktopOrigin,
-	developmentDefaults,
-} from "@anishelf/contracts/defaults";
+import { desktopOrigin, developmentDefaults } from "@mihako/contracts/defaults";
 import type { FastifyRequest } from "fastify";
 import ipaddr from "ipaddr.js";
 import type { DeploymentConfig } from "../modules/system/public.js";
@@ -39,7 +36,7 @@ function checkRequestHost(
 	) {
 		request.log.warn(
 			{ event: "http.host_rejected" },
-			"Request hostname is not in ANISHELF_ALLOWED_HOSTS.",
+			"Request hostname is not in MIHAKO_ALLOWED_HOSTS.",
 		);
 		throw new DomainError("NETWORK_HOST_REJECTED", "Hostname is not allowed.");
 	}

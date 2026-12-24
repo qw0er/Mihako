@@ -7,7 +7,7 @@ import { loadClientBuild } from "../../scripts/client-build.mts";
 export default defineConfig(({ command }) => ({
 	base: command === "serve" ? "/" : "./",
 	define: {
-		__ANISHELF_BUILD__: JSON.stringify(loadClientBuild(import.meta.url)),
+		__MIHAKO_BUILD__: JSON.stringify(loadClientBuild(import.meta.url)),
 	},
 	plugins: [
 		react(),

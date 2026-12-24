@@ -5,8 +5,8 @@ import {
 	type ServerResponse,
 } from "node:http";
 import { pipeline } from "node:stream/promises";
-import { desktopOrigin } from "@anishelf/contracts/defaults";
-import { byteRange } from "@anishelf/contracts/media";
+import { desktopOrigin } from "@mihako/contracts/defaults";
+import { byteRange } from "@mihako/contracts/media";
 import type { CacheFile } from "./store.js";
 
 interface CacheStream {

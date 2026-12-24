@@ -6,13 +6,13 @@ const root = new URL("../", import.meta.url);
 const { version } = JSON.parse(
 	readFileSync(new URL("package.json", root), "utf8"),
 );
-const tag = process.env.ANISHELF_BUILD_TAG || "";
+const tag = process.env.MIHAKO_BUILD_TAG || "";
 if (tag && tag !== `v${version}`) {
 	throw new Error(
 		`Release tag ${tag} does not match package version ${version}.`,
 	);
 }
-let commit = process.env.ANISHELF_BUILD_COMMIT || null;
+let commit = process.env.MIHAKO_BUILD_COMMIT || null;
 if (!commit) {
 	try {
 		commit = execFileSync("git", ["rev-parse", "HEAD"], {
@@ -29,7 +29,7 @@ const channel = tag
 	? version.includes("-")
 		? "prerelease"
 		: "stable"
-	: process.env.ANISHELF_BUILD_CHANNEL || "development";
+	: process.env.MIHAKO_BUILD_CHANNEL || "development";
 if (
 	!["stable", "prerelease", "testing", "development"].includes(channel) ||
 	(!tag && channel === "stable")
@@ -42,7 +42,7 @@ function resolveBuildTime(raw) {
 	if (!raw) return Date.now();
 	const parsed = /^\d+$/.test(raw) ? Number(raw) : Date.parse(raw);
 	if (!Number.isSafeInteger(parsed) || parsed < 0) {
-		throw new Error(`Invalid ANISHELF_BUILD_TIME: ${raw}`);
+		throw new Error(`Invalid MIHAKO_BUILD_TIME: ${raw}`);
 	}
 	return parsed;
 }
@@ -50,7 +50,7 @@ const info = {
 	version,
 	commit,
 	channel,
-	builtAt: resolveBuildTime(process.env.ANISHELF_BUILD_TIME?.trim()),
+	builtAt: resolveBuildTime(process.env.MIHAKO_BUILD_TIME?.trim()),
 };
 const workspaces =
 	process.argv[2] === "apps/desktop"

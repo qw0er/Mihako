@@ -132,7 +132,7 @@ test("connection probes serialize and preserve normalized failure codes", async 
 });
 
 test("TorrentClients starts and shuts down without Downloads or any database", async () => {
-	const dataDir = await mkdtemp(join(tmpdir(), "anishelf-torrent-clients-"));
+	const dataDir = await mkdtemp(join(tmpdir(), "mihako-torrent-clients-"));
 	cleanup.push(() => rm(dataDir, { recursive: true, force: true }));
 	const client = engine();
 	const logs: string[] = [];

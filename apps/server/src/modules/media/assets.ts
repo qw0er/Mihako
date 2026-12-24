@@ -1,4 +1,4 @@
-import type { MediaTimeline } from "@anishelf/contracts/media";
+import type { MediaTimeline } from "@mihako/contracts/media";
 import type {
 	MediaAudioDescription,
 	MediaVideoDescription,

@@ -8,7 +8,7 @@ import {
 	type MediaProcessingOptions,
 	type MediaProcessingPlan,
 	MediaTools,
-} from "@anishelf/media-tools";
+} from "@mihako/media-tools";
 import pino from "pino";
 import { expect, test } from "vitest";
 import { MediaInspectionApplication } from "../../../../src/modules/media/inspection/application.js";
@@ -48,7 +48,7 @@ test("real two-audio FFmpeg completes all four processing branches, preserves tr
 	}
 	const ffmpeg = ffmpegStatus.path;
 	const ffprobe = ffprobeStatus.path;
-	const root = await mkdtemp(join(tmpdir(), "anishelf-real-execution-"));
+	const root = await mkdtemp(join(tmpdir(), "mihako-real-execution-"));
 	const sourcePath = join(root, "短样本 $(literal).mkv");
 	let library: ReturnType<typeof createLibraryModule> | undefined;
 	let inspection: MediaInspectionApplication | undefined;

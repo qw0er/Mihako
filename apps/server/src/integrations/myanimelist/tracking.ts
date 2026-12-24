@@ -1,5 +1,5 @@
-import { workKey, workReference } from "@anishelf/contracts/references";
-import { cloudTrackingCapabilities } from "@anishelf/contracts/tracking";
+import { workKey, workReference } from "@mihako/contracts/references";
+import { cloudTrackingCapabilities } from "@mihako/contracts/tracking";
 import { type Static, type TSchema, Type } from "typebox";
 import { Check } from "typebox/value";
 import {

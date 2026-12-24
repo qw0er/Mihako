@@ -9,7 +9,7 @@ import {
 	proposeMapping,
 	rankCandidates,
 	type WorkCandidate,
-} from "@anishelf/anime-identification";
+} from "@mihako/anime-identification";
 import { DomainError } from "../../../shared/errors.js";
 import type { SourceIdentity } from "../../resources/public.js";
 import { identificationWorkflowDefaults as policy } from "../defaults.js";

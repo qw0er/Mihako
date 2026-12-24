@@ -1,4 +1,4 @@
-import { romanSeasonEvidence } from "@anishelf/anime-identification";
+import { romanSeasonEvidence } from "@mihako/anime-identification";
 import type { MetadataTitle, WorkDetails, WorkSummary } from "./model.js";
 
 export type NameDecision = {

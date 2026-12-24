@@ -24,7 +24,7 @@ afterEach(async () => {
 const hash = "a".repeat(40);
 
 test("RSS reloads validators and retains entries that rolled off upstream after cache clearing", async () => {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-rss-storage-"));
+	const directory = await mkdtemp(join(tmpdir(), "mihako-rss-storage-"));
 	cleanup.push(() => rm(directory, { recursive: true, force: true }));
 	const dataDir = join(directory, "data");
 	const cacheDir = join(directory, "cache");
@@ -111,7 +111,7 @@ test("RSS reloads validators and retains entries that rolled off upstream after 
 });
 
 async function fixture() {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-source-boundary-"));
+	const directory = await mkdtemp(join(tmpdir(), "mihako-source-boundary-"));
 	cleanup.push(() => rm(directory, { recursive: true, force: true }));
 	const database = ApplicationDatabase.openMemory();
 	cleanup.push(async () => database.close());

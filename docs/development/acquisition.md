@@ -111,7 +111,7 @@ Downloads verifies isolation from the destination and Resources roots.
 
 A submission carries the durable intent ID as `ownerKey`. Each adapter must persist
 and verify this identity; matching a torrent hash alone never proves ownership.
-qBittorrent translates it to category `anishelf` plus tag `anishelf-<intent-id>`.
+qBittorrent translates it to category `mihako` plus tag `mihako-<intent-id>`.
 Foreign categories, missing tags and multiple distinct ownership tags return null.
 An adapter without durable ownership or isolated staging support must fail safely,
 rather than claim those guarantees. Existing qBittorrent tasks keep their markers.
@@ -250,7 +250,7 @@ Activity exposes status/recovery; qBittorrent owns transfer controls and deletio
 ## Bundled Jackett initialization
 
 Bundled Jackett starts after a one-shot initializer. Only an empty config volume
-receives `/config/.anishelf-bootstrap.json` authorizing first-run Nyaa.si setup.
+receives `/config/.mihako-bootstrap.json` authorizing first-run Nyaa.si setup.
 Backend reads this marker beside the native `Jackett/ServerConfig.json`; observing
 a missing native file does not grant initialization permission. Backend can start
 before or after Jackett without changing the decision. Existing volumes without

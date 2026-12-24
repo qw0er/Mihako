@@ -11,18 +11,18 @@ import {
 
 let fixture: string;
 beforeEach(async () => {
-	fixture = await mkdtemp(join(tmpdir(), "anishelf-config-"));
+	fixture = await mkdtemp(join(tmpdir(), "mihako-config-"));
 });
 
 test.each([
-	["0::/system.slice/anishelf.service\n", true],
-	["0::/system.slice/anishelf.service/worker\n", true],
+	["0::/system.slice/mihako.service\n", true],
+	["0::/system.slice/mihako.service/worker\n", true],
 	[
-		"0::/user.slice/user-1000.slice/user@1000.service/app.slice/anishelf.service\n",
+		"0::/user.slice/user-1000.slice/user@1000.service/app.slice/mihako.service\n",
 		false,
 	],
 	[
-		"0::/system.slice/user.slice/user@1000.service/app.slice/anishelf.service\n",
+		"0::/system.slice/user.slice/user@1000.service/app.slice/mihako.service\n",
 		false,
 	],
 	["0::/", false],
@@ -35,16 +35,16 @@ afterEach(async () => {
 
 test("starts with defaults without application environment variables", () => {
 	const cacheDir = userCacheDir(
-		process.platform === "win32" ? "anishelf-cache" : "anishelf",
+		process.platform === "win32" ? "mihako-cache" : "mihako",
 		false,
 	);
 	expect(parseDeploymentConfig({})).toEqual({
 		host: "127.0.0.1",
 		port: 3000,
 		allowedHosts: [],
-		dataDir: userDataDir("anishelf", false),
+		dataDir: userDataDir("mihako", false),
 		cacheDir,
-		preparedMediaDir: join(userDataDir("anishelf", false), "prepared-media"),
+		preparedMediaDir: join(userDataDir("mihako", false), "prepared-media"),
 		processingDir: join(cacheDir, "media-processing"),
 		artworkDir: join(cacheDir, "metadata-artwork"),
 		logging: { level: "info", destination: "stdout" },
@@ -54,8 +54,7 @@ test("starts with defaults without application environment variables", () => {
 
 test("allows an explicit data directory to override the platform default", () => {
 	expect(
-		parseDeploymentConfig({ ANISHELF_DATA_DIR: join(fixture, "custom") })
-			.dataDir,
+		parseDeploymentConfig({ MIHAKO_DATA_DIR: join(fixture, "custom") }).dataDir,
 	).toBe(join(fixture, "custom"));
 });
 
@@ -65,7 +64,7 @@ test.each([
 	["http://anime.example.com:8080", "http://anime.example.com:8080"],
 ])("normalizes public origin %s", (value, expected) => {
 	expect(
-		parseDeploymentConfig({ ANISHELF_PUBLIC_ORIGIN: value }).publicOrigin,
+		parseDeploymentConfig({ MIHAKO_PUBLIC_ORIGIN: value }).publicOrigin,
 	).toBe(expected);
 });
 
@@ -80,72 +79,72 @@ test.each([
 	" https://anime.example.com",
 	"https://anime.example.com:99999",
 ])("rejects invalid public origin %s", (value) => {
-	expect(() =>
-		parseDeploymentConfig({ ANISHELF_PUBLIC_ORIGIN: value }),
-	).toThrow("ANISHELF_PUBLIC_ORIGIN");
+	expect(() => parseDeploymentConfig({ MIHAKO_PUBLIC_ORIGIN: value })).toThrow(
+		"MIHAKO_PUBLIC_ORIGIN",
+	);
 });
 
 test("supports IPv6 loopback, port boundaries and file logging", () => {
 	const config = parseDeploymentConfig({
-		ANISHELF_HOST: "::1",
-		ANISHELF_PORT: "65535",
-		ANISHELF_LOG_LEVEL: "debug",
-		ANISHELF_LOG_DESTINATION: "file",
-		ANISHELF_LOG_PATH: join(fixture, "anishelf.log"),
+		MIHAKO_HOST: "::1",
+		MIHAKO_PORT: "65535",
+		MIHAKO_LOG_LEVEL: "debug",
+		MIHAKO_LOG_DESTINATION: "file",
+		MIHAKO_LOG_PATH: join(fixture, "mihako.log"),
 	});
 	expect(config.host).toBe("::1");
 	expect(config.port).toBe(65535);
 	expect(config.logging).toEqual({
 		level: "debug",
 		destination: "file",
-		path: join(fixture, "anishelf.log"),
+		path: join(fixture, "mihako.log"),
 		rotation: { maxSizeBytes: 10485760, maxFiles: 7, interval: "1d" },
 	});
-	expect(parseDeploymentConfig({ ANISHELF_PORT: "1" }).port).toBe(1);
+	expect(parseDeploymentConfig({ MIHAKO_PORT: "1" }).port).toBe(1);
 });
 
 test.each([
-	["ANISHELF_HOST", "127.invalid"],
-	["ANISHELF_HOST", ""],
-	["ANISHELF_PORT", "0"],
-	["ANISHELF_PORT", "65536"],
-	["ANISHELF_PORT", "3000.5"],
-	["ANISHELF_PORT", "3e3"],
-	["ANISHELF_PORT", "0xbb8"],
-	["ANISHELF_PORT", "3000abc"],
-	["ANISHELF_PORT", " 3000 "],
-	["ANISHELF_PORT", ""],
-	["ANISHELF_FRONTEND_DIR", "relative"],
-	["ANISHELF_FRONTEND_DIR", ""],
-	["ANISHELF_FRONTEND_DIR", "/tmp/\0"],
-	["ANISHELF_DATA_DIR", "relative"],
-	["ANISHELF_DATA_DIR", ""],
-	["ANISHELF_DATA_DIR", "/tmp/\0"],
-	["ANISHELF_INITIAL_RESOURCE_ROOTS", "relative"],
-	["ANISHELF_INITIAL_RESOURCE_ROOTS", ""],
-	["ANISHELF_INITIAL_RESOURCE_ROOTS", "/tmp/\0"],
-	["ANISHELF_LOG_LEVEL", "verbose"],
-	["ANISHELF_LOG_LEVEL", ""],
-	["ANISHELF_LOG_DESTINATION", "stderr"],
-	["ANISHELF_LOG_DESTINATION", ""],
-	["ANISHELF_LOG_PATH", "/tmp/log"],
-	["ANISHELF_FFMPEG_PATH", ""],
-	["ANISHELF_FFMPEG_PATH", "relative/ffmpeg"],
-	["ANISHELF_FFPROBE_PATH", "/tmp/\0"],
-	["ANISHELF_FFPROBE_PATH", "ffprobe"],
+	["MIHAKO_HOST", "127.invalid"],
+	["MIHAKO_HOST", ""],
+	["MIHAKO_PORT", "0"],
+	["MIHAKO_PORT", "65536"],
+	["MIHAKO_PORT", "3000.5"],
+	["MIHAKO_PORT", "3e3"],
+	["MIHAKO_PORT", "0xbb8"],
+	["MIHAKO_PORT", "3000abc"],
+	["MIHAKO_PORT", " 3000 "],
+	["MIHAKO_PORT", ""],
+	["MIHAKO_FRONTEND_DIR", "relative"],
+	["MIHAKO_FRONTEND_DIR", ""],
+	["MIHAKO_FRONTEND_DIR", "/tmp/\0"],
+	["MIHAKO_DATA_DIR", "relative"],
+	["MIHAKO_DATA_DIR", ""],
+	["MIHAKO_DATA_DIR", "/tmp/\0"],
+	["MIHAKO_INITIAL_RESOURCE_ROOTS", "relative"],
+	["MIHAKO_INITIAL_RESOURCE_ROOTS", ""],
+	["MIHAKO_INITIAL_RESOURCE_ROOTS", "/tmp/\0"],
+	["MIHAKO_LOG_LEVEL", "verbose"],
+	["MIHAKO_LOG_LEVEL", ""],
+	["MIHAKO_LOG_DESTINATION", "stderr"],
+	["MIHAKO_LOG_DESTINATION", ""],
+	["MIHAKO_LOG_PATH", "/tmp/log"],
+	["MIHAKO_FFMPEG_PATH", ""],
+	["MIHAKO_FFMPEG_PATH", "relative/ffmpeg"],
+	["MIHAKO_FFPROBE_PATH", "/tmp/\0"],
+	["MIHAKO_FFPROBE_PATH", "ffprobe"],
 ])("rejects invalid %s=%s", (name, value) => {
 	expect(() => parseDeploymentConfig({ [name]: value })).toThrow(name);
 });
 
 test.each(["", "relative.log", "/tmp/\0"])(
 	"rejects invalid file log path %s",
-	(ANISHELF_LOG_PATH) => {
+	(MIHAKO_LOG_PATH) => {
 		expect(() =>
 			parseDeploymentConfig({
-				ANISHELF_LOG_DESTINATION: "file",
-				ANISHELF_LOG_PATH,
+				MIHAKO_LOG_DESTINATION: "file",
+				MIHAKO_LOG_PATH,
 			}),
-		).toThrow("ANISHELF_LOG_PATH");
+		).toThrow("MIHAKO_LOG_PATH");
 	},
 );
 
@@ -153,22 +152,22 @@ test.each(["file", "both"])(
 	"uses the platform log directory for %s when no path is set",
 	(destination) => {
 		expect(
-			parseDeploymentConfig({ ANISHELF_LOG_DESTINATION: destination }).logging,
+			parseDeploymentConfig({ MIHAKO_LOG_DESTINATION: destination }).logging,
 		).toMatchObject({
 			destination,
-			path: join(userLogDir("anishelf", false), "anishelf.log"),
+			path: join(userLogDir("mihako", false), "mihako.log"),
 		});
 	},
 );
 
 test("reports how to migrate the removed TOML entry point without reading it", async () => {
 	await expect(
-		loadDeploymentConfig({ ANISHELF_CONFIG: join(fixture, "missing.toml") }),
-	).rejects.toThrow("Set ANISHELF_DATA_DIR to your existing data directory");
+		loadDeploymentConfig({ MIHAKO_CONFIG: join(fixture, "missing.toml") }),
+	).rejects.toThrow("Set MIHAKO_DATA_DIR to your existing data directory");
 });
 
 test("creates the configured data directory and retains existing settings", async () => {
-	const env = { ANISHELF_DATA_DIR: join(fixture, "data") };
+	const env = { MIHAKO_DATA_DIR: join(fixture, "data") };
 	const config = await loadDeploymentConfig(env);
 	expect((await stat(config.dataDir)).isDirectory()).toBe(true);
 	await writeFile(
@@ -187,19 +186,19 @@ test("creates the configured data directory and retains existing settings", asyn
 });
 
 test("rejects a dataDir occupied by a file", async () => {
-	const ANISHELF_DATA_DIR = join(fixture, "data");
-	await writeFile(ANISHELF_DATA_DIR, "occupied");
-	await expect(loadDeploymentConfig({ ANISHELF_DATA_DIR })).rejects.toThrow(
+	const MIHAKO_DATA_DIR = join(fixture, "data");
+	await writeFile(MIHAKO_DATA_DIR, "occupied");
+	await expect(loadDeploymentConfig({ MIHAKO_DATA_DIR })).rejects.toThrow(
 		"Cannot prepare writable dataDir",
 	);
 });
 
 test("validation fails before creating the dynamic directory", async () => {
-	const ANISHELF_DATA_DIR = join(fixture, "data");
+	const MIHAKO_DATA_DIR = join(fixture, "data");
 	await expect(
-		loadDeploymentConfig({ ANISHELF_DATA_DIR, ANISHELF_PORT: "0" }),
-	).rejects.toThrow("ANISHELF_PORT");
-	await expect(stat(ANISHELF_DATA_DIR)).rejects.toMatchObject({
+		loadDeploymentConfig({ MIHAKO_DATA_DIR, MIHAKO_PORT: "0" }),
+	).rejects.toThrow("MIHAKO_PORT");
+	await expect(stat(MIHAKO_DATA_DIR)).rejects.toMatchObject({
 		code: "ENOENT",
 	});
 });
@@ -207,7 +206,7 @@ test("validation fails before creating the dynamic directory", async () => {
 test.skipIf(process.getuid?.() === 0 || process.platform === "win32")(
 	"rejects unwritable data directories",
 	async () => {
-		const env = { ANISHELF_DATA_DIR: join(fixture, "data") };
+		const env = { MIHAKO_DATA_DIR: join(fixture, "data") };
 		const config = await loadDeploymentConfig(env);
 		await chmod(config.dataDir, 0o500);
 		try {
@@ -224,7 +223,7 @@ test("frontend hosting is opt-in through an absolute directory", () => {
 	expect(parseDeploymentConfig({}).frontendDir).toBeUndefined();
 	const frontendDir = join(fixture, "web");
 	expect(
-		parseDeploymentConfig({ ANISHELF_FRONTEND_DIR: frontendDir }).frontendDir,
+		parseDeploymentConfig({ MIHAKO_FRONTEND_DIR: frontendDir }).frontendDir,
 	).toBe(frontendDir);
 });
 
@@ -232,7 +231,7 @@ test("parses an optional initial resource root without filesystem effects", () =
 	const root = join(fixture, "not-created");
 	expect(parseDeploymentConfig({}).initialResourceRoots).toBeUndefined();
 	expect(
-		parseDeploymentConfig({ ANISHELF_INITIAL_RESOURCE_ROOTS: root })
+		parseDeploymentConfig({ MIHAKO_INITIAL_RESOURCE_ROOTS: root })
 			.initialResourceRoots,
 	).toEqual([root]);
 });
@@ -240,38 +239,38 @@ test("parses an optional initial resource root without filesystem effects", () =
 test("supports both output and explicit rotation limits", () => {
 	expect(
 		parseDeploymentConfig({
-			ANISHELF_LOG_DESTINATION: "both",
-			ANISHELF_LOG_PATH: join(tmpdir(), "anishelf.log"),
-			ANISHELF_LOG_MAX_SIZE_BYTES: "1024",
-			ANISHELF_LOG_MAX_FILES: "3",
-			ANISHELF_LOG_ROTATE_INTERVAL: "1h",
+			MIHAKO_LOG_DESTINATION: "both",
+			MIHAKO_LOG_PATH: join(tmpdir(), "mihako.log"),
+			MIHAKO_LOG_MAX_SIZE_BYTES: "1024",
+			MIHAKO_LOG_MAX_FILES: "3",
+			MIHAKO_LOG_ROTATE_INTERVAL: "1h",
 		}).logging,
 	).toEqual({
 		level: "info",
 		destination: "both",
-		path: join(tmpdir(), "anishelf.log"),
+		path: join(tmpdir(), "mihako.log"),
 		rotation: { maxSizeBytes: 1024, maxFiles: 3, interval: "1h" },
 	});
 });
 test.each([
-	["ANISHELF_LOG_MAX_SIZE_BYTES", "0"],
-	["ANISHELF_LOG_MAX_SIZE_BYTES", "9007199254740992"],
-	["ANISHELF_LOG_MAX_FILES", "-1"],
-	["ANISHELF_LOG_MAX_FILES", "1.5"],
-	["ANISHELF_LOG_ROTATE_INTERVAL", "weekly"],
+	["MIHAKO_LOG_MAX_SIZE_BYTES", "0"],
+	["MIHAKO_LOG_MAX_SIZE_BYTES", "9007199254740992"],
+	["MIHAKO_LOG_MAX_FILES", "-1"],
+	["MIHAKO_LOG_MAX_FILES", "1.5"],
+	["MIHAKO_LOG_ROTATE_INTERVAL", "weekly"],
 ])("rejects invalid rotation option %s", (name, value) => {
 	expect(() =>
 		parseDeploymentConfig({
-			ANISHELF_LOG_DESTINATION: "both",
-			ANISHELF_LOG_PATH: join(tmpdir(), "log"),
+			MIHAKO_LOG_DESTINATION: "both",
+			MIHAKO_LOG_PATH: join(tmpdir(), "log"),
 			[name]: value,
 		}),
 	).toThrow(name);
 });
 test.each([
-	"ANISHELF_LOG_MAX_SIZE_BYTES",
-	"ANISHELF_LOG_MAX_FILES",
-	"ANISHELF_LOG_ROTATE_INTERVAL",
+	"MIHAKO_LOG_MAX_SIZE_BYTES",
+	"MIHAKO_LOG_MAX_FILES",
+	"MIHAKO_LOG_ROTATE_INTERVAL",
 ])("rejects file-only option %s with stdout", (name) => {
 	expect(() => parseDeploymentConfig({ [name]: "1" })).toThrow(name);
 });
@@ -279,18 +278,18 @@ test.each([
 test.each(["0.0.0.0", "192.168.1.2", "::"])(
 	"accepts listener IP %s",
 	(host) => {
-		expect(parseDeploymentConfig({ ANISHELF_HOST: host }).host).toBe(host);
+		expect(parseDeploymentConfig({ MIHAKO_HOST: host }).host).toBe(host);
 	},
 );
 
 test("blank downloader deployment addresses stay unset and API hints are normalized", () => {
 	const config = parseDeploymentConfig({
-		ANISHELF_QBITTORRENT_API_URL: " ",
+		MIHAKO_QBITTORRENT_API_URL: " ",
 	});
 	expect(config.qbittorrentApiUrl).toBeUndefined();
 	expect(
 		parseDeploymentConfig({
-			ANISHELF_QBITTORRENT_API_URL: " http://qbittorrent:8080 ",
+			MIHAKO_QBITTORRENT_API_URL: " http://qbittorrent:8080 ",
 		}).qbittorrentApiUrl,
 	).toBe("http://qbittorrent:8080/");
 });
@@ -304,9 +303,9 @@ test.each([
 	"http://example.com/\\unsafe",
 ])("rejects unsafe API address hints without echoing input (%s)", (value) => {
 	expect(() =>
-		parseDeploymentConfig({ ANISHELF_QBITTORRENT_API_URL: value }),
+		parseDeploymentConfig({ MIHAKO_QBITTORRENT_API_URL: value }),
 	).toThrow(
-		"ANISHELF_QBITTORRENT_API_URL must be an absolute HTTP(S) URL without credentials, query or fragment.",
+		"MIHAKO_QBITTORRENT_API_URL must be an absolute HTTP(S) URL without credentials, query or fragment.",
 	);
 });
 
@@ -315,7 +314,7 @@ test("parses platform-separated resource roots and rejects empty or excessive en
 	const movies = join(tmpdir(), "movies");
 	expect(
 		parseDeploymentConfig({
-			ANISHELF_INITIAL_RESOURCE_ROOTS: ` ${anime} ${delimiter} ${movies} `,
+			MIHAKO_INITIAL_RESOURCE_ROOTS: ` ${anime} ${delimiter} ${movies} `,
 		}).initialResourceRoots,
 	).toEqual([anime, movies]);
 	for (const value of [
@@ -326,11 +325,11 @@ test("parses platform-separated resource roots and rejects empty or excessive en
 		Array(65).fill(anime).join(delimiter),
 	]) {
 		expect(() =>
-			parseDeploymentConfig({ ANISHELF_INITIAL_RESOURCE_ROOTS: value }),
+			parseDeploymentConfig({ MIHAKO_INITIAL_RESOURCE_ROOTS: value }),
 		).toThrow();
 	}
 	expect(
-		parseDeploymentConfig({ ANISHELF_INITIAL_RESOURCE_ROOT: "/ignored" })
+		parseDeploymentConfig({ MIHAKO_INITIAL_RESOURCE_ROOT: "/ignored" })
 			.initialResourceRoots,
 	).toBeUndefined();
 });
@@ -339,12 +338,12 @@ test("validates the optional bundled qBittorrent credential file path", () => {
 	const path = join(fixture, "connection.json");
 	expect(
 		parseDeploymentConfig({
-			ANISHELF_BUNDLED_QBITTORRENT_CONNECTION_FILE: path,
+			MIHAKO_BUNDLED_QBITTORRENT_CONNECTION_FILE: path,
 		}).bundledQbittorrentConnectionFile,
 	).toBe(path);
 	expect(() =>
 		parseDeploymentConfig({
-			ANISHELF_BUNDLED_QBITTORRENT_CONNECTION_FILE: "relative.json",
+			MIHAKO_BUNDLED_QBITTORRENT_CONNECTION_FILE: "relative.json",
 		}),
 	).toThrow();
 });
@@ -352,12 +351,12 @@ test("validates the optional bundled qBittorrent credential file path", () => {
 test("validates the optional bundled source credential file path without requiring the service", () => {
 	const path = join(fixture, "ServerConfig.json");
 	expect(
-		parseDeploymentConfig({ ANISHELF_BUNDLED_JACKETT_CONFIG_FILE: path })
+		parseDeploymentConfig({ MIHAKO_BUNDLED_JACKETT_CONFIG_FILE: path })
 			.bundledJackettConfigFile,
 	).toBe(path);
 	expect(() =>
 		parseDeploymentConfig({
-			ANISHELF_BUNDLED_JACKETT_CONFIG_FILE: "relative.json",
+			MIHAKO_BUNDLED_JACKETT_CONFIG_FILE: "relative.json",
 		}),
 	).toThrow();
 });
@@ -366,7 +365,7 @@ test("explicit proxy networks parse without expanding the source-install default
 	expect(parseDeploymentConfig({}).trustedProxies).toBeUndefined();
 	expect(
 		parseDeploymentConfig({
-			ANISHELF_TRUSTED_PROXIES: "loopback, 10.89.0.0/24, ::1",
+			MIHAKO_TRUSTED_PROXIES: "loopback, 10.89.0.0/24, ::1",
 		}).trustedProxies,
 	).toEqual(["loopback", "10.89.0.0/24", "::1"]);
 });
@@ -375,19 +374,19 @@ test.each(["", "true", "*", "proxy.example.com", "10.0.0.1/99", "loopback,"])(
 	"rejects invalid proxy trust configuration %s",
 	(value) => {
 		expect(() =>
-			parseDeploymentConfig({ ANISHELF_TRUSTED_PROXIES: value }),
-		).toThrow("ANISHELF_TRUSTED_PROXIES");
+			parseDeploymentConfig({ MIHAKO_TRUSTED_PROXIES: value }),
+		).toThrow("MIHAKO_TRUSTED_PROXIES");
 	},
 );
 
 test("Host allowlist is optional and accepts domain/IP names without ports", () => {
 	expect(parseDeploymentConfig({}).allowedHosts).toEqual([]);
 	expect(
-		parseDeploymentConfig({ ANISHELF_ALLOWED_HOSTS: "" }).allowedHosts,
+		parseDeploymentConfig({ MIHAKO_ALLOWED_HOSTS: "" }).allowedHosts,
 	).toEqual([]);
 	expect(
 		parseDeploymentConfig({
-			ANISHELF_ALLOWED_HOSTS: "Anime.Example.com, 127.0.0.1, [::1]",
+			MIHAKO_ALLOWED_HOSTS: "Anime.Example.com, 127.0.0.1, [::1]",
 		}).allowedHosts,
 	).toEqual(["anime.example.com", "127.0.0.1", "[::1]"]);
 });
@@ -401,31 +400,31 @@ test.each([
 	"user@anime.example",
 	"::1",
 ])("invalid Host allowlist %s is rejected", (value) => {
-	expect(() =>
-		parseDeploymentConfig({ ANISHELF_ALLOWED_HOSTS: value }),
-	).toThrow("ANISHELF_ALLOWED_HOSTS");
+	expect(() => parseDeploymentConfig({ MIHAKO_ALLOWED_HOSTS: value })).toThrow(
+		"MIHAKO_ALLOWED_HOSTS",
+	);
 });
 
 test("configures executable overrides independently", () => {
 	const ffmpegPath = join(tmpdir(), "tools", "ffmpeg");
 	const ffprobePath = join(tmpdir(), "tools", "ffprobe");
 	expect(
-		parseDeploymentConfig({ ANISHELF_FFMPEG_PATH: ffmpegPath }).mediaTools,
+		parseDeploymentConfig({ MIHAKO_FFMPEG_PATH: ffmpegPath }).mediaTools,
 	).toEqual({ ffmpegPath, ffprobePath: "ffprobe" });
 	expect(
-		parseDeploymentConfig({ ANISHELF_FFPROBE_PATH: ffprobePath }).mediaTools,
+		parseDeploymentConfig({ MIHAKO_FFPROBE_PATH: ffprobePath }).mediaTools,
 	).toEqual({ ffmpegPath: "ffmpeg", ffprobePath });
 });
 
 test("accepts a self-hosted Jikan v4 endpoint without embedded credentials", () => {
 	expect(
 		parseDeploymentConfig({
-			ANISHELF_JIKAN_BASE_URL: "https://example.org/rest/v4/",
+			MIHAKO_JIKAN_BASE_URL: "https://example.org/rest/v4/",
 		}).jikanBaseUrl,
 	).toBe("https://example.org/rest/v4");
 	expect(() =>
 		parseDeploymentConfig({
-			ANISHELF_JIKAN_BASE_URL: "https://name:secret@example.org/",
+			MIHAKO_JIKAN_BASE_URL: "https://name:secret@example.org/",
 		}),
-	).toThrow("ANISHELF_JIKAN_BASE_URL");
+	).toThrow("MIHAKO_JIKAN_BASE_URL");
 });

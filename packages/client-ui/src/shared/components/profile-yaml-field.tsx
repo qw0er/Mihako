@@ -1,9 +1,9 @@
-import { AcquisitionProfilesFileSchema } from "@anishelf/contracts/acquisition-profiles";
-import { TranscodeProfilesFileSchema } from "@anishelf/contracts/schemas/transcode-profiles";
 import { yaml, yamlLanguage } from "@codemirror/lang-yaml";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { linter, lintGutter } from "@codemirror/lint";
 import { tags } from "@lezer/highlight";
+import { AcquisitionProfilesFileSchema } from "@mihako/contracts/acquisition-profiles";
+import { TranscodeProfilesFileSchema } from "@mihako/contracts/schemas/transcode-profiles";
 import CodeMirror, { EditorView } from "@uiw/react-codemirror";
 import { stateExtensions } from "codemirror-json-schema";
 import { yamlCompletion, yamlSchemaLinter } from "codemirror-json-schema/yaml";

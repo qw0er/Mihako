@@ -1,4 +1,4 @@
-import { createServerConnection } from "@anishelf/client-core/connection";
+import { createServerConnection } from "@mihako/client-core/connection";
 import type { DesktopBridge } from "../../ipc/desktop.js";
 import { DesktopAuthentication } from "./authentication.js";
 

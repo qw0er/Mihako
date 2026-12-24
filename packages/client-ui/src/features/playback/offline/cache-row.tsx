@@ -1,7 +1,7 @@
 import {
 	type OfflineCacheEntry,
 	offlineCachePath,
-} from "@anishelf/contracts/offline-cache";
+} from "@mihako/contracts/offline-cache";
 import { ChevronDown, Play, RotateCcw, Trash2, X } from "lucide-react";
 import { type ComponentProps, useRef } from "react";
 import { useTranslation } from "react-i18next";

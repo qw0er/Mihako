@@ -7,7 +7,7 @@ import { DesktopPreferenceStore } from "../src/main/desktop-preferences.js";
 let profile: string;
 
 beforeEach(() => {
-	profile = mkdtempSync(join(tmpdir(), "anishelf-desktop-preferences-"));
+	profile = mkdtempSync(join(tmpdir(), "mihako-desktop-preferences-"));
 });
 
 afterEach(() => {

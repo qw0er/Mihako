@@ -1,4 +1,4 @@
-import type { ApiErrorResponse } from "@anishelf/contracts/http";
+import type { ApiErrorResponse } from "@mihako/contracts/http";
 import { MetadataError } from "../modules/metadata/public.js";
 import { DomainError, type ErrorCode } from "../shared/errors.js";
 
@@ -20,7 +20,7 @@ const domainErrors: Record<ErrorCode, { status: number; message: string }> = {
 	},
 	NETWORK_HOST_REJECTED: {
 		status: 400,
-		message: "This hostname is not allowed. Check ANISHELF_ALLOWED_HOSTS.",
+		message: "This hostname is not allowed. Check MIHAKO_ALLOWED_HOSTS.",
 	},
 	UPDATE_CHECK_FAILED: {
 		status: 502,

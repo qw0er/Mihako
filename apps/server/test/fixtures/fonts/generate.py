@@ -28,10 +28,10 @@ for is_ttf in (True, False):
     if is_ttf:
         builder.setupGlyf(outlines)
     else:
-        builder.setupCFF("AnishelfFixture", {"FullName": "Anishelf Fixture", "FamilyName": "Anishelf Fixture", "Weight": "Regular"}, outlines, {})
+        builder.setupCFF("MihakoFixture", {"FullName": "Mihako Fixture", "FamilyName": "Mihako Fixture", "Weight": "Regular"}, outlines, {})
     builder.setupHorizontalMetrics({glyph: (800, 80) for glyph in glyphs})
     builder.setupHorizontalHeader(ascent=800, descent=-200)
-    builder.setupNameTable({"familyName": "Anishelf Fixture", "styleName": "Regular", "uniqueFontIdentifier": "AnishelfFixture", "fullName": "Anishelf Fixture", "psName": "AnishelfFixture"})
+    builder.setupNameTable({"familyName": "Mihako Fixture", "styleName": "Regular", "uniqueFontIdentifier": "MihakoFixture", "fullName": "Mihako Fixture", "psName": "MihakoFixture"})
     builder.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)
     builder.setupPost()
     builder.setupMaxp()

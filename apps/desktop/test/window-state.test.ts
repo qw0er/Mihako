@@ -17,7 +17,7 @@ import { WindowStateStore } from "../src/main/window-state.js";
 
 const directories: string[] = [];
 function setup() {
-	const directory = mkdtempSync(join(tmpdir(), "anishelf-window-test-"));
+	const directory = mkdtempSync(join(tmpdir(), "mihako-window-test-"));
 	directories.push(directory);
 	return {
 		store: new WindowStateStore(directory),

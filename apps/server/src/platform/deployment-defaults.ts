@@ -1,4 +1,4 @@
-import { serverDefaults } from "@anishelf/contracts/defaults";
+import { serverDefaults } from "@mihako/contracts/defaults";
 
 export const deploymentDefaults = Object.freeze({
 	...serverDefaults,

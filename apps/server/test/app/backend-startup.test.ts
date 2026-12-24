@@ -1,17 +1,17 @@
 import { access, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { desktopOrigin } from "@anishelf/contracts/defaults";
+import { desktopOrigin } from "@mihako/contracts/defaults";
 import { expect, test, vi } from "vitest";
 import { startDesktopBackend } from "../../src/desktop.js";
 
 test("starts the desktop API on a dynamic loopback port and releases it on close", async () => {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-desktop-backend-"));
+	const directory = await mkdtemp(join(tmpdir(), "mihako-desktop-backend-"));
 	const dataDir = join(directory, "state");
 	const cacheDir = join(directory, "cache");
-	vi.stubEnv("ANISHELF_HOST", "0.0.0.0");
-	vi.stubEnv("ANISHELF_PORT", "1");
-	vi.stubEnv("ANISHELF_FRONTEND_DIR", join(dataDir, "missing-frontend"));
+	vi.stubEnv("MIHAKO_HOST", "0.0.0.0");
+	vi.stubEnv("MIHAKO_PORT", "1");
+	vi.stubEnv("MIHAKO_FRONTEND_DIR", join(dataDir, "missing-frontend"));
 	const stdout = vi.spyOn(process.stdout, "write");
 	try {
 		const backend = await startDesktopBackend({ dataDir, cacheDir });
@@ -36,7 +36,7 @@ test("starts the desktop API on a dynamic loopback port and releases it on close
 			expect(current.headers.get("access-control-allow-origin")).toBe(
 				desktopOrigin,
 			);
-			expect(await current.json()).toMatchObject({ name: "Anishelf Desktop" });
+			expect(await current.json()).toMatchObject({ name: "Mihako Desktop" });
 			const settings = await fetch(new URL("/api/settings", address), {
 				headers,
 			});
@@ -56,9 +56,9 @@ test("starts the desktop API on a dynamic loopback port and releases it on close
 			const root = await fetch(address);
 			expect(root.status).toBe(404);
 			await root.body?.cancel();
-			await access(join(dataDir, "anishelf.sqlite"));
+			await access(join(dataDir, "mihako.sqlite"));
 			await access(join(cacheDir, "cache.sqlite"));
-			await access(join(dataDir, "logs", "anishelf.log"));
+			await access(join(dataDir, "logs", "mihako.log"));
 			const terminalLog = stdout.mock.calls
 				.map(([chunk]) => String(chunk))
 				.join("");
@@ -73,7 +73,7 @@ test("starts the desktop API on a dynamic loopback port and releases it on close
 				signal: AbortSignal.timeout(2_000),
 			}),
 		).rejects.toMatchObject({ cause: { code: "ECONNREFUSED" } });
-		const log = await readFile(join(dataDir, "logs", "anishelf.log"), "utf8");
+		const log = await readFile(join(dataDir, "logs", "mihako.log"), "utf8");
 		expect(log).toContain('"event":"application.started"');
 		expect(log).not.toContain(backend.deviceToken);
 		await rm(cacheDir, { recursive: true });

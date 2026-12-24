@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { AcquisitionProfilesFileSchema } from "@anishelf/contracts/acquisition-profiles";
+import { AcquisitionProfilesFileSchema } from "@mihako/contracts/acquisition-profiles";
 import { Check, Errors } from "typebox/value";
 import { isAlias, LineCounter, parseDocument, visit } from "yaml";
 import {

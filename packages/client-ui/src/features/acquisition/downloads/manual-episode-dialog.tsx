@@ -1,4 +1,4 @@
-import { maximumAcquisitionTorrentBytes } from "@anishelf/contracts/schemas/downloads";
+import { maximumAcquisitionTorrentBytes } from "@mihako/contracts/schemas/downloads";
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,4 +1,4 @@
-import { offlineCachePath } from "@anishelf/contracts/offline-cache";
+import { offlineCachePath } from "@mihako/contracts/offline-cache";
 import type { ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import {

@@ -1,13 +1,13 @@
 # Persistence
 
 The Drizzle baseline `0000_initial` creates 31 application tables in
-`anishelf.sqlite`. The migration ledger is separate from those tables.
+`mihako.sqlite`. The migration ledger is separate from those tables.
 SQLite `user_version = 2` identifies this database family. The disposable
 `cache.sqlite` uses its own fingerprint and can be rebuilt independently.
 
 Generate all durable schema migrations (`apps/server/migrations/*.sql`,
 `apps/server/migrations/meta/*_snapshot.json`, and `meta/_journal.json`) via Drizzle Kit
-(`npm run db:generate --workspace @anishelf/backend -- --name <migration_name>`) after editing
+(`npm run db:generate --workspace @mihako/backend -- --name <migration_name>`) after editing
 Drizzle table definitions. Do not hand-write migration SQL or journal entries so snapshots stay
 in sync for subsequent migrations.
 
@@ -22,7 +22,7 @@ continues to use the disk-backed `openDatabase()` path and its existing logs.
 
 ## Record Ownership
 
-### Durable Main Database (`anishelf.sqlite` — 31 Tables)
+### Durable Main Database (`mihako.sqlite` — 31 Tables)
 
 | Table | Relational representation |
 | --- | --- |

@@ -1,4 +1,4 @@
-import type { IdentificationResult } from "@anishelf/anime-identification";
+import type { IdentificationResult } from "@mihako/anime-identification";
 import type { Logger } from "pino";
 import type { AnimeCatalogApi } from "../../modules/catalog/public.js";
 import { createIdentificationApplication } from "../../modules/identification/create.js";

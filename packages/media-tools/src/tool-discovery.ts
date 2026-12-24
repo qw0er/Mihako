@@ -95,7 +95,7 @@ export class MediaToolDiscovery {
 			);
 			status = {
 				available: false,
-				message: `Cannot run ${tool} at ${command}. Detection will retry on a later request. Check server diagnostics and PATH / ANISHELF_${tool.toUpperCase()}_PATH.`,
+				message: `Cannot run ${tool} at ${command}. Detection will retry on a later request. Check server diagnostics and PATH / MIHAKO_${tool.toUpperCase()}_PATH.`,
 			};
 		}
 		this.status[tool] = status;

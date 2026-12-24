@@ -135,7 +135,7 @@ export async function setup(
 	now?: () => number,
 	persistent = false,
 ) {
-	const dir = await mkdtemp(join(tmpdir(), "anishelf-metadata-"));
+	const dir = await mkdtemp(join(tmpdir(), "mihako-metadata-"));
 	cleanups.push(() => rm(dir, { recursive: true, force: true }));
 	const database = persistent
 		? ApplicationDatabase.open(dir)

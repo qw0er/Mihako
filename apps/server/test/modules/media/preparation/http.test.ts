@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { PreparationStartResponse } from "@anishelf/contracts/http";
+import type { PreparationStartResponse } from "@mihako/contracts/http";
 import { expect, test, vi } from "vitest";
 
 import {

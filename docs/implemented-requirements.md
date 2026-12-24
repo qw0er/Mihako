@@ -280,7 +280,7 @@ embedded subtitle tracks and their fonts from the active media file. See the
 | P27 | Improve prepared-media file management | Complete | — | [Files inventory, storage usage and explicit cleanup](#prepared-media-file-management-p27) | 1.5.0 |
 | P11 | Next-episode navigation | Complete | — | [Next-episode navigation](#delivery-notes-p) | 1.3.1 |
 | P13 | Chapter navigation | Complete | — | Chapter discovery and navigation aligned with the original timeline | 0.2.6 |
-| P28 | Validate Movi Player for broader browser container and codec playback | Complete | — | [Historical Movi smoke tests](https://github.com/qw0er/Anishelf/blob/v2.0.1/docs/development/movi.md#recorded-smoke-validation) | 1.6.0 |
+| P28 | Validate Movi Player for broader browser container and codec playback | Complete | — | [Historical Movi smoke tests](https://github.com/qw0er/Mihako/blob/v2.0.1/docs/development/movi.md#recorded-smoke-validation) | 1.6.0 |
 
 #### Delivery Notes (P)
 
@@ -393,7 +393,7 @@ See [Architecture](development/architecture.md#source-organization-and-dependenc
 #### Shared Playback History and Resume (W06, C05)
 
 Web, including mobile browsers, and desktop use the same server-backed history
-and saved positions when connected to the same Anishelf server. Either client can
+and saved positions when connected to the same Mihako server. Either client can
 resume playback saved by the other. The shared playback protocol gives newer
 sessions precedence and rejects delayed writes from superseded sessions (W12).
 Server tests cover saving, resuming, duplicate updates and stale-session writes.
@@ -635,7 +635,7 @@ explicit zone label. **Release record:** 1.6.1.
 
 #### AniList Watching to Automatic Acquisition (S05, S10, S12)
 
-The delivered workflow is: add an anime to AniList Watching, let Anishelf find a suitable resource source and maintain its subscription, then automatically download new episodes through qBittorrent and verify their ingestion into the local library. Users configure resource sites, release preferences, destination and automation scope once; routine additions to Watching should not require finding and entering a per-anime RSS URL or approving every episode.
+The delivered workflow is: add an anime to AniList Watching, let Mihako find a suitable resource source and maintain its subscription, then automatically download new episodes through qBittorrent and verify their ingestion into the local library. Users configure resource sites, release preferences, destination and automation scope once; routine additions to Watching should not require finding and entering a per-anime RSS URL or approving every episode.
 
 Manual and automatic subscriptions have independent management behavior. Watching is a default-off automatic group with an explicit activation
 preview, account binding, a group switch and per-work exclusions. Manual subscriptions
@@ -676,7 +676,7 @@ Full season-pack ingestion is not currently supported.
 | D01 | Connect to qBittorrent and validate configuration and download-path mappings | Complete | — | [Private client settings and validated path mapping](#delivery-notes-d) | 1.0.0 |
 | D02 | Submit releases, persist task associations, and prevent duplicate submissions | Complete | — | [Durable requests, deduplication and submission recovery](#delivery-notes-d) | 1.0.0 |
 | D03 | Display acquisition state, progress and errors | Complete | — | [Detail Activity; transfer details in qBittorrent WebUI](#delivery-notes-d) | 1.0.0 |
-| D04 | Manage downloads and recover acquisitions | Complete | — | [WebUI transfer controls; Anishelf acquisition recovery](#delivery-notes-d) | 1.0.0 |
+| D04 | Manage downloads and recover acquisitions | Complete | — | [WebUI transfer controls; Mihako acquisition recovery](#delivery-notes-d) | 1.0.0 |
 | D05 | Check completed files, scan them, and associate them with episodes | Complete | — | [File verification, association/Review and import retry](#delivery-notes-d) | 1.0.0 |
 | D06 | Recover from disconnections, externally removed tasks, and server restarts | Complete | — | [Restart reconciliation and external-removal suppression](#delivery-notes-d) | 1.0.0 |
 | D07 | Distinguish task cancellation, downloaded-data deletion, and library-record removal | Complete | — | [Separate WebUI task/data deletion and Catalog actions](#delivery-notes-d) | 1.0.0 |
@@ -689,14 +689,14 @@ Full season-pack ingestion is not currently supported.
 - **D01:** Private connection settings, connection test and one root/path mapping with incomplete-directory validation; actual shared visibility verified during import.
 - **D02:** Saved acquisition requests, duplicate prevention, per-anime placement and recovery from uncertain submissions.
 - **D03:** Compact episode status and scoped task details; real percentage and import states; speed/seeding details in WebUI.
-- **D04:** Transfer pause/resume/removal delegated to WebUI; scoped acquisition/import retries in Anishelf.
+- **D04:** Transfer pause/resume/removal delegated to WebUI; scoped acquisition/import retries in Mihako.
 - **D05:** Safe file verification, library refresh, episode association/Review and independent import retry. Since 1.6.1, verified single-video tasks reuse their accepted download target. **Release record:** 1.0.0; 1.6.1 (accepted-target reuse).
 - **D06:** Stale observations, durable bindings, restart reconciliation and external-removal suppression.
 - **D07:** Task/data deletion in WebUI, Catalog decisions in existing local workflows; deletion never triggers automatic re-adding.
 - **D09:** Missing regular episodes expose a direct Download action. One explicit request uses global release preferences without waiting, persists independently of subscriptions, and follows verified ingestion. Empty or failed discovery requires explicit retry through episode task details.
 - **D10:** Episode rows show actual reported download percentages and compact acquisition states. Scoped task details retain verification/import stages, errors and recovery; subscription details retain discovery and configuration diagnostics.
 
-Users manage transfer pause, resume and removal in qBittorrent WebUI. Anishelf
+Users manage transfer pause, resume and removal in qBittorrent WebUI. Mihako
 provides acquisition status, recovery and verified library ingestion from work
 details. A global download-management page is outside the delivered scope.
 
@@ -753,7 +753,7 @@ pruned while Catalog retains its confirmed decisions. **Release record:** 1.6.1.
 | --- | --- | --- | --- | --- | --- |
 | C01 | Generate a transferable original-media URL or single-file M3U playlist for manual opening in an external player | Complete | — | [—](#delivery-notes-c) | 0.2.0 |
 | C02 | Invoke platform-compatible external players through browser protocol links; manage browser-local custom URL templates in Settings | Complete | — | — | 0.2.1 |
-| C05 | Continue viewing between Web and desktop using saved positions | Complete | — | [Resume on the same Anishelf server](#shared-playback-history-and-resume-w06-c05) | 2.0.0 |
+| C05 | Continue viewing between Web and desktop using saved positions | Complete | — | [Resume on the same Mihako server](#shared-playback-history-and-resume-w06-c05) | 2.0.0 |
 | C07 | Desktop app for Linux, Windows and macOS with a bundled backend or external server connection | Complete | — | [Desktop host and platform integration](#desktop-application-and-web-fullscreen-c07-c16) | 2.0.0 |
 | C10 | Prefer a ready prepared copy by default when one is available | Complete | — | [Default asset and explicit version choice](#playback-version-selection-c10) | 1.6.0 |
 | C15 | Desktop offline caching and viewing | Complete | — | [Local video cache, subtitles and resume](#desktop-offline-caching-c15) | 2.2.0 |
@@ -991,7 +991,7 @@ restored on-demand server extraction after the 1.6.0 renderer transition. As of
 ### Missing Embedded Subtitle After Resume (B01)
 
 The original report described a missing active cue after resuming playback and
-selecting an embedded subtitle track. Anishelf 2.3.2 adopted
+selecting an embedded subtitle track. Mihako 2.3.2 adopted
 libmedia-react-player 1.7.0, which restores active embedded Matroska text cues
 when seeking or opening at a saved position. Player regression tests cover
 SubRip cues that start in an earlier cluster, resuming inside an unread cue,

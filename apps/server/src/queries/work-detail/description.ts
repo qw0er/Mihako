@@ -1,4 +1,4 @@
-import { workKey, workReference } from "@anishelf/contracts/references";
+import { workKey, workReference } from "@mihako/contracts/references";
 import type { Logger } from "pino";
 
 import type {
@@ -13,7 +13,7 @@ import { DomainError } from "../../shared/errors.js";
 
 /** Descriptive reads are independent of viewing and download status. */
 export interface AnimeDetail {
-	reference: import("@anishelf/contracts/references").ExternalWorkReference;
+	reference: import("@mihako/contracts/references").ExternalWorkReference;
 	displayTitle: string;
 	metadata:
 		| import("../../modules/metadata/public.js").CachedMetadata<
@@ -117,7 +117,7 @@ export class AnimeQueries implements WorkDetailQuery {
 		};
 	}
 	private projectReference(
-		reference: import("@anishelf/contracts/references").ExternalWorkReference,
+		reference: import("@mihako/contracts/references").ExternalWorkReference,
 	) {
 		if (!this.identities)
 			throw new MetadataError({

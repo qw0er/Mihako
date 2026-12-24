@@ -1,7 +1,7 @@
 import {
 	type SubtitleFormat,
 	subtitleExtensionFormats,
-} from "@anishelf/contracts/subtitles";
+} from "@mihako/contracts/subtitles";
 import {
 	type DeepReadonly,
 	freeze,

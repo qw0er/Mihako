@@ -1,12 +1,12 @@
 {
-	"name": "@anishelf/backend",
+	"name": "@mihako/backend",
 	"license": "AGPL-3.0-only",
 	"author": "QWER",
 	"version": "1.0.0",
 	"type": "module",
 	"main": "dist/index.js",
 	"scripts": {
-		"dev": "ANISHELF_DATA_DIR=\"${ANISHELF_DATA_DIR-$(cd ../.. && pwd)/.temp/backend}\" NODE_ENV=development tsx watch src/index.ts | pino-pretty --colorize --translateTime SYS:standard",
+		"dev": "MIHAKO_DATA_DIR=\"${MIHAKO_DATA_DIR-$(cd ../.. && pwd)/.temp/mihako/backend}\" NODE_ENV=development tsx watch src/index.ts | pino-pretty --colorize --translateTime SYS:standard",
 		"typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",
 		"test": "vitest run",
 		"build": "node -e \"require('node:fs').rmSync('dist', {recursive: true, force: true})\" && tsc",
@@ -33,9 +33,9 @@
 		"vitest": "^5.1.2"
 	},
 	"dependencies": {
-		"@anishelf/anime-identification": "1.0.0",
-		"@anishelf/contracts": "1.0.0",
-		"@anishelf/media-tools": "1.0.0",
+		"@mihako/anime-identification": "1.0.0",
+		"@mihako/contracts": "1.0.0",
+		"@mihako/media-tools": "1.0.0",
 		"@api-wrappers/anilist-wrapper": "^4.0.1",
 		"@api-wrappers/api-core": "^1.1.1",
 		"@ctrl/qbittorrent": "10.1.1",

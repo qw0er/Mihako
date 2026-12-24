@@ -1,5 +1,5 @@
-import type { AnimeScheduleResponse } from "@anishelf/contracts/http";
-import { trackingScopeId } from "@anishelf/contracts/tracking";
+import type { AnimeScheduleResponse } from "@mihako/contracts/http";
+import { trackingScopeId } from "@mihako/contracts/tracking";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiClientError, request } from "../../../shared/api/client.js";
 import { boundedSignal, useQueryScope } from "../../../shared/api/queries.js";

@@ -13,7 +13,7 @@ const rotation = {
 	interval: "1d" as const,
 };
 beforeEach(async () => {
-	fixture = await mkdtemp(join(tmpdir(), "anishelf-log-"));
+	fixture = await mkdtemp(join(tmpdir(), "mihako-log-"));
 });
 afterEach(async () => {
 	await Promise.all(instances.splice(0).map((instance) => instance.close()));

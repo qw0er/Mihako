@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { originalTimeline } from "@anishelf/contracts/media";
+import { originalTimeline } from "@mihako/contracts/media";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import * as media from "../../../src/features/media/subtitles/api.js";
 import { prepareExternalSubtitles } from "../../../src/features/playback/player/subtitles.js";

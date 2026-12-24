@@ -14,8 +14,8 @@ import { readServerOrigin } from "./server-connection.js";
 const profileOverride = app.commandLine.getSwitchValue("user-data-dir");
 const profileDir = profileOverride
 	? resolve(profileOverride)
-	: join(userDataDir("anishelf", false), "desktop");
-const cacheBase = userCacheDir("anishelf-desktop", false);
+	: join(userDataDir("mihako", false), "desktop");
+const cacheBase = userCacheDir("mihako-desktop", false);
 const cacheDir = profileOverride
 	? join(
 			cacheBase,
@@ -141,10 +141,10 @@ ${logPath}`;
 		const { response } = await dialog
 			.showMessageBox({
 				type: "error",
-				title: "Anishelf",
-				message: "Anishelf could not start or its local backend stopped.",
+				title: "Mihako",
+				message: "Mihako could not start or its local backend stopped.",
 				...(detail ? { detail } : {}),
-				buttons: ["Restart Anishelf", "Quit"],
+				buttons: ["Restart Mihako", "Quit"],
 				cancelId: 1,
 			})
 			.catch(() => ({ response: 1 }));

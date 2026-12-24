@@ -5,7 +5,7 @@ import {
 	TrackingPreviewRequestSchema,
 	TrackingPreviewSchema,
 	TrackingStatusSchema,
-} from "@anishelf/contracts/schemas/tracking";
+} from "@mihako/contracts/schemas/tracking";
 import type { HttpInstance } from "../../../transport/instance.js";
 import type { TrackingAccountsApi } from "../public.js";
 export function registerTrackingRoutes(

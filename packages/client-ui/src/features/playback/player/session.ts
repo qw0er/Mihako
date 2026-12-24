@@ -2,7 +2,7 @@ import {
 	type MediaTimeline,
 	mediaTimeMs,
 	sourceTimeMs,
-} from "@anishelf/contracts/media";
+} from "@mihako/contracts/media";
 import type {
 	LibmediaPlaybackProgress,
 	LibmediaPlaybackSnapshot,

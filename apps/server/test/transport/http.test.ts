@@ -473,7 +473,7 @@ test("optional Host allowlist restricts every route and is independent of public
 		});
 		expect(response.statusCode).toBe(400);
 		expect(response.json().error.code).toBe("NETWORK_HOST_REJECTED");
-		expect(response.json().error.message).toContain("ANISHELF_ALLOWED_HOSTS");
+		expect(response.json().error.message).toContain("MIHAKO_ALLOWED_HOSTS");
 	}
 });
 

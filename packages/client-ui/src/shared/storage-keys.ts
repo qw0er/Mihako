@@ -1,9 +1,9 @@
 export const clientStorageKeys = {
-	theme: "anishelf:theme",
-	language: "anishelf:language",
-	playbackRate: "anishelf:playback-rate",
-	playbackSubtitles: "anishelf:playback-subtitles",
-	playbackSeekStep: "anishelf:playback-seek-step-ms",
-	externalPlayers: "anishelf:external-players:v1",
-	libraryFilters: "anishelf:anime-library:filters",
+	theme: "mihako:theme",
+	language: "mihako:language",
+	playbackRate: "mihako:playback-rate",
+	playbackSubtitles: "mihako:playback-subtitles",
+	playbackSeekStep: "mihako:playback-seek-step-ms",
+	externalPlayers: "mihako:external-players:v1",
+	libraryFilters: "mihako:anime-library:filters",
 } as const;

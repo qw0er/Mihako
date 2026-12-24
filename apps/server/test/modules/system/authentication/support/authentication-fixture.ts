@@ -14,7 +14,7 @@ export const apps: ReturnType<typeof createHttpApp>[] = [];
 export const headers = { host: "127.0.0.1:3000" };
 
 export async function directory() {
-	const path = await mkdtemp(join(tmpdir(), "anishelf-auth-"));
+	const path = await mkdtemp(join(tmpdir(), "mihako-auth-"));
 	directories.push(path);
 	return path;
 }

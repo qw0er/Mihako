@@ -1,5 +1,5 @@
-import type { OfflineCacheEntry } from "@anishelf/contracts/offline-cache";
-import type { SubtitleFormat } from "@anishelf/contracts/subtitles";
+import type { OfflineCacheEntry } from "@mihako/contracts/offline-cache";
+import type { SubtitleFormat } from "@mihako/contracts/subtitles";
 import Database from "better-sqlite3";
 import { eq, sql } from "drizzle-orm";
 import {

@@ -5,7 +5,7 @@ const button = document.querySelector("button");
 const params = new URLSearchParams(result);
 if (params.has("state") && (params.has("code") || params.has("error"))) {
 	if (location.hostname !== "qw0er.github.io" && "BroadcastChannel" in window) {
-		const channel = new BroadcastChannel("anishelf-mal");
+		const channel = new BroadcastChannel("mihako-mal");
 		channel.postMessage(result);
 		channel.close();
 	}
@@ -24,7 +24,7 @@ if (params.has("state") && (params.has("code") || params.has("error"))) {
 		};
 	} else {
 		document.querySelector("#message").textContent =
-			"Authorization declined. Return to Anishelf to try again.";
+			"Authorization declined. Return to Mihako to try again.";
 	}
 }
 button.disabled = !input.value;

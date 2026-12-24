@@ -2,7 +2,7 @@
 
 <img src="apps/desktop/assets/app-icon.png" width="112" alt="">
 
-# Anishelf
+# Mihako
 
 [English](README.md) · **简体中文**
 
@@ -10,12 +10,12 @@
 
 自动下载新集、整理媒体库，并将观看进度同步到 AniList、Bangumi 或 MyAnimeList。
 
-[![Latest release](https://img.shields.io/github/v/release/qw0er/Anishelf?style=flat-square&color=22283F)](https://github.com/qw0er/Anishelf/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/qw0er/Anishelf/total?style=flat-square&color=BA5720)](https://github.com/qw0er/Anishelf/releases)
-[![CI](https://img.shields.io/github/actions/workflow/status/qw0er/Anishelf/check.yml?branch=main&style=flat-square&label=CI)](https://github.com/qw0er/Anishelf/actions/workflows/check.yml)
+[![Latest release](https://img.shields.io/github/v/release/qw0er/Mihako?style=flat-square&color=22283F)](https://github.com/qw0er/Mihako/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/qw0er/Mihako/total?style=flat-square&color=BA5720)](https://github.com/qw0er/Mihako/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/qw0er/Mihako/check.yml?branch=main&style=flat-square&label=CI)](https://github.com/qw0er/Mihako/actions/workflows/check.yml)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-22283F?style=flat-square)](LICENSE)
 
-[**下载桌面端**](https://github.com/qw0er/Anishelf/releases/latest) ·
+[**下载桌面端**](https://github.com/qw0er/Mihako/releases/latest) ·
 [自托管部署](#自托管服务器) ·
 [使用指南](docs/guide/README.md) ·
 [常见问题](#常见问题) ·
@@ -29,7 +29,7 @@ Windows · macOS · Linux · Web · Docker
 
 ## 主要功能
 
-从开播追到完结，你可以让 Anishelf 根据关联账号的「在看」列表自动创建订阅。新集发布后，Anishelf 可以自动下载并导入媒体库。看完一集，还能将进度同步到追番平台。
+从开播追到完结，你可以让 Mihako 根据关联账号的「在看」列表自动创建订阅。新集发布后，Mihako 可以自动下载并导入媒体库。看完一集，还能将进度同步到追番平台。
 
 - **整理媒体库**。扫描多个目录，自动识别动画和剧集，手动核对不确定的匹配结果。
 - **选择下载版本**。设置资源偏好，下载单集，或从整季合集中挑选需要的剧集。
@@ -47,7 +47,7 @@ Windows · macOS · Linux · Web · Docker
 
 ## 快速开始
 
-在[最新发行版](https://github.com/qw0er/Anishelf/releases/latest)的 **Assets** 中选择对应的安装包。想在多台设备间共享媒体库，也可以自行部署服务器。
+在[最新发行版](https://github.com/qw0er/Mihako/releases/latest)的 **Assets** 中选择对应的安装包。想在多台设备间共享媒体库，也可以自行部署服务器。
 
 | 平台 | 架构 | 安装包或部署方式 |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ Windows · macOS · Linux · Web · Docker
 
 安装包未经签名，macOS 版本也未经 Apple 公证。
 
-1. 打开 Anishelf，应用会自动启动内置服务器并在本机登录。
+1. 打开 Mihako，应用会自动启动内置服务器并在本机登录。
 2. 前往 **设置 → 媒体库 → 资源目录**，添加存放动画的文件夹。
 3. 打开媒体库即可观看。在账户设置中启用本地追踪，或关联追番平台账号。
 
@@ -71,8 +71,8 @@ Windows · macOS · Linux · Web · Docker
 安装 Docker、Compose v2 和 Python 3.9 或更高版本后，运行以下命令。
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/qw0er/Anishelf/main/scripts/install.pyz -o /tmp/anishelf-install.pyz
-python3 /tmp/anishelf-install.pyz install --engine docker --deploy-dir "$HOME/anishelf"
+curl -fsSL https://raw.githubusercontent.com/qw0er/Mihako/main/scripts/install.pyz -o /tmp/mihako-install.pyz
+python3 /tmp/mihako-install.pyz install --engine docker --deploy-dir "$HOME/mihako"
 ```
 
 安装程序默认使用托管媒体卷，完成后会显示访问地址和管理命令。从后端日志中获取初始密码，登录后在设置中添加媒体并配置服务。
@@ -85,9 +85,9 @@ python3 /tmp/anishelf-install.pyz install --engine docker --deploy-dir "$HOME/an
 | --- | --- |
 | AniList、Bangumi、MyAnimeList | 获取动画元数据，同步观看状态和剧集进度。 |
 | Jackett | 通过已配置的索引器搜索资源。 |
-| qBittorrent | 下载资源，完成后由 Anishelf 校验并导入媒体库。 |
+| qBittorrent | 下载资源，完成后由 Mihako 校验并导入媒体库。 |
 
-一次只能关联一个追番账号。也可以使用本地追踪，将进度保存在自己的 Anishelf 服务器上。
+一次只能关联一个追番账号。也可以使用本地追踪，将进度保存在自己的 Mihako 服务器上。
 
 ## 常见问题
 
@@ -101,21 +101,21 @@ python3 /tmp/anishelf-install.pyz install --engine docker --deploy-dir "$HOME/an
 <details>
 <summary>不关联追番账号也能记录进度吗？</summary>
 
-可以。在账户设置中选择本地追踪，即可将追番列表和剧集进度保存在自己的 Anishelf 服务器上。
+可以。在账户设置中选择本地追踪，即可将追番列表和剧集进度保存在自己的 Mihako 服务器上。
 
 </details>
 
 <details>
-<summary>Anishelf 提供片源吗？</summary>
+<summary>Mihako 提供片源吗？</summary>
 
-Anishelf 不附带视频或在线片库。你可以添加自己的文件，也可以自行配置资源来源和下载客户端，下载有权获取的内容。
+Mihako 不附带视频或在线片库。你可以添加自己的文件，也可以自行配置资源来源和下载客户端，下载有权获取的内容。
 
 </details>
 
 <details>
 <summary>可以直接使用已有的动画收藏吗？</summary>
 
-可以。将已有文件夹添加为资源目录，Anishelf 会原地扫描文件，识别不确定的条目可手动核对。使用 Docker 时，请在部署时配置[媒体目录](docs/guide/deployment.md#media-directories)。
+可以。将已有文件夹添加为资源目录，Mihako 会原地扫描文件，识别不确定的条目可手动核对。使用 Docker 时，请在部署时配置[媒体目录](docs/guide/deployment.md#media-directories)。
 
 </details>
 

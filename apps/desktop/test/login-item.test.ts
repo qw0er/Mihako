@@ -17,15 +17,15 @@ import {
 const directories: string[] = [];
 
 function setup(overrides: Partial<DesktopLoginItemOptions> = {}) {
-	const appDataDir = mkdtempSync(join(tmpdir(), "anishelf-login-item-"));
+	const appDataDir = mkdtempSync(join(tmpdir(), "mihako-login-item-"));
 	directories.push(appDataDir);
 	return {
-		entryPath: join(appDataDir, "autostart", "app.anishelf.desktop.desktop"),
+		entryPath: join(appDataDir, "autostart", "app.mihako.desktop.desktop"),
 		options: {
 			platform: "linux",
 			packaged: true,
 			appDataDir,
-			executablePath: "/opt/Anishelf/anishelf-desktop",
+			executablePath: "/opt/Mihako/mihako-desktop",
 			native: {
 				getOpenAtLogin: vi.fn(() => false),
 				setOpenAtLogin: vi.fn(),
@@ -50,7 +50,7 @@ test("writes and removes the Linux autostart entry", () => {
 	const entry = readFileSync(entryPath, "utf8");
 	expect(entry).toContain("[Desktop Entry]");
 	expect(entry).toContain(
-		`Exec="/opt/Anishelf/anishelf-desktop" "${LAUNCH_AT_LOGIN_FLAG}"`,
+		`Exec="/opt/Mihako/mihako-desktop" "${LAUNCH_AT_LOGIN_FLAG}"`,
 	);
 	expect(entry).toContain("X-GNOME-Autostart-enabled=true");
 
@@ -60,14 +60,14 @@ test("writes and removes the Linux autostart entry", () => {
 });
 
 test("uses the AppImage path and escapes desktop entry arguments", () => {
-	const executablePath = "/tmp/.mount_anishelf/anishelf-desktop";
+	const executablePath = "/tmp/.mount_mihako/mihako-desktop";
 	const { entryPath, options } = setup({
 		executablePath,
-		appImagePath: "/home/me/Apps/Anishelf 1.7.0.AppImage",
+		appImagePath: "/home/me/Apps/Mihako 1.7.0.AppImage",
 	});
 	createDesktopLoginItem(options).setEnabled(true);
 	expect(readFileSync(entryPath, "utf8")).toContain(
-		`Exec="/home/me/Apps/Anishelf 1.7.0.AppImage" "${LAUNCH_AT_LOGIN_FLAG}"`,
+		`Exec="/home/me/Apps/Mihako 1.7.0.AppImage" "${LAUNCH_AT_LOGIN_FLAG}"`,
 	);
 
 	const escaped = createDesktopLoginItem({

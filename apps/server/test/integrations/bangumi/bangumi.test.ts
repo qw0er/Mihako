@@ -64,7 +64,7 @@ test("typed OpenAPI search sends anime filter, pagination and identifying User-A
 		filter: { type: [2] },
 	});
 	expect(request.headers.get("user-agent")).toMatch(
-		/^qw0er\/Anishelf\/.+github.com\/qw0er\/Anishelf/,
+		/^qw0er\/Mihako\/.+github.com\/qw0er\/Mihako/,
 	);
 	expect(result.hasNextPage).toBe(true);
 	expect(result.total).toBe(31);
@@ -107,7 +107,7 @@ test.each([null, undefined])(
 	},
 );
 test("the relations API caches and paginates Bangumi anime and external works", async () => {
-	const dir = await mkdtemp(join(tmpdir(), "anishelf-bangumi-relations-"));
+	const dir = await mkdtemp(join(tmpdir(), "mihako-bangumi-relations-"));
 	cleanup.push(() => rm(dir, { recursive: true, force: true }));
 	const database = ApplicationDatabase.openMemory();
 	cleanup.push(async () => database.close());
@@ -479,7 +479,7 @@ test("resolves qualified IDs and supported subject URLs without treating other h
 		expect(provider.resolveReference(input)).toBeNull();
 });
 test("HTTP caches searches in memory and preserves detail snapshots and project IDs across restart", async () => {
-	const dir = await mkdtemp(join(tmpdir(), "anishelf-bangumi-"));
+	const dir = await mkdtemp(join(tmpdir(), "mihako-bangumi-"));
 	cleanup.push(() => rm(dir, { recursive: true, force: true }));
 	const fetcher = transport();
 	const api = client(fetcher);
@@ -597,7 +597,7 @@ test("bounds the request queue and cancels its pending work on shutdown", async 
 	expect(fetcher).toHaveBeenCalledTimes(1);
 });
 test("a failed stale refresh preserves the snapshot and communicates the shared retry time", async () => {
-	const dir = await mkdtemp(join(tmpdir(), "anishelf-bangumi-stale-"));
+	const dir = await mkdtemp(join(tmpdir(), "mihako-bangumi-stale-"));
 	cleanup.push(() => rm(dir, { recursive: true, force: true }));
 	const database = ApplicationDatabase.openMemory();
 	cleanup.push(async () => database.close());
@@ -755,7 +755,7 @@ test("unlabelled English and romanized Wiki names are retained without guessing 
 });
 
 test("episode API shares a paged catalog, localizes on read and keeps the cache on failure", async () => {
-	const dir = await mkdtemp(join(tmpdir(), "anishelf-episodes-"));
+	const dir = await mkdtemp(join(tmpdir(), "mihako-episodes-"));
 	cleanup.push(() => rm(dir, { recursive: true, force: true }));
 	const db = ApplicationDatabase.openMemory();
 	cleanup.push(async () => db.close());

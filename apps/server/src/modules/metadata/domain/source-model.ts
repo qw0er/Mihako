@@ -20,7 +20,7 @@ import type {
 	WorkRelation as ProjectRelation,
 } from "./model.js";
 export type ProviderReference =
-	import("@anishelf/contracts/references").ExternalWorkReference;
+	import("@mihako/contracts/references").ExternalWorkReference;
 
 /** Private source evidence; never returned by MetadataApi. */
 export interface WorkSummary

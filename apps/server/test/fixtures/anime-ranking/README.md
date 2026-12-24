@@ -13,8 +13,8 @@ From the repository root:
 
 ```sh
 node --import tsx scripts/manual-tests/anime-ranking-corpus.mts summary
-node --import tsx scripts/manual-tests/anime-ranking-corpus.mts test > /tmp/anishelf-ranking-report.json
-npm run test --workspace @anishelf/backend -- test/modules/identification/ranking-corpus.test.ts
+node --import tsx scripts/manual-tests/anime-ranking-corpus.mts test > /tmp/mihako-ranking-report.json
+npm run test --workspace @mihako/backend -- test/modules/identification/ranking-corpus.test.ts
 ```
 
 `test` is the default command. Reports use stdout; structured lifecycle and error

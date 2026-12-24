@@ -5,7 +5,7 @@ import {
 	type MediaInfo,
 	MediaToolError,
 	type MediaTools,
-} from "@anishelf/media-tools";
+} from "@mihako/media-tools";
 import pino from "pino";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { MediaInspectionApplication } from "../../../../src/modules/media/inspection/application.js";
@@ -41,7 +41,7 @@ const policy = structuredClone(mediaInspectionPolicy) as MediaInspectionPolicy;
 
 beforeEach(async () => {
 	Object.assign(policy, mediaInspectionPolicy);
-	root = await mkdtemp(join(tmpdir(), "anishelf-media-inspection-"));
+	root = await mkdtemp(join(tmpdir(), "mihako-media-inspection-"));
 	await writeFile(join(root, "first.mkv"), "first source");
 	await writeFile(join(root, "second.mkv"), "second source");
 	const index = new LibraryIndex();

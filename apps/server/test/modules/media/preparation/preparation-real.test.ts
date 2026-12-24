@@ -13,8 +13,8 @@ import { promisify } from "node:util";
 import type {
 	PlaybackSelectionResponse,
 	PlaybackSessionResponse,
-} from "@anishelf/contracts/http";
-import { FfmpegExecutionAdapter, MediaTools } from "@anishelf/media-tools";
+} from "@mihako/contracts/http";
+import { FfmpegExecutionAdapter, MediaTools } from "@mihako/media-tools";
 import Database from "better-sqlite3";
 import pino from "pino";
 import { expect, test, vi } from "vitest";
@@ -62,11 +62,11 @@ test("real prepared media, history and credentials survive restart and cache cle
 		return;
 	}
 	const ffmpeg = ffmpegStatus.path;
-	const root = await mkdtemp(join(tmpdir(), "anishelf-preparation-real-"));
+	const root = await mkdtemp(join(tmpdir(), "mihako-preparation-real-"));
 	const dataDir = join(root, "data");
-	const cacheParent = process.env.ANISHELF_TEST_CACHE_PARENT;
+	const cacheParent = process.env.MIHAKO_TEST_CACHE_PARENT;
 	const cacheDir = cacheParent
-		? await mkdtemp(join(cacheParent, "anishelf-preparation-cache-"))
+		? await mkdtemp(join(cacheParent, "mihako-preparation-cache-"))
 		: join(root, "cache");
 	if (cacheParent)
 		expect((await stat(cacheDir)).dev).not.toBe((await stat(root)).dev);
@@ -321,7 +321,7 @@ test("real prepared media, history and credentials survive restart and cache cle
 		const sourceId = database.playback.registerSource(source.identity).id;
 		const workId = "retained-work";
 		const episodeId = "retained-episode";
-		const raw = new Database(join(dataDir, "anishelf.sqlite"));
+		const raw = new Database(join(dataDir, "mihako.sqlite"));
 		try {
 			raw
 				.prepare(
@@ -423,11 +423,11 @@ test("real prepared media, history and credentials survive restart and cache cle
 			startBackend({
 				env: {
 					PATH: process.env.PATH,
-					ANISHELF_DATA_DIR: dataDir,
-					ANISHELF_CACHE_DIR: cacheDir,
-					ANISHELF_INITIAL_RESOURCE_ROOTS: media,
-					ANISHELF_HOST: "127.0.0.1",
-					ANISHELF_LOG_LEVEL: "error",
+					MIHAKO_DATA_DIR: dataDir,
+					MIHAKO_CACHE_DIR: cacheDir,
+					MIHAKO_INITIAL_RESOURCE_ROOTS: media,
+					MIHAKO_HOST: "127.0.0.1",
+					MIHAKO_LOG_LEVEL: "error",
 				},
 				listenPort: 0,
 				localDeviceToken: deviceToken,

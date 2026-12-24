@@ -1,5 +1,5 @@
-import { workKey, workReference } from "@anishelf/contracts/references";
-import { cloudTrackingCapabilities } from "@anishelf/contracts/tracking";
+import { workKey, workReference } from "@mihako/contracts/references";
+import { cloudTrackingCapabilities } from "@mihako/contracts/tracking";
 import type { ViewingStatus } from "../../modules/tracking/domain/list.js";
 import { TrackingProviderError } from "../../modules/tracking/domain/list.js";
 import type { TrackingProviderDescriptor } from "../../modules/tracking/domain/model.js";

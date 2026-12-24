@@ -2,7 +2,7 @@
 {
 	let preference = "system";
 	try {
-		preference = window.localStorage.getItem("anishelf:theme");
+		preference = window.localStorage.getItem("mihako:theme");
 	} catch (error) {
 		console.warn("desktop.theme_preference_read_failed", { error });
 	}
@@ -15,7 +15,7 @@
 	document.documentElement.style.colorScheme = dark ? "dark" : "light";
 
 	try {
-		const savedLanguage = window.localStorage.getItem("anishelf:language");
+		const savedLanguage = window.localStorage.getItem("mihako:language");
 		const preferredLanguage = navigator.languages.find((language) =>
 			/^(en|zh)(-|$)/i.test(language),
 		);

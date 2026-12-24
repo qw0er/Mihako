@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import type { EncodingValidation } from "@anishelf/media-tools";
+import type { EncodingValidation } from "@mihako/media-tools";
 import type { Logger } from "pino";
 import {
 	captureRuntimeEnvironment,

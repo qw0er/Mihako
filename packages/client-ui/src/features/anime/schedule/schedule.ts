@@ -1,4 +1,4 @@
-import type { AnimeScheduleResponse } from "@anishelf/contracts/http";
+import type { AnimeScheduleResponse } from "@mihako/contracts/http";
 import { addDays, format, startOfDay } from "date-fns";
 
 type Row = AnimeScheduleResponse["rows"][number];

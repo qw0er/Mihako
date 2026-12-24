@@ -2,7 +2,7 @@ import {
 	type ExternalWorkReference,
 	workKey,
 	workReference,
-} from "@anishelf/contracts/references";
+} from "@mihako/contracts/references";
 
 import { LRUCache } from "lru-cache";
 import type { Logger } from "pino";

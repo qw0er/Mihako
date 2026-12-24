@@ -92,7 +92,7 @@ test("uses the published manual URL without BroadcastChannel", () => {
 			connect={vi.fn()}
 		/>,
 	);
-	const pages = "https://qw0er.github.io/Anishelf/mal-callback.html";
+	const pages = "https://qw0er.github.io/Mihako/mal-callback.html";
 	expect(screen.getByLabelText("App Redirect URL")).toHaveProperty(
 		"value",
 		pages,

@@ -19,7 +19,7 @@ let fixture: string;
 let root: string;
 let resources: ResourceAccess;
 beforeEach(async () => {
-	fixture = await mkdtemp(join(tmpdir(), "anishelf-resources-"));
+	fixture = await mkdtemp(join(tmpdir(), "mihako-resources-"));
 	root = join(fixture, "media");
 	await mkdir(join(root, "中文 folder"), { recursive: true });
 	await writeFile(join(root, "中文 folder", "episode 01.MP4"), "sample-video");

@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, rename, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { PlaybackSessionResponse } from "@anishelf/contracts/http";
+import type { PlaybackSessionResponse } from "@mihako/contracts/http";
 import pino from "pino";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ApplicationDatabase } from "../../../src/app/bootstrap/database.js";
@@ -23,7 +23,7 @@ let database: ApplicationDatabase;
 let app: ReturnType<typeof createHttpApp>;
 
 beforeEach(async () => {
-	directory = await mkdtemp(join(tmpdir(), "anishelf-playback-http-"));
+	directory = await mkdtemp(join(tmpdir(), "mihako-playback-http-"));
 	root = join(directory, "media");
 	await mkdir(root);
 	await writeFile(join(root, "episode.mp4"), "original video");

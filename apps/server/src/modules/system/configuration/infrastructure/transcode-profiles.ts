@@ -1,10 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { TranscodeProfilesFileSchema } from "@anishelf/contracts/schemas/transcode-profiles";
+import { TranscodeProfilesFileSchema } from "@mihako/contracts/schemas/transcode-profiles";
 import {
 	validateEncodingOptions,
 	validEncodingOptions,
-} from "@anishelf/media-tools/encoding-policy";
+} from "@mihako/media-tools/encoding-policy";
 import { Check, Errors } from "typebox/value";
 import { LineCounter, parseDocument } from "yaml";
 import {

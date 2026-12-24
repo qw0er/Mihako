@@ -12,7 +12,7 @@ import {
 
 const execute = promisify(execFile);
 test("CLI reset recovers corrupt credentials without starting HTTP or media tools", async () => {
-	const path = await mkdtemp(join(tmpdir(), "anishelf-auth-cli-"));
+	const path = await mkdtemp(join(tmpdir(), "mihako-auth-cli-"));
 	try {
 		await writeFile(join(path, "auth.json"), "broken");
 		const { stdout, stderr } = await execute(
@@ -27,25 +27,25 @@ test("CLI reset recovers corrupt credentials without starting HTTP or media tool
 			{
 				env: {
 					...process.env,
-					ANISHELF_DATA_DIR: path,
-					ANISHELF_FFMPEG_PATH: join(path, "nonexistent", "ffmpeg"),
-					ANISHELF_FFPROBE_PATH: join(path, "nonexistent", "ffprobe"),
+					MIHAKO_DATA_DIR: path,
+					MIHAKO_FFMPEG_PATH: join(path, "nonexistent", "ffmpeg"),
+					MIHAKO_FFPROBE_PATH: join(path, "nonexistent", "ffprobe"),
 				},
 			},
 		);
 		expect(stderr).toBe("");
 		const password = /New password: ([A-Za-z0-9_-]+)/.exec(stdout)?.[1] ?? "";
 		expect(password).toHaveLength(32);
-		expect(stdout).toContain("Restart Anishelf");
+		expect(stdout).toContain("Restart Mihako");
 		const { credential, initialPassword } = await loadCredentials(path);
 		expect(initialPassword).toBeUndefined();
 		expect(await verifyPassword(password, credential)).toBe(true);
 		expect(await readFile(join(path, "auth.json"), "utf8")).not.toContain(
 			password,
 		);
-		await expect(readFile(join(path, "anishelf.sqlite"))).rejects.toMatchObject(
-			{ code: "ENOENT" },
-		);
+		await expect(readFile(join(path, "mihako.sqlite"))).rejects.toMatchObject({
+			code: "ENOENT",
+		});
 	} finally {
 		await rm(path, { recursive: true, force: true });
 	}

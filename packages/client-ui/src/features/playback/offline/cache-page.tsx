@@ -1,4 +1,4 @@
-import type { OfflineCacheEntry } from "@anishelf/contracts/offline-cache";
+import type { OfflineCacheEntry } from "@mihako/contracts/offline-cache";
 import { HardDriveDownload, RotateCcw, Search, Trash2 } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

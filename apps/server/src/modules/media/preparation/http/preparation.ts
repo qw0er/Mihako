@@ -1,3 +1,4 @@
+import type { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
 import {
 	EmptyObjectSchema,
 	PreparationListResponseSchema,
@@ -14,8 +15,7 @@ import {
 	PreparedMediaQuerySchema,
 	ResourceIdSchema,
 	ResourceParamsSchema,
-} from "@anishelf/contracts/schemas";
-import type { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
+} from "@mihako/contracts/schemas";
 import { Type } from "typebox";
 import type { HttpInstance } from "../../../../transport/instance.js";
 import { sendMediaResponse } from "../../../../transport/media.js";

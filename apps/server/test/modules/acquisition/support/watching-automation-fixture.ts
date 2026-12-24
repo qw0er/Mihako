@@ -31,7 +31,7 @@ export const config = {
 export async function fixture(
 	assessReleaseTitle?: ReleaseAssessmentApi["assessReleaseTitle"],
 ) {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-watching-"));
+	const directory = await mkdtemp(join(tmpdir(), "mihako-watching-"));
 	cleanup.push(() => rm(directory, { recursive: true, force: true }));
 	let clock = 1000000;
 	const snapshot: WatchingSnapshot = {

@@ -51,7 +51,7 @@ export class ApplicationLogging {
 			{
 				level: config.level,
 				timestamp: pino.stdTimeFunctions.isoTime,
-				base: { service: "anishelf" },
+				base: { service: "mihako" },
 				serializers: { err: pino.stdSerializers.err },
 				redact: { paths: redactPaths, remove: true },
 			},

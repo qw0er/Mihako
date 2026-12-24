@@ -107,7 +107,7 @@ type TrackingTargetResolution =
 	| { state: "unmapped" | "ambiguous" | "unsupported" };
 export interface TrackingTargetResolver {
 	resolve(
-		reference: import("@anishelf/contracts/references").ExternalWorkReference,
+		reference: import("@mihako/contracts/references").ExternalWorkReference,
 		episode: number,
 		provider: import("./domain/model.js").TrackingProviderDescriptor,
 	): TrackingTargetResolution;
@@ -131,18 +131,18 @@ export interface TrackingBindingStore {
 
 export interface TrackingCorrespondencePort {
 	cachedPeer(
-		reference: import("@anishelf/contracts/references").ExternalWorkReference,
+		reference: import("@mihako/contracts/references").ExternalWorkReference,
 		targetProvider: string,
-	): import("@anishelf/contracts/references").ExternalWorkReference | null;
+	): import("@mihako/contracts/references").ExternalWorkReference | null;
 	verifyPeer(
-		reference: import("@anishelf/contracts/references").ExternalWorkReference,
+		reference: import("@mihako/contracts/references").ExternalWorkReference,
 		targetProvider: string,
 		options?: {
 			signal?: AbortSignal | undefined;
 			timeoutMs?: number | undefined;
 		},
 	): Promise<
-		import("@anishelf/contracts/references").ExternalWorkReference | null
+		import("@mihako/contracts/references").ExternalWorkReference | null
 	>;
 }
 
@@ -166,9 +166,9 @@ export interface TrackingTargetMetadataPort {
 	resolveExternalReference(
 		value: string,
 		provider?: string,
-	): import("@anishelf/contracts/references").ExternalWorkReference;
+	): import("@mihako/contracts/references").ExternalWorkReference;
 	summary(
-		reference: import("@anishelf/contracts/references").ExternalWorkReference,
+		reference: import("@mihako/contracts/references").ExternalWorkReference,
 		options?: {
 			signal?: AbortSignal | undefined;
 			cachedOnly?: boolean | undefined;

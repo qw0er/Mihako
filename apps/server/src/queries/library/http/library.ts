@@ -1,7 +1,7 @@
 import {
 	AnimeLibraryQuerySchema,
 	AnimeLibrarySchema,
-} from "@anishelf/contracts/schemas/anime-library";
+} from "@mihako/contracts/schemas/anime-library";
 import { sendRevalidatedJson } from "../../../transport/cache.js";
 import type { HttpInstance } from "../../../transport/instance.js";
 import { coverUrl } from "../../presentation.js";

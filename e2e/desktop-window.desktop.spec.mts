@@ -15,7 +15,7 @@ async function launchDesktop(profile: string) {
 			`--user-data-dir=${profile}`,
 			"--lang=en-US",
 		],
-		env: { ...process.env, ANISHELF_DESKTOP_DEV: "0" },
+		env: { ...process.env, MIHAKO_DESKTOP_DEV: "0" },
 	});
 	let closed = false;
 	desktop.once("close", () => {
@@ -86,9 +86,9 @@ test("keeps the tray visible in background mode and can reopen or quit from it",
 		await expect(background).toBeChecked();
 		await expect(tray).toBeChecked();
 		await expect(tray).toBeDisabled();
-		await expect(
-			page.getByRole("button", { name: "Quit Anishelf" }),
-		).toHaveCount(0);
+		await expect(page.getByRole("button", { name: "Quit Mihako" })).toHaveCount(
+			0,
+		);
 		const health = await page.evaluate(async () => {
 			const { origin } = await (
 				window as Window & { desktop: DesktopBridge }
@@ -102,14 +102,14 @@ test("keeps the tray visible in background mode and can reopen or quit from it",
 			.toBe(false);
 		expect((await fetch(health)).ok).toBe(true);
 
-		await clickTrayItem("Open Anishelf");
+		await clickTrayItem("Open Mihako");
 		await expect
 			.poll(() => window.evaluate((nativeWindow) => nativeWindow.isVisible()))
 			.toBe(true);
 
 		await Promise.all([
 			desktop.waitForEvent("close"),
-			clickTrayItem("Quit Anishelf"),
+			clickTrayItem("Quit Mihako"),
 		]);
 		await expect
 			.poll(() =>

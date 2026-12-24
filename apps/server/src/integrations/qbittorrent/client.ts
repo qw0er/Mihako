@@ -180,8 +180,8 @@ export class QbittorrentClient implements TorrentClient {
 				: input.source.torrent.slice();
 		const options = {
 			savepath: input.savePath,
-			category: "anishelf",
-			tags: `anishelf-${input.ownerKey}`,
+			category: "mihako",
+			tags: `mihako-${input.ownerKey}`,
 			paused: input.paused ? ("true" as const) : ("false" as const),
 			useAutoTMM: "false" as const,
 		};
@@ -376,19 +376,18 @@ const transferStates: Readonly<Record<string, TorrentState>> = {
 };
 
 function ownerKey(category: string, tags: string): string | null {
-	if (category !== "anishelf") return null;
+	if (category !== "mihako") return null;
 	const identities = [
 		...new Set(
 			tags
 				.split(",")
 				.map((tag) => tag.trim())
 				.filter(
-					(tag) =>
-						tag.startsWith("anishelf-") && tag.length > "anishelf-".length,
+					(tag) => tag.startsWith("mihako-") && tag.length > "mihako-".length,
 				),
 		),
 	];
 	return identities.length === 1
-		? (identities[0]?.slice("anishelf-".length) ?? null)
+		? (identities[0]?.slice("mihako-".length) ?? null)
 		: null;
 }

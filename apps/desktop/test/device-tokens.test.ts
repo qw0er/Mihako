@@ -13,7 +13,7 @@ const storage = vi.hoisted(() => ({
 vi.mock("electron", () => ({ safeStorage: storage }));
 
 test("device credentials restore after a failed write and clear in order", async () => {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-device-session-"));
+	const directory = await mkdtemp(join(tmpdir(), "mihako-device-session-"));
 	const origin = "https://example.test";
 	try {
 		const store = await openDeviceTokenStore(origin, directory);

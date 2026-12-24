@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import {
 	AnitomyIdentificationParser,
 	releaseAttributes,
-} from "@anishelf/anime-identification";
+} from "@mihako/anime-identification";
 import { type Static, Type } from "typebox";
 import { Check } from "typebox/value";
 import { AnimeReleaseAssessment } from "../../src/modules/identification/release-assessment/application.js";

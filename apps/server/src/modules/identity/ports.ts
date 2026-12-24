@@ -1,4 +1,4 @@
-import type { ExternalWorkReference } from "@anishelf/contracts/references";
+import type { ExternalWorkReference } from "@mihako/contracts/references";
 import type { MetadataFailure } from "../../shared/metadata-error.js";
 import type { IdMappingEdge } from "./domain/mapping.js";
 import type { WorkDetails, WorkSummary } from "./domain/model.js";

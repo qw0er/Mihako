@@ -99,4 +99,4 @@ export type {
 	WatchingAutomationOverride,
 	WatchingAutomationPreview,
 	WatchingAutomationStatus,
-} from "@anishelf/contracts/http";
+} from "@mihako/contracts/http";

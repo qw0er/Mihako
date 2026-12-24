@@ -33,7 +33,7 @@ const probeResult = {
 	incompleteDirectory: "/data/incomplete",
 };
 async function fixture(bundled = false) {
-	const dataDir = await mkdtemp(join(tmpdir(), "anishelf-qbt-connection-"));
+	const dataDir = await mkdtemp(join(tmpdir(), "mihako-qbt-connection-"));
 	cleanup.push(() => rm(dataDir, { recursive: true, force: true }));
 	const database = ApplicationDatabase.open(dataDir);
 	cleanup.push(async () => database.close());

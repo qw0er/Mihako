@@ -1,5 +1,5 @@
-import type { WorkCandidate } from "@anishelf/anime-identification";
-import { AnitomyIdentificationParser } from "@anishelf/anime-identification";
+import type { WorkCandidate } from "@mihako/anime-identification";
+import { AnitomyIdentificationParser } from "@mihako/anime-identification";
 import {
 	automaticBlockers,
 	automaticProposal,

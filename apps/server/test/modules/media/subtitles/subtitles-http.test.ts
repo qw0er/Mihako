@@ -8,7 +8,7 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { SubtitleDiscoveryResponse } from "@anishelf/contracts/http";
+import type { SubtitleDiscoveryResponse } from "@mihako/contracts/http";
 import pino from "pino";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { subtitlePolicy } from "../../../../src/modules/media/subtitles/policy.js";
@@ -33,7 +33,7 @@ let fileId: string;
 const video = "第 01 集 & 100%";
 const headers = { host: "127.0.0.1:3000" };
 beforeEach(async () => {
-	fixture = await mkdtemp(join(tmpdir(), "anishelf-subtitles-"));
+	fixture = await mkdtemp(join(tmpdir(), "mihako-subtitles-"));
 	root = join(fixture, "media");
 	await mkdir(join(root, "season"), { recursive: true });
 	await writeFile(join(root, "season", `${video}.mkv`), "video");

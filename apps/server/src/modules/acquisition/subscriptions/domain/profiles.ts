@@ -1,4 +1,4 @@
-import type { AcquisitionProfilesFileSchema } from "@anishelf/contracts/acquisition-profiles";
+import type { AcquisitionProfilesFileSchema } from "@mihako/contracts/acquisition-profiles";
 import type { Static } from "typebox";
 import { fingerprint } from "../../../../shared/fingerprint.js";
 import type { DeepReadonly } from "../../../../shared/policy.js";

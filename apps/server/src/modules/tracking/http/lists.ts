@@ -2,7 +2,7 @@ import {
 	TrackingEntrySchema,
 	TrackingGenerationSchema,
 	TrackingListSchema,
-} from "@anishelf/contracts/schemas/tracking-list";
+} from "@mihako/contracts/schemas/tracking-list";
 import { Type } from "typebox";
 import type { HttpInstance } from "../../../transport/instance.js";
 import { readTrackingEntry } from "../domain/entry.js";

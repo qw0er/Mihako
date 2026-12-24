@@ -22,7 +22,7 @@ afterEach(() => {
 });
 test("session checks coalesce focus events and use a five-minute visible fallback", async () => {
 	const onInvalid = vi.fn();
-	window.addEventListener("anishelf:auth-required", onInvalid);
+	window.addEventListener("mihako:auth-required", onInvalid);
 	try {
 		renderHook(() => useSessionCheck());
 		await act(async () => {
@@ -47,7 +47,7 @@ test("session checks coalesce focus events and use a five-minute visible fallbac
 		expect(fetcher).toHaveBeenCalledTimes(2);
 		expect(onInvalid).toHaveBeenCalledTimes(1);
 	} finally {
-		window.removeEventListener("anishelf:auth-required", onInvalid);
+		window.removeEventListener("mihako:auth-required", onInvalid);
 	}
 });
 test("hidden tabs stop scheduled checks and revalidate once when made visible", async () => {

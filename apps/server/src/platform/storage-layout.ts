@@ -32,13 +32,11 @@ export function resolveStorageLayout(
 }
 
 function defaultCacheDirectory(dataDir: string, system: boolean): string {
-	const defaultData = system
-		? "/var/lib/anishelf"
-		: userDataDir("anishelf", false);
+	const defaultData = system ? "/var/lib/mihako" : userDataDir("mihako", false);
 	const defaultCache = system
-		? "/var/cache/anishelf"
+		? "/var/cache/mihako"
 		: userCacheDir(
-				process.platform === "win32" ? "anishelf-cache" : "anishelf",
+				process.platform === "win32" ? "mihako-cache" : "mihako",
 				false,
 			);
 	if (resolve(dataDir) === resolve(defaultData)) return defaultCache;
@@ -77,7 +75,7 @@ export async function initializeCacheDirectory(
 			"CONFIG_INVALID",
 			"cacheDir must be a private directory.",
 		);
-	const filename = ".anishelf-cache-owner";
+	const filename = ".mihako-cache-owner";
 	const marker = join(layout.cacheDir, filename);
 	const owner = `${await canonicalPath(layout.dataDir)}\n`;
 	const entries = await readdir(layout.cacheDir);
@@ -93,6 +91,6 @@ export async function initializeCacheDirectory(
 	)
 		throw new DomainError(
 			"CONFIG_INVALID",
-			"cacheDir contains files and is not owned by this Anishelf installation.",
+			"cacheDir contains files and is not owned by this Mihako installation.",
 		);
 }

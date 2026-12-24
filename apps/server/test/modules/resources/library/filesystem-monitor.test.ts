@@ -35,9 +35,7 @@ afterEach(async () => {
 });
 async function fixture(writeStabilityMs = 100) {
 	// Match production root identity, including macOS /var -> /private/var aliases.
-	const base = await realpath(
-		await mkdtemp(join(tmpdir(), "anishelf-monitor-")),
-	);
+	const base = await realpath(await mkdtemp(join(tmpdir(), "mihako-monitor-")));
 	cleanup.push(() => rm(base, { recursive: true, force: true }));
 	const root = join(base, "media");
 	await mkdir(root);

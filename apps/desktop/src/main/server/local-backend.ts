@@ -32,7 +32,7 @@ export class LocalBackend {
 		this.child = utilityProcess.fork(
 			join(appPath, "backend-process.mjs"),
 			[backendPath, join(profileDir, "backend"), join(cacheDir, "backend")],
-			{ serviceName: "Anishelf Backend", stdio: ["ignore", "pipe", "pipe"] },
+			{ serviceName: "Mihako Backend", stdio: ["ignore", "pipe", "pipe"] },
 		);
 		this.child.stdout?.pipe(process.stdout, { end: false });
 		this.child.stderr?.setEncoding("utf8").on("data", (chunk: string) => {

@@ -1,4 +1,4 @@
-import { trackingScopeId } from "@anishelf/contracts/tracking";
+import { trackingScopeId } from "@mihako/contracts/tracking";
 import { FolderPlus, Library, ScanLine, SearchX } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

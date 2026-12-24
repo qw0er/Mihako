@@ -1,5 +1,5 @@
 import { basename } from "node:path";
-import { desktopOrigin } from "@anishelf/contracts/defaults";
+import { desktopOrigin } from "@mihako/contracts/defaults";
 import { shell, type WebContents } from "electron";
 import { downloadPercent, transferDownload } from "./download-transfer.js";
 import { httpUrl } from "./links.js";

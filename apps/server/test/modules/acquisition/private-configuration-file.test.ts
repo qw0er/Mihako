@@ -29,7 +29,7 @@ afterEach(async () => {
 });
 
 async function dataDirectory() {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-private-config-"));
+	const directory = await mkdtemp(join(tmpdir(), "mihako-private-config-"));
 	directories.push(directory);
 	return directory;
 }

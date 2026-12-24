@@ -3,7 +3,7 @@ import {
 	SubtitleContentParamsSchema,
 	SubtitleContentQuerySchema,
 	SubtitleDiscoveryResponseSchema,
-} from "@anishelf/contracts/schemas";
+} from "@mihako/contracts/schemas";
 import { Type } from "typebox";
 import type { HttpInstance } from "../../../../transport/instance.js";
 import type { SubtitleApplication } from "../application/subtitles.js";

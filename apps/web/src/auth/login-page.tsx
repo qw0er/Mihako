@@ -1,4 +1,4 @@
-import { PasswordSignInForm, SignInPanel } from "@anishelf/client-ui";
+import { PasswordSignInForm, SignInPanel } from "@mihako/client-ui";
 import { useTranslation } from "react-i18next";
 
 export function WebLoginPage() {

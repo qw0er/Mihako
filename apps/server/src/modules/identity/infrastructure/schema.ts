@@ -1,5 +1,5 @@
 import { index, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
-/** Main database table (`anishelf.sqlite`): permanent private source mappings, independent of evictable caches. */
+/** Main database table (`mihako.sqlite`): permanent private source mappings, independent of evictable caches. */
 export const metadataReferences = sqliteTable(
 	"metadata_references",
 	{

@@ -9,7 +9,7 @@ import {
 import { get } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { FileResponse } from "@anishelf/contracts/http";
+import type { FileResponse } from "@mihako/contracts/http";
 import pino from "pino";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { LibraryIndex } from "../../src/modules/resources/library/infrastructure/index.js";
@@ -26,7 +26,7 @@ let id: string;
 let app: ReturnType<typeof createHttpApp>;
 
 beforeEach(async () => {
-	fixture = await mkdtemp(join(tmpdir(), "anishelf-media-http-"));
+	fixture = await mkdtemp(join(tmpdir(), "mihako-media-http-"));
 	const root = join(fixture, "media");
 	await mkdir(join(root, "中文 folder"), { recursive: true });
 	path = join(root, "中文 folder", "episode 01.MP4");

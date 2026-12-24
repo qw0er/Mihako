@@ -101,7 +101,7 @@ automatically managed subscriptions.
 
 Select **Download** on an episode to search for that episode. Use **Download…**
 above the episode list to select several aired missing episodes and search once.
-Anishelf can combine single releases and files from packs to cover the selection.
+Mihako can combine single releases and files from packs to cover the selection.
 Episodes with local files or active tasks are skipped.
 
 When a search covers part of the selection, downloads for matching episodes start
@@ -118,18 +118,18 @@ configured range immediately, subject to source limits.
 
 ## Selective season packs
 
-For initial automatic discovery, Anishelf compares the requested episodes that
+For initial automatic discovery, Mihako compares the requested episodes that
 each configured site can supply. The chosen site remains pinned for future
 refreshes. Saved search sites and explicit RSS feeds continue to use their
 selected source.
 
-For a finished season missing all episodes, Anishelf prefers a verified
+For a finished season missing all episodes, Mihako prefers a verified
 complete pack among equally ranked releases. Partial packs and single-episode
 releases can fill remaining gaps in the same planning pass. A pack may also
 fill gaps in an airing season or a season with an unknown total. Completion
 requires a known total and verified local coverage of the subscription range.
 
-Anishelf selects videos and matching external subtitles for missing episodes
+Mihako selects videos and matching external subtitles for missing episodes
 at or after the starting episode. For example, a subscription starting at
 episode 9 can select episodes 9–12 from a 12-episode pack. An existing managed
 torrent can receive additional selections when its owner, destination and file
@@ -228,10 +228,10 @@ starting episode, ownership, pause/completion state, authorization or candidate 
 
 ## Accepted download targets
 
-Anishelf keeps the work, episode and metadata snapshot accepted when a subscription
+Mihako keeps the work, episode and metadata snapshot accepted when a subscription
 release is reserved or an individual episode's release is selected. After verifying
 client task ownership, completion, confined file access, size and source version,
-Anishelf associates the selected video with its accepted target. A manifest-backed
+Mihako associates the selected video with its accepted target. A manifest-backed
 transfer verifies each planned video and its matching subtitles independently.
 The Catalog can confirm several accepted episodes for one indivisible video.
 File-name hints are advisory once the target is accepted. The retained snapshot supports ingestion

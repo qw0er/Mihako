@@ -61,7 +61,7 @@ async function stubAnimeArtwork(
 	}, sourceUrl);
 	const detail = animeFixture();
 	const { work } = detail;
-	const headers = { "access-control-allow-origin": "anishelf://desktop" };
+	const headers = { "access-control-allow-origin": "mihako://desktop" };
 	await page.route(sourceUrl, (route) =>
 		route.fulfill({
 			headers,
@@ -178,7 +178,7 @@ test("plays a cached video and sidecar after a restart with the server stopped",
 				"--lang=en-US",
 			],
 			// Use the source build even when the caller has a desktop dev session.
-			env: { ...process.env, ANISHELF_DESKTOP_DEV: "0" },
+			env: { ...process.env, MIHAKO_DESKTOP_DEV: "0" },
 		});
 
 	const online = await launch();

@@ -1,16 +1,16 @@
 # Persistent Data and Cache Architecture (O24 Specification)
 
-This document catalogs all data that persists to disk across Anishelf—covering the server filesystem, the SQLite database, the Electron desktop client, and browser storage—and specifies the decided target architecture, retention policies, caching strategies, and migration plan for [O24 (Separate disposable cache from persistent application data)](../implemented-requirements.md#disposable-cache-and-persistent-data-o24).
+This document catalogs all data that persists to disk across Mihako—covering the server filesystem, the SQLite database, the Electron desktop client, and browser storage—and specifies the decided target architecture, retention policies, caching strategies, and migration plan for [O24 (Separate disposable cache from persistent application data)](../implemented-requirements.md#disposable-cache-and-persistent-data-o24).
 
 ## 1. Current Server Local Filesystem
 
-Server data currently lives under `ANISHELF_DATA_DIR`:
+Server data currently lives under `MIHAKO_DATA_DIR`:
 
-- Default: platform user data directory (`platformdirs` `userDataDir("anishelf")`)
-- Linux systemd system service / root: `/var/lib/anishelf`
-- Container deployment: `/var/lib/anishelf` (volume `anishelf-app`)
+- Default: platform user data directory (`platformdirs` `userDataDir("mihako")`)
+- Linux systemd system service / root: `/var/lib/mihako`
+- Container deployment: `/var/lib/mihako` (volume `mihako-app`)
 - Desktop bundled backend: `<desktopProfileDir>/backend`
-- Local development (`npm run dev`): `.temp/backend/` (or `.temp/desktop/backend/` for desktop dev)
+- Local development (`npm run dev`): `.temp/mihako/backend/` (or `.temp/mihako/desktop/backend/` for desktop dev)
 
 ### 1.1 Persistent Configuration, Credentials, and Core State
 
@@ -27,7 +27,7 @@ These files cannot be regenerated and must survive cache clearing and upgrades.
 | `acquisition/jackett.json` | Jackett connection settings, API key, and bundled container bootstrap state | `apps/server/src/integrations/jackett/configuration.ts` |
 | `acquisition/qbittorrent.json` | qBittorrent connection settings and credentials | `apps/server/src/integrations/qbittorrent/configuration.ts` |
 | `prepared-media/<sha256>.media` | User-managed prepared/transcoded media copies (excluded from disposable cache) | `apps/server/src/modules/media/artifacts/files.ts` |
-| `anishelf.sqlite` (`-wal`, `-shm`) | Primary SQLite database in WAL mode — 29 durable tables (see [Section 2](#2-current-server-sqlite-database)) | `apps/server/src/app/bootstrap/database.ts` |
+| `mihako.sqlite` (`-wal`, `-shm`) | Primary SQLite database in WAL mode — 29 durable tables (see [Section 2](#2-current-server-sqlite-database)) | `apps/server/src/app/bootstrap/database.ts` |
 
 ### 1.2 Caches, Workspaces, and Retired Files
 
@@ -43,16 +43,16 @@ These files cannot be regenerated and must survive cache clearing and upgrades.
 
 ### 1.3 Logs and Container Companion Volumes
 
-- **Server logs**: When `ANISHELF_LOG_DESTINATION` is `file` or `both`, rotating logs are written to `ANISHELF_LOG_PATH` (defaults: `userLogDir("anishelf")/anishelf.log`, `/var/log/anishelf/anishelf.log` for systemd system services, or `<desktopProfileDir>/backend/logs/anishelf.log` for the desktop bundled backend). Default rotation: **10 MiB** max size, **7** files, `1d` interval.
-- **Compose companion volumes** (`compose.yaml`): Alongside `anishelf-app` (`/var/lib/anishelf`) and `anishelf-media` (`/data/media`), bundled profiles persist `qbittorrent-config`, `qbittorrent-connection`, `qbittorrent-incomplete`, and `jackett-config`.
+- **Server logs**: When `MIHAKO_LOG_DESTINATION` is `file` or `both`, rotating logs are written to `MIHAKO_LOG_PATH` (defaults: `userLogDir("mihako")/mihako.log`, `/var/log/mihako/mihako.log` for systemd system services, or `<desktopProfileDir>/backend/logs/mihako.log` for the desktop bundled backend). Default rotation: **10 MiB** max size, **7** files, `1d` interval.
+- **Compose companion volumes** (`compose.yaml`): Alongside `mihako-app` (`/var/lib/mihako`) and `mihako-media` (`/data/media`), bundled profiles persist `qbittorrent-config`, `qbittorrent-connection`, `qbittorrent-incomplete`, and `jackett-config`.
 
 ---
 
 ## 2. Current Server SQLite Database
 
-The primary database (`anishelf.sqlite`, WAL mode) stores only **29 durable business tables** that cannot be rebuilt automatically (see [Database Design](database-design.md)). Rebuildable projections, snapshots, feeds, and inspection records live in the independent disposable cache database (`<cacheDir>/cache.sqlite`), while short-lived sessions, command receipts, and runtime diagnostics live purely in memory.
+The primary database (`mihako.sqlite`, WAL mode) stores only **29 durable business tables** that cannot be rebuilt automatically (see [Database Design](database-design.md)). Rebuildable projections, snapshots, feeds, and inspection records live in the independent disposable cache database (`<cacheDir>/cache.sqlite`), while short-lived sessions, command receipts, and runtime diagnostics live purely in memory.
 
-### 2.1 Durable Main Database (`anishelf.sqlite` — 29 Tables)
+### 2.1 Durable Main Database (`mihako.sqlite` — 29 Tables)
 
 | Domain | Tables | Retention / Growth Policy |
 | --- | --- | --- |
@@ -104,7 +104,7 @@ RSS polling sends conditional headers only when the matching local snapshot is a
 
 ## 3. Desktop Client Local Data (Electron)
 
-The Electron profile directory (`profileDir`) is resolved from `--user-data-dir` or defaults to `userDataDir("anishelf")/desktop`.
+The Electron profile directory (`profileDir`) is resolved from `--user-data-dir` or defaults to `userDataDir("mihako")/desktop`.
 
 | Path | Kind | Purpose | Target Disposition |
 | --- | --- | --- | --- |
@@ -113,11 +113,11 @@ The Electron profile directory (`profileDir`) is resolved from `--user-data-dir`
 | `<profileDir>/window-state.json` | File | Window bounds, maximized, and fullscreen state | Keep in `userData` |
 | `<profileDir>/external-players.json` | File | Custom local external player commands | Keep in `userData` |
 | `<profileDir>/device-sessions/<sha256(origin)>` | File | Device Bearer token encrypted with Electron `safeStorage` | Keep in `userData` |
-| `<appData>/autostart/app.anishelf.desktop.desktop` | File | Linux XDG autostart entry | Keep (OS integration) |
-| `<profileDir>/backend/` | Directory | Bundled local server `ANISHELF_DATA_DIR` | Keep in `userData`; bundled backend's `cacheDir` resolves to `<desktopCacheDir>/backend/` |
+| `<appData>/autostart/app.mihako.desktop.desktop` | File | Linux XDG autostart entry | Keep (OS integration) |
+| `<profileDir>/backend/` | Directory | Bundled local server `MIHAKO_DATA_DIR` | Keep in `userData`; bundled backend's `cacheDir` resolves to `<desktopCacheDir>/backend/` |
 | `<profileDir>/offline-cache/` (`index.sqlite`, `media/`, `staging/`) | Directory + SQLite | User-managed offline videos, sidecar subtitles, and `positionMs` | **Keep in `userData/offline-cache/`**; enable SQLite `WAL` + `busy_timeout` on `index.sqlite` |
 | `<profileDir>/logs/desktop-failure.log` | File | Overwritten crash diagnostic dump | Keep in `userData/logs/` |
-| **Chromium disk cache** | Chromium cache | HTTP/media/code disk caches | **Redirect only Chromium's disk cache directory** to the `chromium/` subdirectory below `userCacheDir("anishelf-desktop", false)`, keeping `Local Storage` inside `userData` so renderer preferences remain intact |
+| **Chromium disk cache** | Chromium cache | HTTP/media/code disk caches | **Redirect only Chromium's disk cache directory** to the `chromium/` subdirectory below `userCacheDir("mihako-desktop", false)`, keeping `Local Storage` inside `userData` so renderer preferences remain intact |
 
 ---
 
@@ -125,32 +125,32 @@ The Electron profile directory (`profileDir`) is resolved from `--user-data-dir`
 
 ### 4.1 `localStorage` (Persistent Across Restarts)
 
-Use the registered `anishelf:` keys for client preferences. Reading a preference never rewrites storage.
+Use the registered `mihako:` keys for client preferences. Reading a preference never rewrites storage.
 
 | Key | Scope | Purpose | Limit |
 | --- | --- | --- | --- |
-| `anishelf:theme` | Web + Desktop | Theme preference (`light`, `dark`, `system`) | Fixed |
-| `anishelf:language` | Web + Desktop | Interface language preference | Fixed |
-| `anishelf:playback-rate` | Web + Desktop | Player playback rate (`0.5`–`2`) | Fixed |
-| `anishelf:playback-subtitles` | Web + Desktop | Subtitle toggle, language, and per-asset track | Fixed |
-| `anishelf:playback-seek-step-ms` | Web + Desktop | Seek skip interval in milliseconds | Fixed |
-| `anishelf:external-players:v1` | Web only | Custom Web external player URL schemes | Max **30** entries |
+| `mihako:theme` | Web + Desktop | Theme preference (`light`, `dark`, `system`) | Fixed |
+| `mihako:language` | Web + Desktop | Interface language preference | Fixed |
+| `mihako:playback-rate` | Web + Desktop | Player playback rate (`0.5`–`2`) | Fixed |
+| `mihako:playback-subtitles` | Web + Desktop | Subtitle toggle, language, and per-asset track | Fixed |
+| `mihako:playback-seek-step-ms` | Web + Desktop | Seek skip interval in milliseconds | Fixed |
+| `mihako:external-players:v1` | Web only | Custom Web external player URL schemes | Max **30** entries |
 
 ### 4.2 `sessionStorage` (Tab-Session Only)
 
-- `anishelf:anime-library:filters`: Preserves anime library filter query parameters within the current tab session.
+- `mihako:anime-library:filters`: Preserves anime library filter query parameters within the current tab session.
 
 ### 4.3 Cookies
 
-- `anishelf_session`: Web authentication session cookie (`HttpOnly`, `SameSite=Lax`, `Path=/`, `maxAge` = 30 days).
+- `mihako_session`: Web authentication session cookie (`HttpOnly`, `SameSite=Lax`, `Path=/`, `maxAge` = 30 days).
 
 ### 4.4 Service Worker & Cache Storage (Web Production PWA)
 
 Configured via `vite-plugin-pwa` / Workbox in `apps/web/vite.config.ts`:
 
 - **Workbox Precache**: Static assets matching `**/*.{js,css,html,svg,png,woff2}`, excluding `**/libmedia-player-*.js`.
-- **Runtime Cache (`anishelf-pages`)**: `NetworkFirst` for non-`/api` navigation requests with `/index.html` fallback, bounded by `ExpirationPlugin` (`maxEntries: 50`, `maxAgeSeconds: 7 * 24 * 60 * 60`).
-- **Runtime Cache (`anishelf-player`)**: `CacheFirst` for `**/libmedia-player-*.js` with `ExpirationPlugin` (bounded to keep only recent hashed bundles) so repeat player launches load immediately from local cache.
+- **Runtime Cache (`mihako-pages`)**: `NetworkFirst` for non-`/api` navigation requests with `/index.html` fallback, bounded by `ExpirationPlugin` (`maxEntries: 50`, `maxAgeSeconds: 7 * 24 * 60 * 60`).
+- **Runtime Cache (`mihako-player`)**: `CacheFirst` for `**/libmedia-player-*.js` with `ExpirationPlugin` (bounded to keep only recent hashed bundles) so repeat player launches load immediately from local cache.
 
 ### 4.5 Browser HTTP Disk Cache & Response Optimization
 
@@ -169,14 +169,14 @@ Centralize all path resolution in `platform/` (`StorageLayout`) and inject exact
 
 | Directory | Environment Variable | Default Resolution | Contents |
 | --- | --- | --- | --- |
-| **`dataDir`** | `ANISHELF_DATA_DIR` | System service or `root` (`uid === 0`): `/var/lib/anishelf`; user-level: `userDataDir("anishelf")` | Configs (`settings.json`, `*.yaml`), credentials (`auth.json`, `auth-session.key`, `tracking-credentials/`, `acquisition/*.json`), and main database `anishelf.sqlite` |
-| **`cacheDir`** | `ANISHELF_CACHE_DIR` | System service or `root` (`uid === 0`): `/var/cache/anishelf`; user-level: `userCacheDir("anishelf")` | Safe-to-delete disposable caches: `cache.sqlite`, `metadata-artwork/`, `media-processing/` |
+| **`dataDir`** | `MIHAKO_DATA_DIR` | System service or `root` (`uid === 0`): `/var/lib/mihako`; user-level: `userDataDir("mihako")` | Configs (`settings.json`, `*.yaml`), credentials (`auth.json`, `auth-session.key`, `tracking-credentials/`, `acquisition/*.json`), and main database `mihako.sqlite` |
+| **`cacheDir`** | `MIHAKO_CACHE_DIR` | System service or `root` (`uid === 0`): `/var/cache/mihako`; user-level: `userCacheDir("mihako")` | Safe-to-delete disposable caches: `cache.sqlite`, `metadata-artwork/`, `media-processing/` |
 | **`preparedMediaDir`** | Derived from `dataDir` | `<dataDir>/prepared-media` | High-cost prepared/transcoded `.media` copies (excluded from disposable cache) |
-| **`logDir`** | `ANISHELF_LOG_PATH` | System service or `root`: `/var/log/anishelf/anishelf.log`; user-level: `userLogDir("anishelf")/anishelf.log` | Rotating server logs |
+| **`logDir`** | `MIHAKO_LOG_PATH` | System service or `root`: `/var/log/mihako/mihako.log`; user-level: `userLogDir("mihako")/mihako.log` | Rotating server logs |
 
 > Note: O24 is an operator/infrastructure layout separation only; no user-facing cache-size dashboard or in-app cache-clear UI is included.
 
-Reserve a dedicated directory for disposable server cache. Windows uses the platform cache location for `anishelf-cache` so the cache root sits outside the default data directory. A custom data directory without a cache override gets a separate cache keyed by its resolved path. A custom Desktop profile gets a per-profile subdirectory in the Desktop cache root. Before migration or cleanup, resolve physical paths (including existing ancestors) and reject a cache root that overlaps durable application storage, configured media roots, or desktop offline storage. Refuse to adopt a nonempty cache root of unknown ownership. Treat the fixed prepared-media directory as application-owned and reject a symlink at that path. Automatic cleanup acts only on recognized Anishelf files and job directories, preserves unknown entries, and never follows symlinks during traversal.
+Reserve a dedicated directory for disposable server cache. Windows uses the platform cache location for `mihako-cache` so the cache root sits outside the default data directory. A custom data directory without a cache override gets a separate cache keyed by its resolved path. A custom Desktop profile gets a per-profile subdirectory in the Desktop cache root. Before migration or cleanup, resolve physical paths (including existing ancestors) and reject a cache root that overlaps durable application storage, configured media roots, or desktop offline storage. Refuse to adopt a nonempty cache root of unknown ownership. Treat the fixed prepared-media directory as application-owned and reject a symlink at that path. Automatic cleanup acts only on recognized Mihako files and job directories, preserves unknown entries, and never follows symlinks during traversal.
 
 Operators can clear the entire server cache after stopping the backend and waiting for workers and SQLite connections to close. On restart, recreate the cache database and rebuild artwork and inspections on demand. Live media-processing workspaces belong to active jobs until shutdown or recovery.
 
@@ -185,7 +185,7 @@ Operators can clear the entire server cache after stopping the backend and waiti
 | Concern | Decision | Implementation |
 | --- | --- | --- |
 | **Directory layout** | **Unify** | Single `StorageLayout` in `platform/`; modules receive only their assigned path(s). |
-| **SQLite instances & lifecycle** | **Unify** | `app/bootstrap/database.ts` owns both `anishelf.sqlite` (durable) and `cache.sqlite` (disposable, auto-recreated if corrupted). |
+| **SQLite instances & lifecycle** | **Unify** | `app/bootstrap/database.ts` owns both `mihako.sqlite` (durable) and `cache.sqlite` (disposable, auto-recreated if corrupted). |
 | **File & cache primitives** | **Unify** | Reuse `platform/state-file.ts` for atomic private writes (`0o700`/`0o600`, temp + `fsync` + `rename` + cleanup) and add shared `platform/` helpers for bounded in-memory LRU and write-behind batch flushing. |
 | **Schemas & repositories** | **Keep modular** | Each module keeps its own `schema.ts`, `repository.ts`, and `persistence.ts` ports per [Architecture](architecture.md#source-organization-and-dependency-boundaries). |
 | **Database engine** | **Keep SQLite** | SQLite WAL fits embedded desktop and zero-ops self-hosted deployments. Revisit PostgreSQL only if multi-instance horizontal scaling or public multi-tenant SaaS becomes a requirement. |
@@ -198,7 +198,7 @@ Operators can clear the entire server cache after stopping the backend and waiti
 
 | Database | Pragmas & Maintenance |
 | --- | --- |
-| **Main DB (`anishelf.sqlite`)** | Keep `foreign_keys = ON`, `busy_timeout`, WAL and `synchronous = FULL` as the baseline. Benchmark `cache_size = -32000` and `temp_store = MEMORY` against peak memory and latency. On graceful shutdown, drain writers before `PRAGMA optimize` and `wal_checkpoint(TRUNCATE)`. |
+| **Main DB (`mihako.sqlite`)** | Keep `foreign_keys = ON`, `busy_timeout`, WAL and `synchronous = FULL` as the baseline. Benchmark `cache_size = -32000` and `temp_store = MEMORY` against peak memory and latency. On graceful shutdown, drain writers before `PRAGMA optimize` and `wal_checkpoint(TRUNCATE)`. |
 | **Cache DB (`cache.sqlite`)** | WAL with `synchronous = OFF` for rebuildable data. Recreate a missing database. Track the schema fingerprint in `PRAGMA user_version` and rebuild the database and its WAL sidecars when the schema changes. On confirmed corruption, close connections before replacing the database and its WAL sidecars. For lock contention, permission errors, I/O failures or a full disk, preserve the files, log the cause and bypass the cache where possible. |
 | **Desktop offline DB (`offline-cache/index.sqlite`)** | Use WAL and a busy timeout. Version 1 uses a strict table with an integer sequence for insertion order and unique entry IDs. Unsupported indexes remain untouched. |
 
@@ -255,18 +255,18 @@ For new jobs, keep scratch files in the processing workspace and write the final
 
 The following items are intentionally excluded from the current O24 implementation scope and tracked as **Optional** in [Requirements](../requirements.md):
 
-- **Online database hot backup** ([O27](../requirements.md#online-database-hot-backup-o27)): Exporting consistent `anishelf.sqlite` snapshots via `db.backup()` without stopping Backend.
+- **Online database hot backup** ([O27](../requirements.md#online-database-hot-backup-o27)): Exporting consistent `mihako.sqlite` snapshots via `db.backup()` without stopping Backend.
 - **Persistent client query cache via IndexedDB** ([WI21](../requirements.md#persistent-client-query-cache-wi21)): Allowlisted TanStack Query + IndexedDB persistence for read-only library/detail views on slow/WAN networks.
 
 ## 9. Local Baseline and Comparison
 
-Build Backend with `npm run build --workspace @anishelf/backend` and run
-`npm run benchmark:persistence --workspace @anishelf/backend`. The benchmark uses
+Build Backend with `npm run build --workspace @mihako/backend` and run
+`npm run benchmark:persistence --workspace @mihako/backend`. The benchmark uses
 a temporary data directory, 5,000 library files, 12 concurrent synthetic cover
 requests, and 240 playback heartbeats spaced 15 seconds apart in simulated playback
 time. Its JSON includes elapsed time, peak and sampled RSS, heap and external buffers,
 artwork bytes, transaction count and WAL growth. To compare with another checkout,
-set `ANISHELF_BENCHMARK_BACKEND_DIR` to its built Backend `dist` directory and keep
+set `MIHAKO_BENCHMARK_BACKEND_DIR` to its built Backend `dist` directory and keep
 that checkout's migrations alongside the build.
 
 A local comparison on Linux with Node 26 used the same inputs on the pre-O24 and O24
@@ -290,8 +290,8 @@ content. In a separate warm-cache comparison, 12 requests completed in 4 ms befo
 O24 and 6 ms with O24, with zero upstream requests in both cases. An unchanged
 projected detail schedules a recency touch without saving or pruning snapshots.
 
-Run `npm run benchmark:persistence --workspace @anishelf/backend -- --sqlite`
-to compare SQLite settings independently. Set `ANISHELF_BENCHMARK_WORK_DIR` to
+Run `npm run benchmark:persistence --workspace @mihako/backend -- --sqlite`
+to compare SQLite settings independently. Set `MIHAKO_BENCHMARK_WORK_DIR` to
 a directory on the volume being measured. Each trial uses a fresh copy of the
 same main database with 12,000 metadata snapshots, 20 read and sort samples, and
 240 direct playback commits. Each row changes one setting from the baseline.

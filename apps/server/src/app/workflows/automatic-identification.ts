@@ -1,7 +1,7 @@
 import {
 	type IdentificationResult,
 	identificationDefaults,
-} from "@anishelf/anime-identification";
+} from "@mihako/anime-identification";
 import type { Logger } from "pino";
 import type {
 	AnimeCatalogApi,

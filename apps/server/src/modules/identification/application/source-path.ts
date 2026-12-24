@@ -1,5 +1,5 @@
 import { sep } from "node:path";
-import type { IdentificationSourcePath } from "@anishelf/anime-identification";
+import type { IdentificationSourcePath } from "@mihako/anime-identification";
 import { relativePathParts } from "../../../platform/paths.js";
 
 export function identificationSourcePath(

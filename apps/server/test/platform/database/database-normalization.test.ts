@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { IdentificationResult } from "@anishelf/anime-identification";
+import type { IdentificationResult } from "@mihako/anime-identification";
 import Database from "better-sqlite3";
 import { is } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/better-sqlite3";
@@ -30,10 +30,10 @@ afterEach(async () => {
 	for (const dispose of cleanup.splice(0).reverse()) await dispose();
 });
 async function fixture() {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-relational-"));
+	const directory = await mkdtemp(join(tmpdir(), "mihako-relational-"));
 	cleanup.push(() => rm(directory, { recursive: true, force: true }));
 	ApplicationDatabase.open(directory).close();
-	const raw = new Database(join(directory, "anishelf.sqlite"));
+	const raw = new Database(join(directory, "mihako.sqlite"));
 	return { directory, raw };
 }
 test("persists all normalized aggregates, preserves ordered children and survives reopen", async () => {
@@ -491,7 +491,7 @@ test("persists all normalized aggregates, preserves ordered children and survive
 			db.close();
 		}
 	}
-	const inspected = new Database(join(directory, "anishelf.sqlite"));
+	const inspected = new Database(join(directory, "mihako.sqlite"));
 	try {
 		expect(inspected.pragma("foreign_key_check")).toEqual([]);
 		const expectedTableNames: string[] = [];
@@ -546,9 +546,9 @@ test("persists all normalized aggregates, preserves ordered children and survive
 test.each([0, 1, 2, 3])(
 	"rejects an unsupported database format %s without changing its records",
 	async (version) => {
-		const directory = await mkdtemp(join(tmpdir(), "anishelf-unsupported-"));
+		const directory = await mkdtemp(join(tmpdir(), "mihako-unsupported-"));
 		cleanup.push(() => rm(directory, { recursive: true, force: true }));
-		const original = new Database(join(directory, "anishelf.sqlite"));
+		const original = new Database(join(directory, "mihako.sqlite"));
 		original.exec(
 			"CREATE TABLE existing_data (value TEXT NOT NULL); INSERT INTO existing_data VALUES ('preserved')",
 		);
@@ -557,7 +557,7 @@ test.each([0, 1, 2, 3])(
 		expect(() => ApplicationDatabase.open(directory)).toThrow(
 			"Unsupported database format",
 		);
-		const inspected = new Database(join(directory, "anishelf.sqlite"));
+		const inspected = new Database(join(directory, "mihako.sqlite"));
 		try {
 			expect(inspected.prepare("SELECT * FROM existing_data").all()).toEqual([
 				{ value: "preserved" },
@@ -578,7 +578,7 @@ test("database constraints reject invalid state, singleton duplicates, negative 
 	raw.close();
 	const db = ApplicationDatabase.open(directory);
 	db.close();
-	const inspected = new Database(join(directory, "anishelf.sqlite"));
+	const inspected = new Database(join(directory, "mihako.sqlite"));
 	try {
 		expect(() =>
 			inspected.exec(

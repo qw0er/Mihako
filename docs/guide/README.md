@@ -1,4 +1,4 @@
-# Using Anishelf
+# Using Mihako
 
 | Task | Guide |
 | --- | --- |
@@ -39,7 +39,7 @@ shortcut when a saved position can be resumed or rewatched.
 
 Anime details show episode titles when metadata is available for a matching
 regular episode, including aired episodes without local files. For AniList
-works, Anishelf can use Bangumi titles after verifying the work and episode
+works, Mihako can use Bangumi titles after verifying the work and episode
 numbering. Custom episode labels take priority.
 
 Choose AniList, Bangumi or MyAnimeList as the default metadata source in
@@ -77,7 +77,7 @@ resources whose files are currently unavailable.
 
 ## Playback
 
-Anishelf uses libmedia-react-player on Web and desktop. It includes a
+Mihako uses libmedia-react-player on Web and desktop. It includes a
 WebAssembly SIMD software decoding fallback for codecs such as H.264, HEVC
 and AV1. Playback depends on the file's container and codec profile, the
 browser or desktop runtime, and the device.
@@ -90,7 +90,7 @@ Matching SRT, WebVTT, ASS and SSA sidecars are also available. If styled
 rendering fails, playback continues with basic subtitles for that track.
 
 Use **Settings → Skip interval** in the player to choose 5, 10, 15, or 30
-seconds for the skip buttons and arrow keys. Anishelf remembers the choice in
+seconds for the skip buttons and arrow keys. Mihako remembers the choice in
 the current browser or desktop profile. Streamed and cached videos use the same
 interval in the desktop app.
 
@@ -118,7 +118,7 @@ resume shortcut appears when your most recent playback record can be resumed.
 ## Tracking
 
 In **Settings → Account → Tracking service**, select **Local** and choose
-**Use local tracking**. Local tracks all works on the Anishelf server without a
+**Use local tracking**. Local tracks all works on the Mihako server without a
 third-party account. Use **Edit progress** on a work to set its status and the
 number of episodes watched. You can mark an episode watched from the player.
 When you finish an untracked work's first eligible episode, review the prompt

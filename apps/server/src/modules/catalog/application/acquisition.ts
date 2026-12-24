@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { IdentificationResult } from "@anishelf/anime-identification";
+import type { IdentificationResult } from "@mihako/anime-identification";
 import { DomainError } from "../../../shared/errors.js";
 import type { SourceIdentity } from "../../resources/public.js";
 import type {
@@ -149,7 +149,7 @@ export class AcquisitionAssociation {
 						})),
 						offset: 0,
 						reason:
-							"Associated with the accepted Anishelf download target; filename differences are advisory.",
+							"Associated with the accepted Mihako download target; filename differences are advisory.",
 					},
 				],
 			},

@@ -1,4 +1,4 @@
-import type { OfflineCacheTarget } from "@anishelf/contracts/offline-cache";
+import type { OfflineCacheTarget } from "@mihako/contracts/offline-cache";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
 	ChevronRight,

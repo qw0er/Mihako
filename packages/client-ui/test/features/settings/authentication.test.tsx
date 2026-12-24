@@ -190,7 +190,7 @@ test("password form rejects fewer than eight characters", async () => {
 });
 test("business 401 signals session loss while wrong login passwords do not", async () => {
 	const expired = vi.fn();
-	window.addEventListener("anishelf:auth-required", expired);
+	window.addEventListener("mihako:auth-required", expired);
 	try {
 		fetcher.mockImplementation(async (input) =>
 			input === "/api/auth/session"
@@ -215,7 +215,7 @@ test("business 401 signals session loss while wrong login passwords do not", asy
 		).rejects.toMatchObject({ status: 401 });
 		await waitFor(() => expect(expired).toHaveBeenCalledOnce());
 	} finally {
-		window.removeEventListener("anishelf:auth-required", expired);
+		window.removeEventListener("mihako:auth-required", expired);
 	}
 });
 test.each([

@@ -1,4 +1,4 @@
-import { ApiClientError, createApiClient } from "@anishelf/client-core";
+import { ApiClientError, createApiClient } from "@mihako/client-core";
 import { expect, test, vi } from "vitest";
 import type { ServerSignInResult } from "../src/ipc/desktop.js";
 import { DesktopAuthentication } from "../src/renderer/server/authentication.js";
@@ -8,14 +8,14 @@ test("a stale session check clears its credential before a queued sign-in", asyn
 	const signIn = vi.fn(
 		async (): Promise<ServerSignInResult> => ({
 			status: "ok",
-			origin: "https://anishelf.example.com",
+			origin: "https://mihako.example.com",
 		}),
 	);
 	const clearDeviceToken = vi.fn(async () => {});
 	const authentication = new DesktopAuthentication(
 		{ request: () => response.promise },
 		{ signIn, clearDeviceToken },
-		"https://anishelf.example.com",
+		"https://mihako.example.com",
 	);
 	const session = authentication.getSession({ retry: true });
 	const login = authentication.signIn("password");
@@ -35,14 +35,14 @@ test("a rejected sign-in does not block a retry", async () => {
 		.fn(
 			async (): Promise<ServerSignInResult> => ({
 				status: "ok",
-				origin: "https://anishelf.example.com",
+				origin: "https://mihako.example.com",
 			}),
 		)
 		.mockResolvedValueOnce({ status: "rejected", httpStatus: 429 });
 	const authentication = new DesktopAuthentication(
 		{ request: vi.fn() },
 		{ signIn, clearDeviceToken: vi.fn() },
-		"https://anishelf.example.com",
+		"https://mihako.example.com",
 	);
 	const rejected = authentication.signIn("password");
 	const retry = authentication.signIn("password");
@@ -75,7 +75,7 @@ test("the startup session check retries a timeout and a transient HTTP failure",
 		const authentication = new DesktopAuthentication(
 			createApiClient({ fetch }),
 			{ signIn: vi.fn(), clearDeviceToken },
-			"https://anishelf.example.com",
+			"https://mihako.example.com",
 		);
 		const session = authentication.getSession({ retry: true });
 		await vi.advanceTimersByTimeAsync(0);
@@ -103,7 +103,7 @@ test("the startup session check stops after two retries", async () => {
 		const authentication = new DesktopAuthentication(
 			{ request },
 			{ signIn: vi.fn(), clearDeviceToken: vi.fn() },
-			"https://anishelf.example.com",
+			"https://mihako.example.com",
 		);
 		const result = expect(
 			authentication.getSession({ retry: true }),
@@ -128,7 +128,7 @@ test("leaving the startup route prevents another session request", async () => {
 		const authentication = new DesktopAuthentication(
 			{ request },
 			{ signIn: vi.fn(), clearDeviceToken: vi.fn() },
-			"https://anishelf.example.com",
+			"https://mihako.example.com",
 		);
 		const result = expect(
 			authentication.getSession({ signal: controller.signal, retry: true }),

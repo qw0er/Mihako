@@ -1,5 +1,5 @@
-import { AnitomyIdentificationParser } from "@anishelf/anime-identification";
-import { IdentificationStatusSchema } from "@anishelf/contracts/schemas/anime-catalog";
+import { AnitomyIdentificationParser } from "@mihako/anime-identification";
+import { IdentificationStatusSchema } from "@mihako/contracts/schemas/anime-catalog";
 
 import { createCatalogModule } from "../../modules/catalog/create.js";
 import { registerCatalogRoutes } from "../../modules/catalog/http.js";

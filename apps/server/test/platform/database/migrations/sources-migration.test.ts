@@ -6,7 +6,7 @@ import { ApplicationDatabase } from "../../../../src/app/bootstrap/database.js";
 
 test("subscription definitions survive reopen without a pre-registered source", async () => {
 	const directory = await mkdtemp(
-		join(tmpdir(), "anishelf-subscription-definition-"),
+		join(tmpdir(), "mihako-subscription-definition-"),
 	);
 	let database = ApplicationDatabase.open(directory);
 	try {

@@ -1,10 +1,10 @@
 import { join } from "node:path";
-import type { MediaTools } from "@anishelf/media-tools";
+import type { MediaTools } from "@mihako/media-tools";
 import {
 	type MediaToolPolicy,
 	mediaToolPolicy,
 	validateMediaToolPolicy,
-} from "@anishelf/media-tools/policy";
+} from "@mihako/media-tools/policy";
 import type { Logger } from "pino";
 import { defaultSortingPolicy } from "../../shared/sorting.js";
 import type { ResourcesApi } from "../resources/public.js";

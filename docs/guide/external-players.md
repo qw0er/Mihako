@@ -1,6 +1,6 @@
 # External players
 
-Anishelf hands media to external players in two host-specific ways:
+Mihako hands media to external players in two host-specific ways:
 
 - **Web** saves URL templates and opens a custom-scheme URL. The target app must
   support that scheme.
@@ -8,7 +8,7 @@ Anishelf hands media to external players in two host-specific ways:
   directly. No protocol handler is required.
 
 Both use the original media URL with an expiring access token. External playback
-never updates Anishelf progress or history.
+never updates Mihako progress or history.
 
 ## Web
 
@@ -36,7 +36,7 @@ Built-in entries depend on the detected client platform.
 | Android | MX Player Pro | `intent:{url}#Intent;action=android.intent.action.VIEW;package=com.mxtech.videoplayer.pro;type={mimeType};end` |
 
 Android uses an explicit VIEW intent with the package name and media MIME type
-because Anishelf's media routes have no filename extension. Browsers on other
+because Mihako's media routes have no filename extension. Browsers on other
 platforms can also open a custom template when the target application registers
 that scheme.
 
@@ -46,9 +46,9 @@ rejected.
 
 ## Desktop
 
-Anishelf checks the desktop process's `PATH` first, then the configured `PATH`
+Mihako checks the desktop process's `PATH` first, then the configured `PATH`
 and common installation locations. Detected presets appear in the
-**Open in external player** menu. Anishelf resolves the executable again before
+**Open in external player** menu. Mihako resolves the executable again before
 launching a preset.
 
 | OS | Detected players | Additional search locations |
@@ -78,8 +78,8 @@ Windows an executable path must end in `.exe` or `.com`.
 
 Choosing an entry from **Open in external player** shows a native confirmation
 dialog with the exact command. The access token is masked in the dialog. After
-confirmation Anishelf starts the process detached with no shell, so arguments are
-passed literally and the player keeps running when Anishelf closes.
+confirmation Mihako starts the process detached with no shell, so arguments are
+passed literally and the player keeps running when Mihako closes.
 
 Desktop player settings are stored on this computer in a plain
 `<Electron userData>/external-players.json` file, not in browser storage or on the

@@ -7,7 +7,7 @@ import {
 	ProfileYamlResultSchema,
 	ProfileYamlValidateSchema,
 	profileYamlMaxBytes,
-} from "@anishelf/contracts/schemas/profile-yaml";
+} from "@mihako/contracts/schemas/profile-yaml";
 import type { Logger } from "pino";
 import type { HttpInstance } from "./instance.js";
 

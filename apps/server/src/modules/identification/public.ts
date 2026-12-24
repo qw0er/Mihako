@@ -1,4 +1,4 @@
-import type { IdentificationResult } from "@anishelf/anime-identification";
+import type { IdentificationResult } from "@mihako/anime-identification";
 import type { SourceIdentity } from "../resources/public.js";
 
 export type { IdentificationMetadata } from "./ports.js";

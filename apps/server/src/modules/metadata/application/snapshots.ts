@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { workKey } from "@anishelf/contracts/references";
+import { workKey } from "@mihako/contracts/references";
 import type { Logger } from "pino";
 import type { ReferenceRegistry } from "../../identity/public.js";
 import { metadataDefaults } from "../defaults.js";

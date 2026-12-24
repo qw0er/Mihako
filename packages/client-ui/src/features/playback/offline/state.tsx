@@ -2,7 +2,7 @@ import {
 	type OfflineCacheEntry,
 	type OfflineCacheHost,
 	offlineCachePath,
-} from "@anishelf/contracts/offline-cache";
+} from "@mihako/contracts/offline-cache";
 import {
 	createContext,
 	type ReactNode,

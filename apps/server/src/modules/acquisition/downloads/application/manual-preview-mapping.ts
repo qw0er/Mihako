@@ -1,5 +1,5 @@
 import { posix } from "node:path";
-import type { ManualBatchPreviewResult } from "@anishelf/contracts/http";
+import type { ManualBatchPreviewResult } from "@mihako/contracts/http";
 import { matchVideoSidecars } from "../../../../shared/video-sidecars.js";
 import type {
 	AcquisitionTarget,

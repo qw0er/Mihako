@@ -72,13 +72,13 @@ jobs:
         include:
           - platform: linux
             runner: ubuntu-latest
-            extensions: AppImage,deb,rpm
+            packages: x86_64.AppImage,amd64.deb,x86_64.rpm
           - platform: windows
             runner: windows-latest
-            extensions: exe
+            packages: x64.exe
           - platform: macos
             runner: macos-latest
-            extensions: dmg
+            packages: arm64.dmg
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     steps:
@@ -104,26 +104,26 @@ jobs:
 
       - name: Build desktop packages
         env:
-          ANISHELF_BUILD_TAG: ${{ github.event_name == 'push' && github.ref_name || '' }}
-          ANISHELF_BUILD_COMMIT: ${{ github.sha }}
-          ANISHELF_BUILD_CHANNEL: ${{ github.event_name == 'workflow_dispatch' && 'testing' || 'stable' }}
+          MIHAKO_BUILD_TAG: ${{ github.event_name == 'push' && github.ref_name || '' }}
+          MIHAKO_BUILD_COMMIT: ${{ github.sha }}
+          MIHAKO_BUILD_CHANNEL: ${{ github.event_name == 'workflow_dispatch' && 'testing' || 'stable' }}
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
         run: npm run package:desktop -- --publish never
 
       - name: Verify expected packages
         shell: bash
         env:
-          EXTENSIONS: ${{ matrix.extensions }}
+          PACKAGES: ${{ matrix.packages }}
         run: |
-          IFS=, read -ra extensions <<< "$EXTENSIONS"
-          shopt -s nullglob
-          for extension in "${extensions[@]}"; do
-            files=(apps/desktop/release/*."$extension")
-            if [ "${#files[@]}" -ne 1 ]; then
-              echo "Expected exactly one .$extension package; found ${#files[@]}." >&2
+          version=$(node -p 'require("./package.json").version')
+          IFS=, read -ra packages <<< "$PACKAGES"
+          for suffix in "${packages[@]}"; do
+            file="apps/desktop/release/mihako-desktop-$version-$suffix"
+            if [ ! -s "$file" ]; then
+              echo "Missing desktop installer: $file" >&2
               exit 1
             fi
-            echo "Built ${files[0]}"
+            echo "Built $file"
           done
 
       - name: Upload desktop packages
@@ -131,11 +131,11 @@ jobs:
         with:
           name: desktop-${{ matrix.platform }}-${{ runner.arch }}
           path: |
-            apps/desktop/release/*.AppImage
-            apps/desktop/release/*.deb
-            apps/desktop/release/*.rpm
-            apps/desktop/release/*.exe
-            apps/desktop/release/*.dmg
+            apps/desktop/release/mihako-desktop-*.AppImage
+            apps/desktop/release/mihako-desktop-*.deb
+            apps/desktop/release/mihako-desktop-*.rpm
+            apps/desktop/release/mihako-desktop-*.exe
+            apps/desktop/release/mihako-desktop-*.dmg
           if-no-files-found: error
           retention-days: 7
 
@@ -196,9 +196,9 @@ jobs:
           outputs: type=image,name=ghcr.io/qw0er/anishelf-${{ matrix.component }},push-by-digest=true,name-canonical=true,push=true
           labels: ${{ steps.metadata.outputs.labels }}
           build-args: |
-            ANISHELF_BUILD_TAG=${{ github.event_name == 'push' && github.ref_name || '' }}
-            ANISHELF_BUILD_COMMIT=${{ github.sha }}
-            ANISHELF_BUILD_CHANNEL=${{ github.event_name == 'workflow_dispatch' && 'testing' || 'stable' }}
+            MIHAKO_BUILD_TAG=${{ github.event_name == 'push' && github.ref_name || '' }}
+            MIHAKO_BUILD_COMMIT=${{ github.sha }}
+            MIHAKO_BUILD_CHANNEL=${{ github.event_name == 'workflow_dispatch' && 'testing' || 'stable' }}
           cache-from: type=gha,scope=image-${{ matrix.component }}-${{ matrix.architecture }}
           cache-to: type=gha,scope=image-${{ matrix.component }}-${{ matrix.architecture }},mode=max
 

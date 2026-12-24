@@ -1,4 +1,4 @@
-import type { ExternalWorkReference } from "@anishelf/contracts/references";
+import type { ExternalWorkReference } from "@mihako/contracts/references";
 export interface WorkReference {
 	id: string;
 }

@@ -1,4 +1,4 @@
-import type { TranscodeProfileCatalog } from "@anishelf/contracts/http";
+import type { TranscodeProfileCatalog } from "@mihako/contracts/http";
 import type { SystemApi } from "../../public.js";
 export function transcodeProfileCatalog(
 	configuration: Pick<

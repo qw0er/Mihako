@@ -40,7 +40,7 @@ test("resource consumers do not interpret directory roots or read the directory 
 
 async function scan(files) {
 	const directory = await realpath(
-		await mkdtemp(join(tmpdir(), "anishelf-architecture-")),
+		await mkdtemp(join(tmpdir(), "mihako-architecture-")),
 	);
 	try {
 		const sources = {

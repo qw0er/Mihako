@@ -1,4 +1,4 @@
-import { defaultLanguage } from "@anishelf/contracts/defaults";
+import { defaultLanguage } from "@mihako/contracts/defaults";
 import { DomainError } from "../../../shared/errors.js";
 import {
 	type DeepReadonly,

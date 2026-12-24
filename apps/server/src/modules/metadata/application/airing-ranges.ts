@@ -1,4 +1,4 @@
-import { workReference } from "@anishelf/contracts/references";
+import { workReference } from "@mihako/contracts/references";
 import type { Logger } from "pino";
 import { metadataDefaults as policy } from "../defaults.js";
 import type {

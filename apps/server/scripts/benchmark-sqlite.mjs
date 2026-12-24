@@ -113,7 +113,7 @@ export async function compareSqlite(root, backend) {
 		new URL("app/bootstrap/database.js", backend)
 	);
 	const directory = join(root, "sqlite-tuning");
-	const template = join(directory, "anishelf.sqlite");
+	const template = join(directory, "mihako.sqlite");
 	await mkdir(directory);
 	ApplicationDatabase.open(directory).close();
 	seed(template);

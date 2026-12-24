@@ -1,4 +1,4 @@
-import { createServerConnection } from "@anishelf/client-core/connection";
+import { createServerConnection } from "@mihako/client-core/connection";
 import { expect, test, vi } from "vitest";
 import { createClientRuntime } from "../../../src/shared/api/connection.js";
 import { testPlatform, testRuntime } from "../../setup.js";

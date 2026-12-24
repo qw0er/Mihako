@@ -15,17 +15,15 @@ afterEach(async () => {
 	for (const close of cleanup.splice(0).reverse()) await close();
 });
 async function fixture() {
-	const directory = await mkdtemp(
-		join(tmpdir(), "anishelf-settings-ownership-"),
-	);
+	const directory = await mkdtemp(join(tmpdir(), "mihako-settings-ownership-"));
 	cleanup.push(() => rm(directory, { recursive: true, force: true }));
 	const root = join(directory, "media");
 	const other = join(directory, "other");
 	await mkdir(root);
 	await mkdir(other);
 	const system = await createSystemModule({
-		ANISHELF_DATA_DIR: join(directory, "data"),
-		ANISHELF_INITIAL_RESOURCE_ROOTS: root,
+		MIHAKO_DATA_DIR: join(directory, "data"),
+		MIHAKO_INITIAL_RESOURCE_ROOTS: root,
 	});
 	const resources = await createResourcesModule({ system: system.api, logger });
 	cleanup.push(() => resources.close());

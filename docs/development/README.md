@@ -1,4 +1,4 @@
-# Anishelf Development
+# Mihako Development
 
 [Architecture](architecture.md) · [Backend module refactoring plan](anime-module-refactor.md) · [Future clients](clients.md) · [Playback](playback.md) · [Acquisition](acquisition.md) · [UI design](design-system.md) · [Database](database-design.md) · [Persistent data](persistent-data.md) · [Legacy compatibility](legacy-compatibility.md) · [Operations](../guide/operations.md)
 
@@ -25,10 +25,10 @@ Use `BROWSER=none npm run dev` to skip opening the browser. The first Backend
 startup prints the login password. Vite proxies `/api` to Backend at
 `127.0.0.1:3000`.
 
-Web and standalone backend development store runtime data in `.temp/backend/`
-at the repository root. Set `ANISHELF_DATA_DIR` to use a different absolute path.
-Desktop development stores its Electron profile in `.temp/desktop/` and its
-bundled backend data in `.temp/desktop/backend/`. Each development checkout has
+Web and standalone backend development store runtime data in `.temp/mihako/backend/`
+at the repository root. Set `MIHAKO_DATA_DIR` to use a different absolute path.
+Desktop development stores its Electron profile in `.temp/mihako/desktop/` and its
+bundled backend data in `.temp/mihako/desktop/backend/`. Each development checkout has
 its own data, separate from the installed application and regular start commands.
 
 | Command | Purpose |
@@ -59,9 +59,9 @@ The desktop app defaults to its bundled backend. Change the connection in **Sett
 
 | Setting | Use |
 | --- | --- |
-| `ANISHELF_FRONTEND_DIR` | Enable Backend Web hosting from an absolute directory containing a prebuilt `index.html` |
-| `ANISHELF_PUBLIC_ORIGIN` | Set the browser-facing origin for domain access |
-| `ANISHELF_TRUSTED_PROXIES` | Trust only the actual proxy chain; packaged containers include their private Web proxy |
+| `MIHAKO_FRONTEND_DIR` | Enable Backend Web hosting from an absolute directory containing a prebuilt `index.html` |
+| `MIHAKO_PUBLIC_ORIGIN` | Set the browser-facing origin for domain access |
+| `MIHAKO_TRUSTED_PROXIES` | Trust only the actual proxy chain; packaged containers include their private Web proxy |
 
 Development retains password authentication and CSRF protection. The packaged
 Web service serves the SPA and proxies the API on one origin. See
@@ -86,7 +86,7 @@ Add structured lifecycle/failure logs when changing business behavior.
 ## Database migrations
 
 1. Change the owning module's schema and persistence mapping.
-2. Run `npm run db:generate --workspace @anishelf/backend`.
+2. Run `npm run db:generate --workspace @mihako/backend`.
 3. Review and commit generated SQL and migration metadata with the change.
 4. Verify upgrade preservation and restart behavior using a disk-backed fixture.
 
@@ -194,13 +194,13 @@ Normal status reads do not emit business events.
 | Production build | `npm run build` |
 | Formatting | `npm run biome:check` |
 | Dependency boundaries | `npm run architecture:check` and `npm run architecture:test` |
-| Backend suite | `npm run test --workspace @anishelf/backend` |
-| React client suite | `npm run test --workspace @anishelf/client-ui` |
+| Backend suite | `npm run test --workspace @mihako/backend` |
+| React client suite | `npm run test --workspace @mihako/client-ui` |
 | Install Chromium for Web E2E | `npm run install:chromium` |
 | All end-to-end suites | `npm run test:e2e` |
 | Web browser end-to-end suite | `npm run test:e2e:web` |
 | Electron desktop end-to-end suite | `npm run test:e2e:desktop` |
-| One backend file | `npm run test --workspace @anishelf/backend -- test/app/anime-detail.test.ts` |
+| One backend file | `npm run test --workspace @mihako/backend -- test/app/anime-detail.test.ts` |
 | Deployment fixtures | `npm run test:deployment` |
 | Complete identification audit | `node --import tsx scripts/manual-tests/anime-identification-corpus.mts test`; [corpus usage](../../apps/server/test/fixtures/anime-identification/README.md) |
 
@@ -248,7 +248,7 @@ profile. On Linux without a display, run
 `xvfb-run -a npm run test:e2e:desktop`. The test stops the source server after
 caching a video and checks playback, sidecar subtitles, and local resume across
 Electron restarts. If Electron is missing, install it with
-`npm run install:electron --workspace @anishelf/desktop`.
+`npm run install:electron --workspace @mihako/desktop`.
 
 Once Chromium and Electron are available, run `npm run test:e2e` for both
 suites or `npm run test:all` to run the regular tests first. On headless Linux,
@@ -304,7 +304,7 @@ the mount options.
 For the opt-in real TLS/two-Caddy session regression:
 
 ```sh
-ANISHELF_TEST_CADDY_BIN=/absolute/path/to/caddy npm run test --workspace @anishelf/backend -- test/transport/https-proxy.test.ts
+MIHAKO_TEST_CADDY_BIN=/absolute/path/to/caddy npm run test --workspace @mihako/backend -- test/transport/https-proxy.test.ts
 ```
 
 It needs local sockets and child processes, keeps certificates temporary and does

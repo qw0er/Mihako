@@ -7,8 +7,8 @@ import {
 	PasswordField,
 	SignInPanel,
 	Spinner,
-} from "@anishelf/client-ui";
-import { offlineCachePath } from "@anishelf/contracts/offline-cache";
+} from "@mihako/client-ui";
+import { offlineCachePath } from "@mihako/contracts/offline-cache";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -84,7 +84,7 @@ export function DesktopLoginPage({
 						inputMode="url"
 						autoComplete="off"
 						spellCheck={false}
-						placeholder="https://anishelf.example.com"
+						placeholder="https://mihako.example.com"
 						required
 						disabled={pending}
 						aria-invalid={error === "invalidAddress" || undefined}

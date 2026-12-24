@@ -9,7 +9,7 @@ async function main(): Promise<void> {
 		process.off("SIGTERM", shutdown);
 		const timer = setTimeout(() => {
 			process.stderr.write(
-				`Anishelf shutdown exceeded ${shutdownTimeoutMs} milliseconds.\n`,
+				`Mihako shutdown exceeded ${shutdownTimeoutMs} milliseconds.\n`,
 			);
 			process.exit(1);
 		}, shutdownTimeoutMs);
@@ -17,7 +17,7 @@ async function main(): Promise<void> {
 		void backend
 			.close()
 			.catch((error: unknown) => {
-				console.error("Anishelf shutdown failed.", error);
+				console.error("Mihako shutdown failed.", error);
 				process.exitCode = 1;
 			})
 			.finally(() => clearTimeout(timer));

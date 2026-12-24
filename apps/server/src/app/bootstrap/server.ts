@@ -1,4 +1,4 @@
-import type { MediaTools } from "@anishelf/media-tools";
+import type { MediaTools } from "@mihako/media-tools";
 import type { Logger } from "pino";
 
 import { createMediaModule } from "../../modules/media/create.js";
@@ -153,7 +153,7 @@ export async function createServer(
 		if (!localOnly && authentication.initialPassword)
 			app.addHook("onListen", async () => {
 				process.stdout.write(
-					`\nAnishelf authentication initialized.\nInitial password: ${authentication.initialPassword}\nThis password will not be displayed again. You can change it in Settings.\n\n`,
+					`\nMihako authentication initialized.\nInitial password: ${authentication.initialPassword}\nThis password will not be displayed again. You can change it in Settings.\n\n`,
 				);
 				authentication.initialPassword = undefined;
 			});

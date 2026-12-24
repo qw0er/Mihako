@@ -1,4 +1,4 @@
-import type { MediaExecutionProgress, MediaInfo } from "@anishelf/media-tools";
+import type { MediaExecutionProgress, MediaInfo } from "@mihako/media-tools";
 import type { DeepReadonly } from "../../../../shared/policy.js";
 import type { SourceIdentity } from "../../../resources/public.js";
 import type {

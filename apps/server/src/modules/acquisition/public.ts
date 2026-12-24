@@ -7,7 +7,7 @@ import type {
 	ManualEpisodeDownloadInput,
 	ManualEpisodePreviewInput,
 	ManualEpisodePreviewResult,
-} from "@anishelf/contracts/http";
+} from "@mihako/contracts/http";
 import type { SourcesApi } from "./sources/public.js";
 
 export type { TorrentClient } from "./torrent-clients/public.js";

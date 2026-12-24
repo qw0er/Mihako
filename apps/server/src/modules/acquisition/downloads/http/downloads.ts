@@ -16,7 +16,7 @@ import {
 	ManualEpisodePreviewInputSchema,
 	ManualEpisodePreviewResultSchema,
 	maximumAcquisitionTorrentBase64,
-} from "@anishelf/contracts/schemas/downloads";
+} from "@mihako/contracts/schemas/downloads";
 import { Type } from "typebox";
 import type { HttpInstance } from "../../../../transport/instance.js";
 import { withRequestSignal } from "../../../../transport/request-signal.js";

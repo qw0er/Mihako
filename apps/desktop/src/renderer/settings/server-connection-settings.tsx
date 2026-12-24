@@ -10,7 +10,7 @@ import {
 	NativeSelectOption,
 	PasswordField,
 	Spinner,
-} from "@anishelf/client-ui";
+} from "@mihako/client-ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { DesktopBridge, ServerSignInResult } from "../../ipc/desktop.js";
@@ -118,7 +118,7 @@ export function ServerConnectionSettings({
 									inputMode="url"
 									autoComplete="off"
 									spellCheck={false}
-									placeholder="https://anishelf.example.com"
+									placeholder="https://mihako.example.com"
 									required
 									disabled={pending}
 									aria-describedby="settings-server-address-help"

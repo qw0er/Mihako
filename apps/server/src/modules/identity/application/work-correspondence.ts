@@ -1,4 +1,4 @@
-import { workKey } from "@anishelf/contracts/references";
+import { workKey } from "@mihako/contracts/references";
 import { LRUCache } from "lru-cache";
 import type { Logger } from "pino";
 import { abortable } from "../../../shared/abortable.js";

@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { MediaTools } from "@anishelf/media-tools";
+import { MediaTools } from "@mihako/media-tools";
 import { createSystemModule } from "../../modules/system/create.js";
 import type { Environment } from "../../platform/environment.js";
 import { ApplicationLogging } from "../../platform/logging/index.js";
@@ -103,7 +103,7 @@ export async function startBackend({
 				host: config.host,
 				port: typeof address === "object" ? address?.port : undefined,
 			},
-			"Anishelf API is listening.",
+			"Mihako API is listening.",
 		);
 		return runningBackend(origin, app, logging);
 	} catch (error) {
@@ -116,7 +116,7 @@ export async function startBackend({
 				{ event: "application.start_failed", err: error },
 				message,
 			);
-		else process.stderr.write(`Anishelf startup failed: ${message}\n`);
+		else process.stderr.write(`Mihako startup failed: ${message}\n`);
 
 		const failures = [error];
 		try {

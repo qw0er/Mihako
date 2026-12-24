@@ -1,7 +1,7 @@
 export type { PreparationCreation } from "./domain/model.js";
 
 import type { FileHandle } from "node:fs/promises";
-import type { PreparationRequest } from "@anishelf/contracts/http";
+import type { PreparationRequest } from "@mihako/contracts/http";
 import type { PreparationCreation, PreparationView } from "./domain/model.js";
 export interface PreparationApi {
 	catalog(fileId: string): Promise<PreparedMediaInventory>;
@@ -30,7 +30,7 @@ export interface PreparedMediaInventory {
 		sourceAudioStreamIndices: number[];
 		sizeBytes: number;
 		mimeType: string;
-		info: import("@anishelf/media-tools").MediaInfo;
+		info: import("@mihako/media-tools").MediaInfo;
 		updatedAtMs: number;
 	}[];
 }

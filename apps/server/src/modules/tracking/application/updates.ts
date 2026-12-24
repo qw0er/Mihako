@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { workReference } from "@anishelf/contracts/references";
+import { workReference } from "@mihako/contracts/references";
 import {
 	acceptsTrackingSource,
 	trackingScopeId,
-} from "@anishelf/contracts/tracking";
+} from "@mihako/contracts/tracking";
 import type { Logger } from "pino";
 import { DomainError } from "../../../shared/errors.js";
 import { TrackingProviderError } from "../domain/list.js";

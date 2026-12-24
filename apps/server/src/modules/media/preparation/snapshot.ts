@@ -1,4 +1,4 @@
-import type { MediaProcessingPlan } from "@anishelf/media-tools";
+import type { MediaProcessingPlan } from "@mihako/media-tools";
 import type { DeepReadonly } from "../../../shared/policy.js";
 
 /** Persisted encoding settings. Source identity and plan identity live in their indexed records. */

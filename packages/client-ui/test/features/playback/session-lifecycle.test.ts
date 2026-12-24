@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { originalTimeline } from "@anishelf/contracts/media";
+import { originalTimeline } from "@mihako/contracts/media";
 import type { LibmediaPlaybackSnapshot } from "libmedia-react-player";
 import { expect, test, vi } from "vitest";
 import * as playbackApi from "../../../src/features/playback/player/api.js";

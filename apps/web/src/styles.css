@@ -1,2 +1,6 @@
-@import "@anishelf/client-ui/styles.css";
+@import "@mihako/client-ui/styles.css";
 @source "./";
+
+:root {
+	--app-brand-icon: url("/favicon.svg");
+}

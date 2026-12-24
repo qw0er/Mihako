@@ -1,4 +1,4 @@
-import { trackingScopeId } from "@anishelf/contracts/tracking";
+import { trackingScopeId } from "@mihako/contracts/tracking";
 
 import { Link2, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";

@@ -44,7 +44,7 @@ export function authorizeMal(
 					"Referrer-Policy": "no-referrer",
 					Connection: "close",
 				})
-				.end("Return to Anishelf. You can close this tab.");
+				.end("Return to Mihako. You can close this tab.");
 			cleanup();
 			resolve(received.search);
 		});

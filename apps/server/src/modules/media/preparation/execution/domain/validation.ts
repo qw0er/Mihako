@@ -1,9 +1,9 @@
-import type { MediaInfo, MediaStream } from "@anishelf/media-tools";
+import type { MediaInfo, MediaStream } from "@mihako/media-tools";
 import {
 	codecLevel,
 	normalizeMediaProfile,
-} from "@anishelf/media-tools/acceptance-policy";
-import { MediaToolError } from "@anishelf/media-tools/errors";
+} from "@mihako/media-tools/acceptance-policy";
+import { MediaToolError } from "@mihako/media-tools/errors";
 import { type DeepReadonly, freeze } from "../../../../../shared/policy.js";
 import type { expectedOutputSpec } from "../../planning/public.js";
 import type { MediaExecutionRequest } from "../ports.js";

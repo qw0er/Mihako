@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const script = fileURLToPath(new URL("./release-notes.mjs", import.meta.url));
 
 function run(changelog, tag = "v1.3.1") {
-	const dir = mkdtempSync(join(tmpdir(), "anishelf-release-notes-"));
+	const dir = mkdtempSync(join(tmpdir(), "mihako-release-notes-"));
 	try {
 		writeFileSync(join(dir, "CHANGELOG.md"), changelog);
 		const result = spawnSync(process.execPath, [script, tag, "notes.md"], {

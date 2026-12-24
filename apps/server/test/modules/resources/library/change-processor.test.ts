@@ -17,7 +17,7 @@ afterEach(async () => {
 });
 
 test("controlled change batches discover, update and remove only affected subtrees", async () => {
-	fixture = await mkdtemp(join(tmpdir(), "anishelf-change-"));
+	fixture = await mkdtemp(join(tmpdir(), "mihako-change-"));
 	const media = join(fixture, "media");
 	const other = join("other", "keep.mkv");
 	const nested = join("series", "nested", "01.mkv");

@@ -27,7 +27,7 @@
 		"loading": "Loading schedule…"
 	},
 	"app": {
-		"name": "Anishelf",
+		"name": "Mihako",
 		"library": "Library",
 		"settings": "Settings",
 		"primaryNavigation": "Primary navigation",
@@ -84,8 +84,8 @@
 		"startScan": "Could not start scanning.",
 		"mediaPlayback": "This media could not be played in this browser.",
 		"playbackLoad": "The saved playback position could not be loaded. Retry to open the video.",
-		"playbackSave": "The playback position could not be saved to Anishelf. Please retry.",
-		"playbackSaveRetrying": "The playback position has not been saved to Anishelf. Retrying automatically.",
+		"playbackSave": "The playback position could not be saved to Mihako. Please retry.",
+		"playbackSaveRetrying": "The playback position has not been saved to Mihako. Retrying automatically.",
 		"network": "Cannot connect to the server. Check your connection and try again.",
 		"invalidResponse": "The server returned an invalid response. Please try again.",
 		"requestFailed": "The request failed. Please try again.",
@@ -109,7 +109,7 @@
 			"RESOURCE_ACCESS_DENIED": "Access to this resource is denied.",
 			"SCAN_FAILED": "The library scan failed.",
 			"INVALID_REQUEST": "The request is invalid.",
-			"NETWORK_HOST_REJECTED": "This hostname is not allowed. Check ANISHELF_ALLOWED_HOSTS.",
+			"NETWORK_HOST_REJECTED": "This hostname is not allowed. Check MIHAKO_ALLOWED_HOSTS.",
 			"NETWORK_ORIGIN_REJECTED": "The request origin does not match the access address. Check the URL and trusted proxy configuration.",
 			"REQUEST_FORBIDDEN": "This request is not allowed.",
 			"ROUTE_NOT_FOUND": "The requested endpoint was not found.",
@@ -1032,14 +1032,14 @@
 	},
 	"startupSettings": {
 		"title": "Startup",
-		"launchAtLogin": "Launch Anishelf when you sign in to your computer",
+		"launchAtLogin": "Launch Mihako when you sign in to your computer",
 		"startHiddenAtLogin": "Hide the window when launching at sign-in",
 		"unavailable": "Launch at login is available in the packaged application.",
 		"saveFailed": "Could not save the startup setting. Try again."
 	},
 	"desktopSettings": {
 		"title": "Window and tray",
-		"description": "With background operation enabled, local backend tasks continue after you close the window. The tray icon stays visible so you can reopen the window or quit Anishelf.",
+		"description": "With background operation enabled, local backend tasks continue after you close the window. The tray icon stays visible so you can reopen the window or quit Mihako.",
 		"showTrayIcon": "Show the tray icon",
 		"keepRunningInBackground": "Keep running after closing the window",
 		"loadFailed": "Could not load the desktop settings.",
@@ -1060,7 +1060,7 @@
 		"address": "Server address",
 		"addressHelp": "Use HTTPS for remote servers. HTTP is available for localhost.",
 		"invalidAddress": "Enter a server address with no path, credentials, query, or fragment. Remote addresses require HTTPS.",
-		"invalidResponse": "The address did not return a valid Anishelf health response.",
+		"invalidResponse": "The address did not return a valid Mihako health response.",
 		"unreachable": "Could not reach the server. Check the address and try again.",
 		"saveFailed": "Could not save the server address. Try again.",
 		"busy": "A server change is already in progress.",
@@ -1070,7 +1070,7 @@
 	},
 	"auth": {
 		"login": {
-			"title": "Sign in to Anishelf",
+			"title": "Sign in to Mihako",
 			"description": "Enter your server’s access password.",
 			"password": "Password",
 			"signingIn": "Signing in…",
@@ -1220,7 +1220,7 @@
 				"invalid_file_path": "The torrent contains an unsupported file path.",
 				"torrent_unavailable": "The torrent could not be read. Acquisition will retry automatically.",
 				"externally_removed": "Use Retry acquisition to add this episode again.",
-				"external_task_conflict": "An existing task is not managed by Anishelf. Resolve it in WebUI.",
+				"external_task_conflict": "An existing task is not managed by Mihako. Resolve it in WebUI.",
 				"submission_unconfirmed": "The submission result is uncertain. Automatic resubmission is stopped; check WebUI before retrying.",
 				"unsupported_file_layout": "The downloaded files are not a supported single-episode layout.",
 				"association_requires_review": "The actual file needs local Review before it can be linked.",

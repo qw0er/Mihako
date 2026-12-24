@@ -1,7 +1,7 @@
 {
 	admin off
 	servers {
-		trusted_proxies static {$ANISHELF_WEB_TRUSTED_PROXIES:127.0.0.1/32 ::1/128}
+		trusted_proxies static {$MIHAKO_WEB_TRUSTED_PROXIES:127.0.0.1/32 ::1/128}
 		trusted_proxies_strict
 	}
 	auto_https off
@@ -28,7 +28,7 @@
 }
 
 :8080 {
-	map "{$ANISHELF_PUBLIC_ORIGIN:}" {public_scheme} {public_authority} {
+	map "{$MIHAKO_PUBLIC_ORIGIN:}" {public_scheme} {public_authority} {
 		~^https://([^/]+)/?$ https ${1}
 		~^http://([^/]+)/?$ http ${1}
 		default "" ""

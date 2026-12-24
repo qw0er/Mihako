@@ -99,7 +99,7 @@ test("password change invalidates sessions, rejects incorrect current password a
 
 test("corrupt authentication persistence blocks startup without initializing a password", async () => {
 	const path = await directory();
-	await writeFile(join(path, "anishelf.sqlite"), "broken database");
+	await writeFile(join(path, "mihako.sqlite"), "broken database");
 	expect(() => openDatabase(path, pino({ enabled: false }))).toThrow();
 	await expect(readFile(join(path, "auth.json"))).rejects.toMatchObject({
 		code: "ENOENT",

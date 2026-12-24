@@ -5,7 +5,7 @@ import type {
 	DirectoryResponse,
 	LibraryResponse,
 	ScanResponse,
-} from "@anishelf/contracts/http";
+} from "@mihako/contracts/http";
 import pino from "pino";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { LibraryApplication } from "../../../../src/modules/resources/library/application/library.js";
@@ -23,7 +23,7 @@ let index: LibraryIndex;
 let libraryApp: LibraryApplication;
 let app: ReturnType<typeof createHttpApp>;
 beforeEach(async () => {
-	fixture = await mkdtemp(join(tmpdir(), "anishelf-library-http-"));
+	fixture = await mkdtemp(join(tmpdir(), "mihako-library-http-"));
 	root = join(fixture, "media");
 	await mkdir(root);
 	index = new LibraryIndex();

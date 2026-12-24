@@ -521,7 +521,7 @@ test("shared gate queues excess RSS plus Jackett work and serializes each indexe
 });
 
 test("private config survives restart; generations fence stale queries and unified snapshots", async () => {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-jackett-"));
+	const directory = await mkdtemp(join(tmpdir(), "mihako-jackett-"));
 	cleanup.push(() => rm(directory, { recursive: true, force: true }));
 	const store = new JackettConfigurationFile(directory);
 	const logs: string[] = [];
@@ -684,7 +684,7 @@ test("retry hints prevent immediate requests and spacing waits can be cancelled"
 });
 
 test("generation rotation cancels a request waiting for indexer spacing", async () => {
-	const directory = await mkdtemp(join(tmpdir(), "anishelf-jackett-race-"));
+	const directory = await mkdtemp(join(tmpdir(), "mihako-jackett-race-"));
 	cleanup.push(() => rm(directory, { recursive: true, force: true }));
 	const f = wire();
 	const gate = new SourceRequestGate();
@@ -914,7 +914,7 @@ test("error and redirect responses release their bodies without an unhandled str
 test.each([undefined, "continue"] as const)(
 	"partial Jackett results survive restart and resume the failed page (%s)",
 	async (history) => {
-		const directory = await mkdtemp(join(tmpdir(), "anishelf-jackett-resume-"));
+		const directory = await mkdtemp(join(tmpdir(), "mihako-jackett-resume-"));
 		cleanup.push(() => rm(directory, { recursive: true, force: true }));
 		let now = Date.now();
 		const open = async () => {
