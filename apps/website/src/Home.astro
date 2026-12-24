@@ -8,6 +8,7 @@ import episodes from "../../../docs/screenshots/episodes.webp?url";
 import library from "../../../docs/screenshots/library.webp?url";
 import player from "../../../docs/screenshots/player.webp?url";
 import logo from "../../web/public/favicon.svg?url";
+import { getHomepageUrls } from "./homepage-urls";
 
 interface Props {
 	lang: "en" | "zh-CN";
@@ -16,12 +17,17 @@ const { lang } = Astro.props;
 const zh = lang === "zh-CN";
 const t = (en: string, cn: string) => (zh ? cn : en);
 const base = import.meta.env.BASE_URL;
+const homepageUrls = getHomepageUrls(Astro.site, base);
 const repo = "https://github.com/qw0er/Mihako";
 const guide = `${repo}/blob/main/docs/guide/`;
 const download = `${repo}/releases/latest`;
+const title = t(
+	"Mihako — Self-hosted Anime Library and Watch Tracker",
+	"Mihako — 自托管动画媒体库与追番管理",
+);
 const description = t(
-	"Automatically download new episodes, organize your collection, and sync your progress across devices.",
-	"新集自动下载，收藏有序归档。在不同设备上接着看，追番进度随时同步。",
+	"Organize your local anime collection with Mihako, a self-hosted anime library that downloads new episodes and syncs your watch progress across devices.",
+	"用 Mihako 搭建自托管动画媒体库，整理本地动画收藏、自动下载新集，并在不同设备间同步追番进度。",
 );
 const slides = [
 	[
@@ -102,14 +108,14 @@ const questions = [
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
-		<title>
-			Mihako — {t("Your personal anime library", "你的私人动画媒体库")}
-		</title>
+		<title>{title}</title>
 		<meta name="description" content={description}>
 		<meta property="og:image" content={new URL(social, Astro.site).href}>
 		<link rel="icon" href={logo}>
-		<link rel="alternate" hreflang="en" href={base}>
-		<link rel="alternate" hreflang="zh-CN" href={`${base}zh-cn/`}>
+		<link rel="canonical" href={homepageUrls[lang]}>
+		<link rel="alternate" hreflang="en" href={homepageUrls.en}>
+		<link rel="alternate" hreflang="zh-CN" href={homepageUrls["zh-CN"]}>
+		<link rel="alternate" hreflang="x-default" href={homepageUrls.en}>
 	</head>
 	<body>
 		<header>
