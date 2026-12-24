@@ -180,7 +180,7 @@ qBittorrent is a separate capability (D01–D07).
 | M07 | Preserve multilingual program titles, aliases and descriptions with language tags, original language and locale-independent IDs | Complete | — | Available provider language information and stable local identities; no invented translations | 0.3.0 |
 | M08 | Read per-episode metadata and display episode titles on anime detail pages | Complete | — | [Per-episode metadata](#per-episode-metadata-m08) | 3.2.0 |
 | M09 | Save a title display preference, including available Bangumi Chinese titles | Complete | — | [Title display preference](#title-display-preference-m09) | 1.4.2 |
-| M10 | Discover anime beyond the user's library | Complete | — | [Anime discovery](#anime-discovery-m10) | Unreleased |
+| M10 | Discover anime beyond the user's library | Complete | — | [Anime discovery](#anime-discovery-m10) | 4.1.0 |
 | M11 | View upcoming broadcast schedule across currently watching anime | Complete | — | [Upcoming airing schedule](#upcoming-airing-schedule-m11) | 3.3.0 |
 
 #### Delivery Notes (M)

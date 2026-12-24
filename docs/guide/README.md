@@ -13,6 +13,7 @@ Mihako is a self-hosted anime library and watch tracker. Run it as a standalone 
 | Customize preparation output | [Transcode profiles](transcode-profiles.md) |
 | Play files and select subtitles | [Playback](#playback) |
 | Install Mihako on a phone or tablet (PWA) | [Mobile and PWA](#mobile-and-pwa) |
+| Browse anime beyond your library | [Discover](#discover) |
 | Browse upcoming broadcasts | [Airing schedule](#airing-schedule) |
 | Configure Web URL templates and desktop command players | [External players](external-players.md) |
 
@@ -55,11 +56,22 @@ be configured globally, independently of the interface language.
 
 ## Navigation
 
-Use **Browse** to open Library, History and Schedule. On narrow screens, open
-**Manage** to reach Subscriptions, Files, Review and Prepared copies. Desktop
-offline cache appears there when available. On wider screens, open Files for
-prepared copies and offline cache. Subscriptions, Files and Review are available
-from the main navigation.
+Use **Browse** to open Library, Discover, History and Schedule. On narrow
+screens, open **Manage** to reach Playback history, Subscriptions, Files,
+Review and Prepared copies. Desktop offline cache appears there when available.
+On wider screens, open Files for prepared copies and offline cache.
+Subscriptions, Files and Review are available from the main navigation.
+
+## Discover
+
+Open **Discover** to browse anime beyond your local library using external
+metadata. The source defaults to your configured metadata provider and can be
+switched in Filters for the current view. Presets cover this season, next
+season, popular, top-rated and all anime (plus trending on AniList). Search and
+filter by year, season, ordering, genres or tags, and format where supported.
+Browsing does not add works to your library, start tracking, create
+subscriptions or start downloads; open a card to manage those actions on the
+detail page.
 
 ## Mobile and PWA
 

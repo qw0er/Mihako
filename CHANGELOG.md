@@ -1,11 +1,34 @@
 # Changelog
 
-## Unreleased
+## 4.1.0
+
+### Added
+
+- Browse anime beyond your local library on the new **Discover** page across
+  AniList, Bangumi, and MyAnimeList. Includes presets for this season, next
+  season, popular, top-rated, and all anime (plus trending on AniList), along
+  with search, filters (year, season, ordering, genres/tags, and format where
+  supported), URL-synced pagination, scroll restoration, and stale or partial
+  result labels.
+- Add a desktop user guide in `docs/guide/desktop.md` and clarify getting-started
+  documentation.
+- Redesign the bilingual project website with light/dark theme support, a
+  download page, documentation pages, sitemap, `robots.txt`, Open Graph/Twitter
+  metadata, and JSON-LD structured data.
+
+### Changed
+
+- Move playback **History** into **Manage** on narrow screens so the mobile
+  bottom navigation bar keeps four destinations (**Library**, **Discover**,
+  **Schedule**, **Manage**).
+- Refresh application icons and the website palette, and render a monochrome
+  inline `BrandMark` for in-app branding.
 
 ### Fixed
 
 - Restore MyAnimeList metadata lookup by using Tenrai v1 by default. The
   `MIHAKO_JIKAN_BASE_URL` override still accepts Jikan v4-compatible endpoints.
+- Prevent log file writes during shutdown while the stream is draining.
 
 ## 4.0.0
 
