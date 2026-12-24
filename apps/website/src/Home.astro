@@ -20,6 +20,7 @@ const base = import.meta.env.BASE_URL;
 const homepageUrls = getHomepageUrls(Astro.site, base);
 const repo = "https://github.com/qw0er/Mihako";
 const guide = `${repo}/blob/main/docs/guide/`;
+const desktopGuide = `${repo}/blob/main/apps/desktop/README.md`;
 const download = `${repo}/releases/latest`;
 const title = t(
 	"Mihako — Self-hosted Anime Library and Watch Tracker",
@@ -29,6 +30,12 @@ const description = t(
 	"Organize your local anime collection with Mihako, a self-hosted anime library that downloads new episodes and syncs your watch progress across devices.",
 	"用 Mihako 搭建自托管动画媒体库，整理本地动画收藏、自动下载新集，并在不同设备间同步追番进度。",
 );
+
+const installCommand = [
+	"curl -fsSL https://raw.githubusercontent.com/qw0er/Mihako/main/scripts/install.pyz -o /tmp/mihako-install.pyz",
+	'python3 /tmp/mihako-install.pyz install --engine docker --deploy-dir "$HOME/mihako"',
+].join("\n");
+
 const slides = [
 	[
 		library,
@@ -70,7 +77,85 @@ const slides = [
 			"选择剧集版本，接着上次的进度播放。支持同步到 AniList、Bangumi 或 MyAnimeList。",
 		),
 	],
+] as const;
+
+const platforms = [
+	t("macOS · Apple Silicon", "macOS · Apple 芯片"),
+	t("Windows · x64", "Windows · x64"),
+	t("Linux · x64", "Linux · x64"),
+	t("Docker · Web", "Docker · 网页端"),
 ];
+
+const features = [
+	{
+		id: "identify",
+		title: t("Automatic identification", "自动识别与整理"),
+		body: t(
+			"Scan multiple local folders, identify shows and episodes automatically, and review uncertain matches.",
+			"扫描多个本地目录，自动识别动画与剧集，并对不确定的匹配提供人工复核。",
+		),
+	},
+	{
+		id: "subscribe",
+		title: t("Hands-free subscriptions", "自动订阅与下载"),
+		body: t(
+			"Turn your Watching list into subscriptions, search indexers via Jackett, and send new episodes to qBittorrent.",
+			"把在看列表转为订阅，通过 Jackett 检索资源并交给 qBittorrent 自动下载新集。",
+		),
+	},
+	{
+		id: "player",
+		title: t("Built-in anime player", "内置动画播放器"),
+		body: t(
+			"Switch audio tracks, render styled ASS/SSA subtitles, jump between chapters, and resume where you left off.",
+			"支持切换音轨、渲染 ASS/SSA 特效字幕、按章节跳转，并自动记忆播放进度。",
+		),
+	},
+	{
+		id: "schedule",
+		title: t("14-day airing schedule", "未来 14 天放送日历"),
+		body: t(
+			"View upcoming broadcasts in your local time zone so you always know when the next episode airs.",
+			"按你的本地时区展示即将播出的剧集，随时掌握下一集的更新动态。",
+		),
+	},
+	{
+		id: "sync",
+		title: t("Flexible progress sync", "进度同步或纯本地"),
+		body: t(
+			"Keep your watchlist locally, or sync viewing status and episodes with AniList, Bangumi, or MyAnimeList.",
+			"可完全保存在本地，也可关联 AniList、Bangumi 或 MyAnimeList 同步观看进度。",
+		),
+	},
+	{
+		id: "shared",
+		title: t("Desktop & shared web", "桌面端与多端共享"),
+		body: t(
+			"Run standalone with the desktop app's built-in server, or self-host to share your library across devices and browsers.",
+			"桌面端自带本地服务开箱即用，也可自托管服务器，在多台电脑与浏览器间共享。",
+		),
+	},
+] as const;
+
+const integrations = [
+	"AniList",
+	"Bangumi",
+	"MyAnimeList",
+	"qBittorrent",
+	"Jackett",
+	"Docker",
+	"Podman",
+];
+
+const desktopInstallers = [
+	t("Windows x64 (.exe)", "Windows x64（.exe）"),
+	t("macOS Apple Silicon (.dmg)", "macOS Apple 芯片（.dmg）"),
+	t(
+		"Linux x64 (.AppImage / .deb / .rpm)",
+		"Linux x64（.AppImage / .deb / .rpm）",
+	),
+];
+
 const questions = [
 	[
 		t("Do I need a server?", "需要自己部署服务器吗？"),
@@ -84,6 +169,13 @@ const questions = [
 		t(
 			"Mihako comes without videos. Add folders you already own or configure sources and qBittorrent to download releases you have permission to use.",
 			"Mihako 不提供片源。你可以添加已有的动画目录，或配置资源来源和 qBittorrent 下载有权使用的内容。",
+		),
+	],
+	[
+		t("Can I use my existing collection?", "可以直接使用我已有的动画收藏吗？"),
+		t(
+			"Yes. Add your folders as resource directories. Mihako scans them in place and lets you review uncertain matches.",
+			"可以。将现有文件夹添加为资源目录，Mihako 会原地扫描并让你复核不确定的识别结果。",
 		),
 	],
 	[
@@ -116,126 +208,611 @@ const questions = [
 		<link rel="alternate" hreflang="en" href={homepageUrls.en}>
 		<link rel="alternate" hreflang="zh-CN" href={homepageUrls["zh-CN"]}>
 		<link rel="alternate" hreflang="x-default" href={homepageUrls.en}>
+		<script is:inline>
+		(() => {
+			try {
+				const stored = localStorage.getItem("mihako-theme");
+				if (stored === "light" || stored === "dark") {
+					document.documentElement.dataset.theme = stored;
+				}
+			} catch {
+				// Ignore storage access errors in restricted browsing contexts.
+			}
+		})();
+		</script>
 	</head>
 	<body>
-		<header>
-			<a class="brand" href={base + (zh ? "zh-cn/" : "")}
-				><img src={logo} width="44" height="44" alt="">Mihako</a
-			>
-			<nav>
-				<a href="#features">{t("Features", "功能")}</a>
-				<a href={`${guide}README.md`}>{t("Docs", "文档")}</a>
-				<a href="#faq">{t("FAQ", "常见问题")}</a>
-			</nav>
-			<div class="links">
-				<a href={zh ? base : `${base}zh-cn/`} lang={zh ? "en" : "zh-CN"}
-					><svg aria-hidden="true" viewBox="0 0 24 24">
-						<circle cx="12" cy="12" r="10" />
-						<ellipse cx="12" cy="12" rx="4" ry="10" />
-						<path d="M2 12h20" />
-					</svg>{t("简体中文", "English")}</a
-				>
-				<a href={repo}
-					>GitHub
-					<svg aria-hidden="true" viewBox="0 0 24 24">
-						<path d="M5 19 19 5M6 5h13v13" />
-					</svg></a
-				>
-			</div>
-		</header>
-		<main>
-			<section class="hero">
-				<svg class="stars" viewBox="0 0 110 110" aria-hidden="true">
-					<path d="M38 10Q41 44 71 49Q41 53 38 88Q34 54 6 49Q34 44 38 10Z" />
-					<path
-						d="M86 2Q87 21 102 23Q87 26 86 43Q84 26 70 23Q84 20 86 2Z"
-						fill="currentColor"
-					/>
-					<path d="M75 76v20m-10-10h20" />
-				</svg>
-				<svg class="plane" viewBox="0 0 200 160" aria-hidden="true">
-					<path
-						stroke-dasharray="6 8"
-						d="M3 149C85 165 114 87 81 99S96 161 153 65"
-					/>
-					<path fill="var(--btn)" d="M92 37 191 6 152 85 134 57Z" />
-					<path fill="var(--paper)" d="m134 57 57-51-70 45 4 25Z" />
-					<path d="m125 76 16-9" />
-				</svg>
-				<h1>
-					{t("Your anime library,", "你的动画媒体库，")}<br><em
-						>{t("on autopilot.", "自动追新番。")}<svg
+		<header class="site-header">
+			<div class="header-inner">
+				<a class="brand" href={base + (zh ? "zh-cn/" : "")}>
+					<img src={logo} width="32" height="32" alt="">
+					<span>Mihako</span>
+				</a>
+				<nav class="site-nav" aria-label={t("Primary navigation", "主导航")}>
+					<a href="#showcase">{t("Showcase", "界面预览")}</a>
+					<a href="#features">{t("Features", "核心功能")}</a>
+					<a href="#deploy">{t("Get started", "快速开始")}</a>
+					<a href="#faq">{t("FAQ", "常见问题")}</a>
+				</nav>
+				<div class="header-actions">
+					<button
+						id="theme-toggle"
+						class="icon-btn"
+						type="button"
+						aria-label={t("Switch color theme", "切换明暗主题")}
+						title={t("Switch color theme", "切换明暗主题")}
+					>
+						<svg
+							class="icon-sun"
 							aria-hidden="true"
-							viewBox="0 0 400 20"
-							preserveAspectRatio="none"
+							viewBox="0 0 24 24"
+							width="18"
+							height="18"
 						>
+							<circle cx="12" cy="12" r="4" />
+							<path
+								d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+							/>
+						</svg>
+						<svg
+							class="icon-moon"
+							aria-hidden="true"
+							viewBox="0 0 24 24"
+							width="18"
+							height="18"
+						>
+							<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+						</svg>
+					</button>
+					<a
+						class="lang-link"
+						href={zh ? base : `${base}zh-cn/`}
+						lang={zh ? "en" : "zh-CN"}
+					>
+						<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16">
+							<circle cx="12" cy="12" r="10" />
+							<path d="M2 12h20" />
+							<path
+								d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"
+							/>
+						</svg>
+						<span>{t("简体中文", "English")}</span>
+					</a>
+					<a class="github-pill" href={repo} aria-label="GitHub">
+						<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16">
 							<path
 								fill="currentColor"
-								d="M1 17Q136 -10 397 11Q402 15 393 15Q184 4 5 20Z"
+								stroke="none"
+								d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.36-3.88-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.35.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.35.78 1.05.78 2.13v3.15c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"
 							/>
-						</svg></em
-					>
+						</svg>
+						<span>GitHub</span>
+					</a>
+				</div>
+			</div>
+		</header>
+
+		<main>
+			<section class="hero">
+				<div class="hero-glow" aria-hidden="true"></div>
+				<a class="eyebrow-badge" href={repo}>
+					<span class="eyebrow-dot" aria-hidden="true"></span>
+					<span>
+						{t(
+							"Open-source · Self-hosted · AGPL-3.0",
+							"开源 · 自托管 · AGPL-3.0",
+						)}
+					</span>
+				</a>
+				<h1>
+					{t("Your anime library,", "你的动画媒体库，")}
+					<br>
+					<span class="hero-accent">{t("on autopilot.", "自动追新番。")}</span>
 				</h1>
-				<p>{description}</p>
-				<div class="actions">
-					<a class="primary" href={download}
-						><svg aria-hidden="true" viewBox="0 0 24 24">
-							<path d="M12 2v13m-5-5 5 5 5-5M3 15v5h18v-5" />
-						</svg>{t("Download", "下载桌面端")}</a
-					>
-					<a href={`${guide}deployment.md`}
-						><svg aria-hidden="true" viewBox="0 0 24 24">
+				<p class="hero-lead">{description}</p>
+				<div class="hero-actions">
+					<a class="btn btn-primary" href={download}>
+						<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
+							<path
+								d="M12 3v12m-5-5 5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"
+							/>
+						</svg>
+						<span>{t("Download Desktop", "下载桌面端")}</span>
+					</a>
+					<a class="btn btn-secondary" href="#deploy">
+						<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
 							<rect x="2" y="3" width="20" height="7" rx="2" />
 							<rect x="2" y="14" width="20" height="7" rx="2" />
-							<path d="M6 6.5h1M6 17.5h1" />
-						</svg>{t("Self-host", "自托管部署")}</a
-					>
+							<path d="M6 6.5h.01M6 17.5h.01" />
+						</svg>
+						<span>{t("Self-host Server", "自托管部署")}</span>
+					</a>
 				</div>
-				<small>macOS · Windows · Linux · Web</small>
+				<ul
+					class="platform-list"
+					aria-label={t("Supported platforms", "支持平台")}
+				>
+					{platforms.map((item) => <li>{item}</li>)}
+				</ul>
 			</section>
-			<section id="features" aria-label={t("Features", "功能")}>
-				<fieldset>
-					<legend>{t("Explore Mihako", "浏览 Mihako")}</legend>
-					{slides.map(([src, title, caption], i) => (
-						<Fragment>
-							<input
-								id={`view-${i}`}
-								type="radio"
-								name="view"
-								checked={i === 0}
-							/>
-							<label for={`view-${i}`}>{title}</label>
-							<figure>
-								<a href={src} aria-label={t("Enlarge ", "查看大图 · ") + title}>
+
+			<section
+				id="showcase"
+				class="showcase"
+				aria-label={t("Interface showcase", "界面预览")}
+			>
+				<fieldset class="showcase-fieldset">
+					<legend class="sr-only">{t("Explore Mihako", "浏览 Mihako")}</legend>
+					<div class="showcase-tabs">
+						{slides.map(([, label], i) => (
+							<Fragment>
+								<input
+									id={`view-${i}`}
+									class="showcase-radio"
+									type="radio"
+									name="view"
+									checked={i === 0}
+								/>
+								<label class="showcase-tab" for={`view-${i}`}>
+									{label}
+								</label>
+							</Fragment>
+						))}
+					</div>
+					<div class="showcase-stage">
+						<div class="showcase-glow" aria-hidden="true"></div>
+						{slides.map(([src, slideTitle, caption], i) => (
+							<figure class="showcase-panel" data-panel={i}>
+								<a
+									class="showcase-frame"
+									href={src}
+									data-lightbox-trigger
+									data-caption={caption}
+									data-title={slideTitle}
+									aria-label={t("Enlarge ", "查看大图 · ") + slideTitle}
+								>
 									<img
 										src={src}
 										width="2722"
 										height="1824"
-										alt={title}
+										alt={slideTitle}
 										loading={i === 0 ? "eager" : "lazy"}
 									/>
 								</a>
-								<figcaption>{caption}</figcaption>
+								<figcaption class="showcase-caption">
+									<span class="caption-text">{caption}</span>
+									<span class="caption-hint">
+										<svg
+											aria-hidden="true"
+											viewBox="0 0 24 24"
+											width="14"
+											height="14"
+										>
+											<circle cx="11" cy="11" r="7" />
+											<path d="m21 21-4.35-4.35M11 8v6M8 11h6" />
+										</svg>
+										{t("Click image to enlarge", "点击图片查看大图")}
+									</span>
+								</figcaption>
 							</figure>
-						</Fragment>
-					))}
+						))}
+					</div>
 				</fieldset>
 			</section>
-			<section id="faq">
-				<h2>{t("Common questions", "常见问题")}</h2>
-				{questions.map(([q, a]) => (
-					<details>
-						<summary>{q}</summary>
-						<p>{a}</p>
-					</details>
-				))}
+
+			<section id="features" class="section">
+				<div class="section-header">
+					<p class="section-eyebrow">{t("Capabilities", "核心能力")}</p>
+					<h2>{t("Everything your collection needs", "围绕追番体验打造")}</h2>
+					<p class="section-lead">
+						{t(
+							"From scanning local folders to catching new episodes the moment they air, Mihako handles the routine work quietly.",
+							"从扫描本地目录到新集播出后的自动获取，让整理与追番回归轻松。",
+						)}
+					</p>
+				</div>
+				<div class="feature-grid">
+					{features.map((feature) => (
+						<article class="feature-card">
+							<div class="feature-icon" aria-hidden="true">
+								{feature.id === "identify" && (
+									<svg
+										aria-hidden="true"
+										viewBox="0 0 24 24"
+										width="20"
+										height="20"
+									>
+										<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
+										<path d="m9.5 13.5 1.8 1.8 3.7-3.7" />
+									</svg>
+								)}
+								{feature.id === "subscribe" && (
+									<svg
+										aria-hidden="true"
+										viewBox="0 0 24 24"
+										width="20"
+										height="20"
+									>
+										<path d="M4 11a9 9 0 0 1 9 9" />
+										<path d="M4 4a16 16 0 0 1 16 16" />
+										<circle cx="5" cy="19" r="1.2" />
+									</svg>
+								)}
+								{feature.id === "player" && (
+									<svg
+										aria-hidden="true"
+										viewBox="0 0 24 24"
+										width="20"
+										height="20"
+									>
+										<polygon points="6 4 20 12 6 20 6 4" />
+									</svg>
+								)}
+								{feature.id === "schedule" && (
+									<svg
+										aria-hidden="true"
+										viewBox="0 0 24 24"
+										width="20"
+										height="20"
+									>
+										<rect x="3" y="4" width="18" height="18" rx="2" />
+										<path d="M16 2v4M8 2v4M3 10h18" />
+									</svg>
+								)}
+								{feature.id === "sync" && (
+									<svg
+										aria-hidden="true"
+										viewBox="0 0 24 24"
+										width="20"
+										height="20"
+									>
+										<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+										<path d="M3 3v5h5" />
+										<path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+										<path d="M16 16h5v5" />
+									</svg>
+								)}
+								{feature.id === "shared" && (
+									<svg
+										aria-hidden="true"
+										viewBox="0 0 24 24"
+										width="20"
+										height="20"
+									>
+										<rect x="2" y="4" width="14" height="10" rx="2" />
+										<path d="M6 18h6M9 14v4" />
+										<rect x="16" y="9" width="6" height="11" rx="1.5" />
+									</svg>
+								)}
+							</div>
+							<h3>{feature.title}</h3>
+							<p>{feature.body}</p>
+						</article>
+					))}
+				</div>
+			</section>
+
+			<section class="integrations" aria-label={t("Integrations", "支持对接")}>
+				<div class="integrations-inner">
+					<span class="integrations-label">{t("Works with", "支持对接")}</span>
+					<ul class="integrations-list">
+						{integrations.map((name) => <li>{name}</li>)}
+					</ul>
+				</div>
+			</section>
+
+			<section id="deploy" class="section">
+				<div class="section-header">
+					<p class="section-eyebrow">{t("Get started", "快速开始")}</p>
+					<h2>{t("Two ways to run Mihako", "两种方式，按需使用")}</h2>
+					<p class="section-lead">
+						{t(
+							"Start on your computer in minutes, or deploy a shared server with Docker or Podman.",
+							"在个人电脑上直接运行，或用 Docker / Podman 部署共享服务器。",
+						)}
+					</p>
+				</div>
+				<div class="deploy-grid">
+					<article class="deploy-card">
+						<div class="deploy-card-top">
+							<div class="deploy-icon" aria-hidden="true">
+								<svg
+									aria-hidden="true"
+									viewBox="0 0 24 24"
+									width="20"
+									height="20"
+								>
+									<rect x="2" y="3" width="20" height="14" rx="2" />
+									<path d="M8 21h8M12 17v4" />
+								</svg>
+							</div>
+							<h3>{t("Desktop App", "桌面客户端")}</h3>
+							<p class="deploy-desc">
+								{t(
+									"Includes a built-in local server so you can add folders and start watching immediately—no separate setup required.",
+									"自带本地服务器，安装后添加动画目录即可开始观看，无需额外配置。",
+								)}
+							</p>
+						</div>
+						<ul class="installer-list">
+							{desktopInstallers.map((item) => (
+								<li>
+									<svg
+										aria-hidden="true"
+										viewBox="0 0 24 24"
+										width="16"
+										height="16"
+									>
+										<path d="m5 12 4.5 4.5L19 7" />
+									</svg>
+									<span>{item}</span>
+								</li>
+							))}
+						</ul>
+						<p class="deploy-note">
+							{t(
+								"Builds are unsigned and the macOS app is not notarized. FFmpeg and FFprobe are installed separately for media probing and transcoding.",
+								"安装包未经签名，macOS 版本未经 Apple 公证。媒体探测与转码需另行安装 FFmpeg 和 FFprobe。",
+							)}
+						</p>
+						<div class="deploy-actions">
+							<a class="btn btn-primary" href={download}>
+								{t("Download latest release", "前往 Releases 下载")}
+							</a>
+							<a class="text-link" href={desktopGuide}>
+								{t("Desktop guide →", "桌面端说明 →")}
+							</a>
+						</div>
+					</article>
+
+					<article class="deploy-card">
+						<div class="deploy-card-top">
+							<div class="deploy-icon" aria-hidden="true">
+								<svg
+									aria-hidden="true"
+									viewBox="0 0 24 24"
+									width="20"
+									height="20"
+								>
+									<polyline points="4 17 10 11 4 5" />
+									<line x1="12" y1="19" x2="20" y2="19" />
+								</svg>
+							</div>
+							<h3>{t("Self-Hosted Server", "自托管服务器")}</h3>
+							<p class="deploy-desc">
+								{t(
+									"Share one library and playback history across computers and browsers using Docker Compose or rootless Podman Quadlet.",
+									"通过 Docker Compose 或无根 Podman Quadlet 部署，在多台设备与浏览器间共享媒体库与历史。",
+								)}
+							</p>
+						</div>
+						<div class="code-box">
+							<div class="code-header">
+								<span
+									>{t(
+										"Docker Compose (Python 3.9+)",
+										"Docker Compose（需 Python 3.9+）",
+									)}</span
+								>
+								<button
+									type="button"
+									class="copy-btn"
+									data-copy-command={installCommand}
+									data-label-default={t("Copy", "复制")}
+									data-label-copied={t("Copied", "已复制")}
+								>
+									{t("Copy", "复制")}
+								</button>
+							</div>
+							<pre><code>{installCommand}</code></pre>
+						</div>
+						<p class="deploy-note">
+							{t(
+								"Uses a managed media volume by default. Check the Backend logs for the initial password after starting.",
+								"默认使用托管媒体卷。启动后可在 Backend 日志中查看初始登录密码。",
+							)}
+						</p>
+						<div class="deploy-actions">
+							<a class="btn btn-secondary" href={`${guide}deployment.md`}>
+								{t("Deployment guide", "部署文档")}
+							</a>
+							<a class="text-link" href={`${guide}README.md`}>
+								{t("User guide →", "使用文档 →")}
+							</a>
+						</div>
+					</article>
+				</div>
+			</section>
+
+			<section id="faq" class="section faq-section">
+				<div class="section-header">
+					<p class="section-eyebrow">FAQ</p>
+					<h2>{t("Common questions", "常见问题")}</h2>
+				</div>
+				<div class="faq-list">
+					{questions.map(([q, a]) => (
+						<details class="faq-item">
+							<summary>
+								<span>{q}</span>
+								<svg
+									class="faq-chevron"
+									aria-hidden="true"
+									viewBox="0 0 24 24"
+									width="18"
+									height="18"
+								>
+									<path d="m6 9 6 6 6-6" />
+								</svg>
+							</summary>
+							<p>{a}</p>
+						</details>
+					))}
+				</div>
+			</section>
+
+			<section class="cta-section">
+				<div class="cta-banner">
+					<h2>
+						{t("Start organizing your anime library", "开始整理你的动画媒体库")}
+					</h2>
+					<p>
+						{t(
+							"Free, open-source under AGPL-3.0, and built to stay out of your way.",
+							"基于 AGPL-3.0 协议开源，专注安静可靠的本地追番体验。",
+						)}
+					</p>
+					<div class="cta-actions">
+						<a class="btn btn-primary" href={download}>
+							<svg
+								aria-hidden="true"
+								viewBox="0 0 24 24"
+								width="18"
+								height="18"
+							>
+								<path
+									d="M12 3v12m-5-5 5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"
+								/>
+							</svg>
+							<span>{t("Download", "下载桌面端")}</span>
+						</a>
+						<a class="btn btn-secondary" href={`${guide}README.md`}>
+							{t("Read the docs", "阅读文档")}
+						</a>
+					</div>
+				</div>
 			</section>
 		</main>
-		<footer>
-			<strong>Mihako</strong><a href={download}>{t("Download", "下载")}</a
-			><a href={`${guide}README.md`}>{t("Docs", "文档")}</a
-			><a href={repo}>GitHub</a
-			><a href={`${repo}/blob/main/LICENSE`}>AGPL-3.0</a>
+
+		<footer class="site-footer">
+			<div class="footer-inner">
+				<div class="footer-brand">
+					<a class="brand brand-sm" href={base + (zh ? "zh-cn/" : "")}>
+						<img src={logo} width="26" height="26" alt="">
+						<span>Mihako</span>
+					</a>
+					<p>
+						{t(
+							"Self-hosted anime library and watch tracker.",
+							"自托管动画媒体库与追番管理。",
+						)}
+					</p>
+				</div>
+				<nav class="footer-links" aria-label={t("Footer links", "页脚链接")}>
+					<a href={download}>{t("Download", "下载")}</a>
+					<a href={`${guide}README.md`}>{t("Docs", "文档")}</a>
+					<a href={`${guide}deployment.md`}>{t("Deployment", "部署")}</a>
+					<a href={repo}>GitHub</a>
+					<a href={`${repo}/blob/main/LICENSE`}>AGPL-3.0</a>
+				</nav>
+			</div>
 		</footer>
+
+		<dialog
+			id="lightbox"
+			class="lightbox"
+			aria-label={t("Screenshot preview", "截图预览")}
+		>
+			<div class="lightbox-surface">
+				<div class="lightbox-bar">
+					<span id="lightbox-title" class="lightbox-title"></span>
+					<button
+						id="lightbox-close"
+						class="lightbox-close"
+						type="button"
+						aria-label={t("Close preview", "关闭预览")}
+					>
+						<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+							<path d="M18 6 6 18M6 6l12 12" />
+						</svg>
+					</button>
+				</div>
+				<img id="lightbox-img" src="" alt="">
+				<p id="lightbox-caption" class="lightbox-caption"></p>
+			</div>
+		</dialog>
+
+		<script>
+		const themeToggle = document.getElementById("theme-toggle");
+		if (themeToggle) {
+			themeToggle.addEventListener("click", () => {
+				const root = document.documentElement;
+				const systemDark = window.matchMedia(
+					"(prefers-color-scheme: dark)",
+				).matches;
+				const current = root.dataset.theme ?? (systemDark ? "dark" : "light");
+				const next = current === "dark" ? "light" : "dark";
+				root.dataset.theme = next;
+				try {
+					localStorage.setItem("mihako-theme", next);
+				} catch {
+					// Ignore storage access errors in restricted browsing contexts.
+				}
+			});
+		}
+
+		const copyButtons = document.querySelectorAll<HTMLButtonElement>(
+			"[data-copy-command]",
+		);
+		for (const button of copyButtons) {
+			button.addEventListener("click", async () => {
+				const command = button.dataset.copyCommand;
+				if (!command || !navigator.clipboard) return;
+				try {
+					await navigator.clipboard.writeText(command);
+					const defaultLabel = button.dataset.labelDefault ?? "Copy";
+					const copiedLabel = button.dataset.labelCopied ?? "Copied";
+					button.textContent = copiedLabel;
+					button.dataset.copied = "true";
+					window.setTimeout(() => {
+						button.textContent = defaultLabel;
+						delete button.dataset.copied;
+					}, 2000);
+				} catch {
+					// Clipboard permission denied; user can still select text manually.
+				}
+			});
+		}
+
+		const lightbox = document.getElementById("lightbox");
+		const lightboxImg = document.getElementById("lightbox-img");
+		const lightboxTitle = document.getElementById("lightbox-title");
+		const lightboxCaption = document.getElementById("lightbox-caption");
+		const lightboxClose = document.getElementById("lightbox-close");
+
+		if (
+			lightbox instanceof HTMLDialogElement &&
+			lightboxImg instanceof HTMLImageElement &&
+			lightboxTitle instanceof HTMLElement &&
+			lightboxCaption instanceof HTMLElement
+		) {
+			const triggers = document.querySelectorAll<HTMLAnchorElement>(
+				"[data-lightbox-trigger]",
+			);
+			for (const trigger of triggers) {
+				trigger.addEventListener("click", (event) => {
+					event.preventDefault();
+					const href = trigger.getAttribute("href");
+					if (!href) return;
+					const titleText = trigger.dataset.title ?? "";
+					const captionText = trigger.dataset.caption ?? "";
+					lightboxImg.src = href;
+					lightboxImg.alt = titleText;
+					lightboxTitle.textContent = titleText;
+					lightboxCaption.textContent = captionText;
+					lightbox.showModal();
+				});
+			}
+
+			lightboxClose?.addEventListener("click", () => {
+				lightbox.close();
+			});
+
+			lightbox.addEventListener("click", (event) => {
+				if (event.target === lightbox) {
+					lightbox.close();
+				}
+			});
+		}
+		</script>
 	</body>
 </html>
