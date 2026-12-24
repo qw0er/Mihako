@@ -1,0 +1,147 @@
+---
+import {
+	DOCS_NAV_GROUPS,
+	DOCS_NAV_ITEMS,
+	getDocHref,
+	REPO_URL,
+} from "../data/site";
+import BaseLayout from "./BaseLayout.astro";
+
+interface Heading {
+	depth: number;
+	slug: string;
+	text: string;
+}
+
+interface Props {
+	title: string;
+	description: string;
+	canonical: string;
+	currentId: string;
+	sourceFile: string;
+	headings: Heading[];
+}
+
+const { title, description, canonical, currentId, sourceFile, headings } =
+	Astro.props;
+const base = import.meta.env.BASE_URL;
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const currentIndex = DOCS_NAV_ITEMS.findIndex(
+	(item) => item.id.toLowerCase() === currentId.toLowerCase(),
+);
+const prevDoc = currentIndex > 0 ? DOCS_NAV_ITEMS[currentIndex - 1] : undefined;
+const nextDoc =
+	currentIndex >= 0 && currentIndex < DOCS_NAV_ITEMS.length - 1
+		? DOCS_NAV_ITEMS[currentIndex + 1]
+		: undefined;
+const editUrl = `${REPO_URL}/blob/main/docs/guide/${sourceFile}`;
+---
+
+<BaseLayout
+	lang="en"
+	title={`${title} — Mihako Docs`}
+	description={description}
+	canonical={canonical}
+	activeNav="docs"
+	langSwitchHref={`${base}zh-cn/`}
+>
+	<div class="docs-shell">
+		<details class="docs-mobile-nav">
+			<summary>
+				<span>Documentation menu</span>
+				<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16">
+					<path d="m6 9 6 6 6-6" />
+				</svg>
+			</summary>
+			<nav class="docs-nav-list" aria-label="Documentation navigation">
+				{DOCS_NAV_GROUPS.map((group) => (
+					<div class="docs-nav-group">
+						<p class="docs-nav-heading">{group.label}</p>
+						{group.items.map((item) => {
+							const active = item.id.toLowerCase() === currentId.toLowerCase();
+							return (
+								<a
+									href={getDocHref(base, item.slug)}
+									aria-current={active ? "page" : undefined}
+								>
+									{item.title}
+								</a>
+							);
+						})}
+					</div>
+				))}
+			</nav>
+		</details>
+
+		<aside class="docs-sidebar" aria-label="Documentation navigation">
+			<nav class="docs-nav-list">
+				{DOCS_NAV_GROUPS.map((group) => (
+					<div class="docs-nav-group">
+						<p class="docs-nav-heading">{group.label}</p>
+						{group.items.map((item) => {
+							const active = item.id.toLowerCase() === currentId.toLowerCase();
+							return (
+								<a
+									href={getDocHref(base, item.slug)}
+									aria-current={active ? "page" : undefined}
+								>
+									{item.title}
+								</a>
+							);
+						})}
+					</div>
+				))}
+			</nav>
+		</aside>
+
+		<div class="docs-content-column">
+			<article class="docs-prose">
+				<slot />
+			</article>
+
+			<div class="docs-article-footer">
+				<a class="docs-edit-link" href={editUrl}>
+					<svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15">
+						<path d="M12 20h9" />
+						<path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+					</svg>
+					<span>Edit docs/guide/{sourceFile} on GitHub</span>
+				</a>
+				<nav class="docs-pager" aria-label="Previous and next documentation">
+					{prevDoc ? (
+						<a class="docs-pager-link" href={getDocHref(base, prevDoc.slug)}>
+							<span class="docs-pager-label">← Previous</span>
+							<span class="docs-pager-title">{prevDoc.title}</span>
+						</a>
+					) : (
+						<span></span>
+					)}
+					{nextDoc && (
+						<a
+							class="docs-pager-link docs-pager-next"
+							href={getDocHref(base, nextDoc.slug)}
+						>
+							<span class="docs-pager-label">Next →</span>
+							<span class="docs-pager-title">{nextDoc.title}</span>
+						</a>
+					)}
+				</nav>
+			</div>
+		</div>
+
+		{tocHeadings.length > 0 && (
+			<aside class="docs-toc" aria-label="On this page">
+				<div class="docs-toc-inner">
+					<p class="docs-nav-heading">On this page</p>
+					<ul>
+						{tocHeadings.map((heading) => (
+							<li class={heading.depth === 3 ? "toc-sub" : undefined}>
+								<a href={`#${heading.slug}`}>{heading.text}</a>
+							</li>
+						))}
+					</ul>
+				</div>
+			</aside>
+		)}
+	</div>
+</BaseLayout>

@@ -1,0 +1,323 @@
+---
+import {
+	APP_VERSION,
+	CHANGELOG_URL,
+	getBilingualPageUrls,
+	getDocHref,
+	INSTALL_COMMAND,
+	RELEASES_URL,
+} from "./data/site";
+import BaseLayout from "./layouts/BaseLayout.astro";
+
+interface Props {
+	lang: "en" | "zh-CN";
+}
+
+const { lang } = Astro.props;
+const zh = lang === "zh-CN";
+const t = (en: string, cn: string) => (zh ? cn : en);
+const base = import.meta.env.BASE_URL;
+const urls = getBilingualPageUrls(Astro.site, base, "download/");
+
+const title = t("Download & Deploy Mihako", "下载与部署 Mihako");
+const description = t(
+	"Download the Mihako desktop app for Windows, macOS, or Linux, or deploy a self-hosted server with Docker Compose or Podman Quadlet.",
+	"下载 Windows、macOS 或 Linux 版 Mihako 桌面客户端，或使用 Docker Compose / Podman Quadlet 部署自托管服务器。",
+);
+
+const packages = [
+	{
+		name: "Windows",
+		arch: "x64",
+		format: ".exe",
+		detail: t(
+			"Runs with a built-in local server. Unsigned installer.",
+			"自带本地服务器，开箱即用。安装包未经签名。",
+		),
+		href: RELEASES_URL,
+		cta: t("Download .exe", "下载 .exe"),
+	},
+	{
+		name: "macOS",
+		arch: t("Apple Silicon (arm64)", "Apple 芯片（arm64）"),
+		format: ".dmg",
+		detail: t(
+			"Built for Apple Silicon Macs. Unsigned and not notarized.",
+			"面向 Apple 芯片 Mac 构建。未经签名与 Apple 公证。",
+		),
+		href: RELEASES_URL,
+		cta: t("Download .dmg", "下载 .dmg"),
+	},
+	{
+		name: "Linux",
+		arch: "x64",
+		format: ".AppImage · .deb · .rpm",
+		detail: t(
+			"Choose the package format that matches your distribution.",
+			"选择适合你的发行版的安装包格式。",
+		),
+		href: RELEASES_URL,
+		cta: t("View releases", "前往 Releases"),
+	},
+	{
+		name: t("Self-Hosted", "自托管服务器"),
+		arch: "AMD64 · ARM64",
+		format: "Docker · Podman · PWA",
+		detail: t(
+			"Share one library and playback history across browsers, phones (PWA), and computers.",
+			"在多台电脑、浏览器与手机平板（PWA）间共享同一个媒体库与播放历史。",
+		),
+		href: getDocHref(base, "deployment"),
+		cta: t("Deployment guide", "查看部署文档"),
+	},
+];
+
+const comparisonRows = [
+	{
+		label: t("Best for", "适用场景"),
+		desktop: t("Personal viewing on one computer", "个人单机看番"),
+		server: t(
+			"NAS / multi-device & browser sharing",
+			"NAS、多设备与浏览器共享",
+		),
+	},
+	{
+		label: t("Server setup", "服务端部署"),
+		desktop: t("Built-in local server (automatic)", "内置本地服务，自动启动"),
+		server: t(
+			"Docker Compose or Podman Quadlet",
+			"Docker Compose 或 Podman Quadlet",
+		),
+	},
+	{
+		label: t("Remote & mobile", "远程与手机端"),
+		desktop: t(
+			"Can connect to an external HTTPS server",
+			"可切换连接到外部 HTTPS 服务器",
+		),
+		server: t(
+			"Web, desktop clients, and iOS/Android PWA (over HTTPS)",
+			"支持浏览器、桌面端及 iOS / Android PWA（需 HTTPS）",
+		),
+	},
+	{
+		label: t("Offline cache", "离线缓存"),
+		desktop: t(
+			"Supported for external server media",
+			"连接外部服务器时支持本地离线缓存",
+		),
+		server: t("Streaming & prepared copies", "提供流式播放与预转码副本"),
+	},
+	{
+		label: t("External players", "外部播放器"),
+		desktop: t(
+			"Command-line players & URL templates",
+			"支持命令行播放器与 URL 模板",
+		),
+		server: t(
+			"Web URL templates (e.g. IINA, mpv, Infuse)",
+			"支持 Web URL 模板唤起本地播放器",
+		),
+	},
+];
+
+const firstSteps = [
+	{
+		step: "01",
+		title: t("Sign in", "启动与登录"),
+		body: t(
+			"Desktop signs you in automatically. For self-hosted deployments, read the initial password from Backend logs.",
+			"桌面端会自动登录；自托管部署请在启动后从 Backend 日志中读取初始登录密码。",
+		),
+	},
+	{
+		step: "02",
+		title: t("Add your folders", "添加动画目录"),
+		body: t(
+			"Configure resource directories in Settings → Library. Mihako scans existing files in place and flags uncertain matches in Review.",
+			"在 Settings → Library 中添加资源目录，Mihako 会原地扫描并在 Review 队列中供你复核不确定匹配。",
+		),
+	},
+	{
+		step: "03",
+		title: t("Optional tracking & downloads", "按需配置同步与下载"),
+		body: t(
+			"Keep progress locally or connect AniList, Bangumi, or MyAnimeList. Add Jackett and qBittorrent to automate new episodes.",
+			"可纯本地记录或绑定 AniList / Bangumi / MyAnimeList；配置 Jackett 与 qBittorrent 即可开启自动追番。",
+		),
+	},
+];
+---
+
+<BaseLayout
+	lang={lang}
+	title={`${title} — Mihako`}
+	description={description}
+	canonical={urls[lang]}
+	alternates={urls}
+	activeNav="download"
+	langSwitchHref={zh ? `${base}download/` : `${base}zh-cn/download/`}
+>
+	<section class="page-hero">
+		<a class="eyebrow-badge" href={CHANGELOG_URL}>
+			<span class="eyebrow-dot" aria-hidden="true"></span>
+			<span>
+				{t(`Latest version: v${APP_VERSION}`, `当前版本：v${APP_VERSION}`)}
+			</span>
+		</a>
+		<h1>{title}</h1>
+		<p class="hero-lead">{description}</p>
+		<div class="hero-actions">
+			<a class="btn btn-primary" href={RELEASES_URL}>
+				<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
+					<path
+						d="M12 3v12m-5-5 5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"
+					/>
+				</svg>
+				<span>{t("Open GitHub Releases", "前往 GitHub Releases")}</span>
+			</a>
+			<a class="btn btn-secondary" href={CHANGELOG_URL}>
+				{t("Read changelog", "查看更新日志")}
+			</a>
+		</div>
+	</section>
+
+	<section class="section section-compact">
+		<div class="package-grid">
+			{packages.map((pkg) => (
+				<article class="package-card">
+					<div class="package-head">
+						<h2>{pkg.name}</h2>
+						<span class="package-arch">{pkg.arch}</span>
+					</div>
+					<p class="package-format">{pkg.format}</p>
+					<p class="package-detail">{pkg.detail}</p>
+					<a class="text-link package-cta" href={pkg.href}>
+						{pkg.cta} →
+					</a>
+				</article>
+			))}
+		</div>
+		<p class="inline-note">
+			{t(
+				"Desktop builds are unsigned and the macOS app is not notarized. Install FFmpeg and FFprobe separately for media probing and transcoding.",
+				"桌面端安装包未经签名，macOS 版本未经 Apple 公证。媒体探测与转码需另行安装 FFmpeg 与 FFprobe。",
+			)}{" "}
+			<a class="text-link" href={getDocHref(base, "desktop")}>
+				{t("Desktop guide →", "桌面端说明 →")}
+			</a>
+		</p>
+	</section>
+
+	<section class="section">
+		<div class="section-header">
+			<p class="section-eyebrow">{t("Compare", "部署对比")}</p>
+			<h2>
+				{t("Desktop App vs Self-Hosted Server", "桌面客户端 vs 自托管服务器")}
+			</h2>
+		</div>
+		<div class="table-wrap">
+			<table class="compare-table">
+				<thead>
+					<tr>
+						<th scope="col">{t("Feature", "对比项")}</th>
+						<th scope="col">{t("Desktop App", "桌面客户端")}</th>
+						<th scope="col">{t("Self-Hosted Server", "自托管服务器")}</th>
+					</tr>
+				</thead>
+				<tbody>
+					{comparisonRows.map((row) => (
+						<tr>
+							<th scope="row">{row.label}</th>
+							<td>{row.desktop}</td>
+							<td>{row.server}</td>
+						</tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+	</section>
+
+	<section id="self-host" class="section">
+		<div class="deploy-single">
+			<div class="deploy-card">
+				<div class="deploy-card-top">
+					<div class="deploy-icon" aria-hidden="true">
+						<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+							<polyline points="4 17 10 11 4 5" />
+							<line x1="12" y1="19" x2="20" y2="19" />
+						</svg>
+					</div>
+					<h2>{t("Quick self-host installer", "自托管一键安装")}</h2>
+					<p class="deploy-desc">
+						{t(
+							"Requires Docker with Compose v2 and Python 3.9+. The installer sets up a managed media volume by default and prints management commands when done.",
+							"需要 Docker（含 Compose v2）与 Python 3.9+。安装器默认使用托管媒体卷，完成后会打印访问地址与常用管理命令。",
+						)}
+					</p>
+				</div>
+				<div class="code-box">
+					<div class="code-header">
+						<span>
+							{t(
+								"Docker Compose (Python 3.9+)",
+								"Docker Compose（需 Python 3.9+）",
+							)}
+						</span>
+						<button
+							type="button"
+							class="copy-btn"
+							data-copy-command={INSTALL_COMMAND}
+							data-label-default={t("Copy", "复制")}
+							data-label-copied={t("Copied", "已复制")}
+						>
+							{t("Copy", "复制")}
+						</button>
+					</div>
+					<pre><code>{INSTALL_COMMAND}</code></pre>
+				</div>
+				<div class="deploy-actions">
+					<a class="btn btn-primary" href={getDocHref(base, "deployment")}>
+						{t("Full deployment guide", "完整部署文档")}
+					</a>
+					<a
+						class="text-link"
+						href={`${getDocHref(base, "deployment")}#rootless-podman-quadlet`}
+					>
+						{t("Podman Quadlet →", "Podman Quadlet →")}
+					</a>
+					<a class="text-link" href={`${getDocHref(base, "")}#mobile-and-pwa`}>
+						{t("Mobile & PWA guide →", "手机端 PWA 说明 →")}
+					</a>
+					<a class="text-link" href={getDocHref(base, "operations")}>
+						{t("Configuration reference →", "配置与运维 →")}
+					</a>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="section-header">
+			<p class="section-eyebrow">{t("First use", "首次上手")}</p>
+			<h2>{t("Up and running in three steps", "三步开始使用")}</h2>
+		</div>
+		<div class="steps-grid">
+			{firstSteps.map((item) => (
+				<article class="step-card">
+					<span class="step-number">{item.step}</span>
+					<h3>{item.title}</h3>
+					<p>{item.body}</p>
+				</article>
+			))}
+		</div>
+		<p class="inline-note center-note">
+			<a class="text-link" href={`${getDocHref(base, "")}#first-use`}>
+				{t(
+					"Read the full first-use checklist →",
+					"查看完整首次使用清单（英文文档）→",
+				)}
+			</a>
+		</p>
+	</section>
+</BaseLayout>

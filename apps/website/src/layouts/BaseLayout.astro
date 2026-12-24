@@ -1,0 +1,298 @@
+---
+import "@fontsource-variable/dm-sans";
+import "../site.css";
+import social from "../../../../docs/assets/social-preview.png?url";
+import logo from "../../../web/public/favicon.svg?url";
+import {
+	APP_VERSION,
+	CHANGELOG_URL,
+	getDocHref,
+	LICENSE_URL,
+	RELEASES_URL,
+	REPO_URL,
+} from "../data/site";
+
+interface Props {
+	lang: "en" | "zh-CN";
+	title: string;
+	description: string;
+	canonical: string;
+	alternates?: { en: string; "zh-CN": string };
+	activeNav: "home" | "download" | "docs";
+	langSwitchHref: string;
+}
+
+const {
+	lang,
+	title,
+	description,
+	canonical,
+	alternates,
+	activeNav,
+	langSwitchHref,
+} = Astro.props;
+const zh = lang === "zh-CN";
+const t = (en: string, cn: string) => (zh ? cn : en);
+const base = import.meta.env.BASE_URL;
+const homeHref = zh ? `${base}zh-cn/` : base;
+const downloadHref = zh ? `${base}zh-cn/download/` : `${base}download/`;
+const docsHref = getDocHref(base, "");
+const faqHref = `${homeHref}#faq`;
+const showcaseHref = `${homeHref}#showcase`;
+---
+
+<!doctype html>
+<html lang={lang}>
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>{title}</title>
+		<meta name="description" content={description}>
+		<meta property="og:image" content={new URL(social, Astro.site).href}>
+		<link rel="icon" href={logo}>
+		<link rel="canonical" href={canonical}>
+		{alternates && (
+			<Fragment>
+				<link rel="alternate" hreflang="en" href={alternates.en}>
+				<link rel="alternate" hreflang="zh-CN" href={alternates["zh-CN"]}>
+				<link rel="alternate" hreflang="x-default" href={alternates.en}>
+			</Fragment>
+		)}
+		<script is:inline>
+		(() => {
+			try {
+				const stored = localStorage.getItem("mihako-theme");
+				if (stored === "light" || stored === "dark") {
+					document.documentElement.dataset.theme = stored;
+				}
+			} catch {
+				// Ignore storage access errors in restricted browsing contexts.
+			}
+		})();
+		</script>
+	</head>
+	<body>
+		<header class="site-header">
+			<div class="header-inner">
+				<div class="brand-group">
+					<a class="brand" href={homeHref}>
+						<img src={logo} width="32" height="32" alt="">
+						<span>Mihako</span>
+					</a>
+					<a
+						class="version-pill"
+						href={CHANGELOG_URL}
+						title={t("View changelog", "查看更新日志")}
+					>
+						v{APP_VERSION}
+					</a>
+				</div>
+				<nav class="site-nav" aria-label={t("Primary navigation", "主导航")}>
+					<a
+						href={homeHref}
+						aria-current={activeNav === "home" ? "page" : undefined}
+					>
+						{t("Home", "首页")}
+					</a>
+					<a
+						href={downloadHref}
+						aria-current={activeNav === "download" ? "page" : undefined}
+					>
+						{t("Download", "下载")}
+					</a>
+					<a
+						href={docsHref}
+						aria-current={activeNav === "docs" ? "page" : undefined}
+					>
+						{t("Docs", "文档")}
+					</a>
+					<a href={faqHref}>{t("FAQ", "常见问题")}</a>
+				</nav>
+				<div class="header-actions">
+					<button
+						id="theme-toggle"
+						class="icon-btn"
+						type="button"
+						aria-label={t("Switch color theme", "切换明暗主题")}
+						title={t("Switch color theme", "切换明暗主题")}
+					>
+						<svg
+							class="icon-sun"
+							aria-hidden="true"
+							viewBox="0 0 24 24"
+							width="18"
+							height="18"
+						>
+							<circle cx="12" cy="12" r="4" />
+							<path
+								d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+							/>
+						</svg>
+						<svg
+							class="icon-moon"
+							aria-hidden="true"
+							viewBox="0 0 24 24"
+							width="18"
+							height="18"
+						>
+							<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+						</svg>
+					</button>
+					<a class="lang-link" href={langSwitchHref} lang={zh ? "en" : "zh-CN"}>
+						<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16">
+							<circle cx="12" cy="12" r="10" />
+							<path d="M2 12h20" />
+							<path
+								d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"
+							/>
+						</svg>
+						<span>{t("简体中文", "English")}</span>
+					</a>
+					<a class="github-pill" href={REPO_URL} aria-label="GitHub">
+						<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16">
+							<path
+								fill="currentColor"
+								stroke="none"
+								d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.36-3.88-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.35.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.35.78 1.05.78 2.13v3.15c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"
+							/>
+						</svg>
+						<span>GitHub</span>
+					</a>
+					<details class="mobile-menu">
+						<summary
+							class="icon-btn mobile-menu-trigger"
+							aria-label={t("Open navigation menu", "打开导航菜单")}
+						>
+							<svg
+								aria-hidden="true"
+								viewBox="0 0 24 24"
+								width="18"
+								height="18"
+							>
+								<path d="M4 7h16M4 12h16M4 17h16" />
+							</svg>
+						</summary>
+						<div class="mobile-menu-panel">
+							<a href={homeHref}>{t("Home", "首页")}</a>
+							<a href={downloadHref}>{t("Download", "下载")}</a>
+							<a href={docsHref}>{t("Docs", "文档")}</a>
+							<a href={faqHref}>{t("FAQ", "常见问题")}</a>
+							<div class="mobile-menu-divider"></div>
+							<a href={langSwitchHref} lang={zh ? "en" : "zh-CN"}>
+								{t("简体中文", "English")}
+							</a>
+							<a href={REPO_URL}>GitHub ↗</a>
+						</div>
+					</details>
+				</div>
+			</div>
+		</header>
+
+		<main>
+			<slot />
+		</main>
+
+		<footer class="site-footer">
+			<div class="footer-grid">
+				<div class="footer-brand">
+					<a class="brand brand-sm" href={homeHref}>
+						<img src={logo} width="26" height="26" alt="">
+						<span>Mihako</span>
+					</a>
+					<p>
+						{t(
+							"Self-hosted anime library and watch tracker.",
+							"自托管动画媒体库与追番管理。",
+						)}
+					</p>
+					<span class="footer-meta">
+						v{APP_VERSION} ·
+						{t("Open-source under AGPL-3.0", "基于 AGPL-3.0 协议开源")}
+					</span>
+				</div>
+				<div class="footer-col">
+					<h2>{t("Product", "产品")}</h2>
+					<a href={homeHref}>{t("Home", "首页")}</a>
+					<a href={downloadHref}>{t("Download", "下载与部署")}</a>
+					<a href={showcaseHref}>{t("Showcase", "界面预览")}</a>
+					<a href={faqHref}>{t("FAQ", "常见问题")}</a>
+				</div>
+				<div class="footer-col">
+					<h2>{t("Docs", "文档")}</h2>
+					<a href={docsHref}>{t("User Guide", "使用指南")}</a>
+					<a href={getDocHref(base, "deployment")}>
+						{t("Deployment", "部署文档")}
+					</a>
+					<a href={getDocHref(base, "watching-automation")}>
+						{t("Subscriptions", "自动订阅")}
+					</a>
+					<a href={getDocHref(base, "external-players")}>
+						{t("External Players", "外部播放器")}
+					</a>
+				</div>
+				<div class="footer-col">
+					<h2>{t("Project", "项目")}</h2>
+					<a href={REPO_URL}>GitHub</a>
+					<a href={RELEASES_URL}>{t("Releases", "版本发布")}</a>
+					<a href={CHANGELOG_URL}>{t("Changelog", "更新日志")}</a>
+					<a href={LICENSE_URL}
+						>{t("License (AGPL-3.0)", "许可证 (AGPL-3.0)")}</a
+					>
+				</div>
+			</div>
+		</footer>
+
+		<script>
+		const themeToggle = document.getElementById("theme-toggle");
+		if (themeToggle) {
+			themeToggle.addEventListener("click", () => {
+				const root = document.documentElement;
+				const systemDark = window.matchMedia(
+					"(prefers-color-scheme: dark)",
+				).matches;
+				const current = root.dataset.theme ?? (systemDark ? "dark" : "light");
+				const next = current === "dark" ? "light" : "dark";
+				root.dataset.theme = next;
+				try {
+					localStorage.setItem("mihako-theme", next);
+				} catch {
+					// Ignore storage access errors in restricted browsing contexts.
+				}
+			});
+		}
+
+		const copyButtons = document.querySelectorAll<HTMLButtonElement>(
+			"[data-copy-command]",
+		);
+		for (const button of copyButtons) {
+			button.addEventListener("click", async () => {
+				const command = button.dataset.copyCommand;
+				if (!command || !navigator.clipboard) return;
+				try {
+					await navigator.clipboard.writeText(command);
+					const defaultLabel = button.dataset.labelDefault ?? "Copy";
+					const copiedLabel = button.dataset.labelCopied ?? "Copied";
+					button.textContent = copiedLabel;
+					button.dataset.copied = "true";
+					window.setTimeout(() => {
+						button.textContent = defaultLabel;
+						delete button.dataset.copied;
+					}, 2000);
+				} catch {
+					// Clipboard permission denied; user can still select text manually.
+				}
+			});
+		}
+
+		const mobileMenu =
+			document.querySelector<HTMLDetailsElement>(".mobile-menu");
+		if (mobileMenu) {
+			for (const link of mobileMenu.querySelectorAll("a")) {
+				link.addEventListener("click", () => {
+					mobileMenu.open = false;
+				});
+			}
+		}
+		</script>
+	</body>
+</html>

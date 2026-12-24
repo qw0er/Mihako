@@ -1,7 +1,10 @@
 # Using Mihako
 
+Mihako is a self-hosted anime library and watch tracker. Run it as a standalone desktop app with its own built-in server, or deploy a shared server with Docker Compose or rootless Podman Quadlet.
+
 | Task | Guide |
 | --- | --- |
+| Install and configure the desktop app (offline cache, tray, external server) | [Desktop app](desktop.md) |
 | Deploy, maintain, update or uninstall | [Deployment](deployment.md) |
 | Configure paths, preparation, logs and startup options | [Configuration](operations.md) |
 | Connect Jackett and order sites | [Jackett setup](jackett-setup.md) |
@@ -9,6 +12,7 @@
 | Set release preferences | [Acquisition profiles](acquisition-profiles.md) |
 | Customize preparation output | [Transcode profiles](transcode-profiles.md) |
 | Play files and select subtitles | [Playback](#playback) |
+| Install Mihako on a phone or tablet (PWA) | [Mobile and PWA](#mobile-and-pwa) |
 | Browse upcoming broadcasts | [Airing schedule](#airing-schedule) |
 | Configure Web URL templates and desktop command players | [External players](external-players.md) |
 
@@ -16,8 +20,8 @@
 
 | Step | Action |
 | --- | --- |
-| 1. Sign in | Read the initial password from Backend logs |
-| 2. Add media | Configure Settings resource roots; containers initially use `/data/media` |
+| 1. Sign in | **Desktop:** signs you in automatically. **Self-hosted:** read the initial password from Backend logs |
+| 2. Add media | Configure resource directories in **Settings → Library**. Desktop offers a system folder picker; containers initially use `/data/media` |
 | 3. Review Library | Browse posters/files and resolve uncertain matches in Review |
 | 4. Set up tracking (optional) | In Account settings, choose Local or connect a cloud tracking account. See [Tracking](#tracking). |
 | 5. Add downloads | Configure Sources, qBittorrent and a validated destination; Subscribe on a work |
@@ -46,7 +50,8 @@ Choose AniList, Bangumi or MyAnimeList as the default metadata source in
 **Settings → Library**. Automatic identification searches the selected default.
 MyAnimeList metadata comes from Tenrai by default and is available without
 signing in to MyAnimeList. Choose your tracking service separately in Account
-settings.
+settings. Title display preference (original, Chinese, English, or romaji) can
+be configured globally, independently of the interface language.
 
 ## Navigation
 
@@ -55,6 +60,30 @@ Use **Browse** to open Library, History and Schedule. On narrow screens, open
 offline cache appears there when available. On wider screens, open Files for
 prepared copies and offline cache. Subscriptions, Files and Review are available
 from the main navigation.
+
+## Mobile and PWA
+
+The Mihako web app can be installed as a Progressive Web App (PWA) on phones
+and tablets. Serve your self-hosted server over **HTTPS** so browsers can
+register the service worker and offer installation; see
+[Deployment](deployment.md).
+
+- **iOS / iPadOS (Safari):** Open your Mihako URL, tap **Share**, then choose
+  **Add to Home Screen**.
+- **Android (Chrome / Edge):** Open your Mihako URL and choose **Install app**
+  (or **Add to Home screen**) from the browser menu.
+
+Once installed, Mihako opens in a standalone window with safe-area support,
+adaptive theme colors, a bottom navigation bar (**Library**, **Discover**,
+**Schedule**, **Manage**), bottom sheets for filters and media options, and
+full-width playback. You can also hand playback off to mobile players such as
+Infuse, Outplayer, VLC, mpv-android, or MX Player using
+[External players](external-players.md).
+
+The PWA service worker caches the web app shell and player bundle for faster
+startup and automatic updates—it does **not** cache video files. Offline video
+caching is supported in the
+[Desktop app](desktop.md#offline-cache-and-downloads).
 
 ## Airing schedule
 
@@ -71,10 +100,12 @@ for MyAnimeList works.
 
 ## Review
 
-Use **Needs review** to resolve uncertain matches for available files. The
-**Associated** and **Rejected** lists show available resources by default. Turn
-on **Show unavailable items** in either list to inspect past decisions for
-resources whose files are currently unavailable.
+When automatic identification cannot match a file with high confidence, it waits
+in **Needs review** instead of being mislabeled. Open an item to confirm the
+matching anime and episode, or reject it. The **Associated** and **Rejected**
+lists show available resources by default. Turn on **Show unavailable items**
+in either list to inspect past decisions for resources whose files are
+currently unavailable.
 
 ## Playback
 
@@ -105,7 +136,7 @@ choose a specific version or [prepare a compatible copy](manual-preparation.md)
 from **Playback options**. You can also [open the original in an external player](external-players.md).
 In the desktop app, **Download video** saves the original and shows progress in
 the playback menu. You can also cache episodes or videos for offline playback;
-see the [desktop guide](../../apps/desktop/README.md).
+see [Desktop app](desktop.md#offline-cache-and-downloads).
 
 In **History**, choose **Resume** to continue from a saved position or
 **Rewatch** to start a completed video from the beginning. Use the page controls
