@@ -26,7 +26,14 @@ test("opens playback history from the mobile Manage tab", async ({
 	await page.getByRole("link", { name: "Playback history" }).click();
 	await expect(page).toHaveURL(/\/history$/);
 	await expect(
-		page.getByRole("heading", { name: "Playback history" }),
+		page.getByRole("heading", { name: /^No playback history yet\./ }),
+	).toBeVisible();
+	await expect(
+		page.getByRole("heading", {
+			name: "Playback history",
+			level: 1,
+			exact: true,
+		}),
 	).toBeVisible();
 	await expect(manage).toHaveAttribute("aria-current", "page");
 
