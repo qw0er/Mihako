@@ -4,5 +4,11 @@
 	"html": {
 		"experimentalFullSupportEnabled": true,
 		"formatter": { "enabled": true }
-	}
+	},
+	"overrides": [
+		{
+			"includes": ["public/googleaff07ef420c66a28.html"],
+			"formatter": { "enabled": false }
+		}
+	]
 }
