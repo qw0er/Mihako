@@ -22,6 +22,7 @@
 	color: var(--ink);
 	background: var(--bg);
 	scroll-behavior: smooth;
+	overflow-x: clip;
 }
 
 :root[lang="zh-CN"] {
@@ -163,6 +164,7 @@ svg {
 	align-items: center;
 	gap: 10px;
 	justify-self: start;
+	min-width: 0;
 }
 
 .brand {
@@ -422,6 +424,7 @@ svg {
 	margin: 0 auto;
 	padding: clamp(56px, 8vw, 96px) 24px 36px;
 	text-align: center;
+	overflow-x: clip;
 }
 
 .page-hero {
@@ -432,7 +435,7 @@ svg {
 	position: absolute;
 	inset: -80px 50% auto;
 	transform: translateX(-50%);
-	width: min(920px, 110vw);
+	width: min(920px, 100%);
 	height: 440px;
 	background: radial-gradient(
 		ellipse 58% 52% at 50% 35%,
@@ -446,6 +449,9 @@ svg {
 .eyebrow-badge {
 	display: inline-flex;
 	align-items: center;
+	justify-content: center;
+	flex-wrap: wrap;
+	max-width: 100%;
 	gap: 8px;
 	padding: 6px 14px;
 	border-radius: 999px;
@@ -456,6 +462,7 @@ svg {
 	border: 1px solid var(--line-strong);
 	box-shadow: var(--shadow-sm);
 	margin-bottom: 24px;
+	text-align: center;
 	transition:
 		border-color 0.18s ease,
 		color 0.18s ease;
@@ -723,6 +730,7 @@ svg {
 
 .workflow-card,
 .step-card {
+	min-width: 0;
 	background: var(--bg-elevated);
 	border: 1px solid var(--line);
 	border-radius: 16px;
@@ -765,6 +773,7 @@ svg {
 }
 
 .why-card {
+	min-width: 0;
 	background: var(--bg-elevated);
 	border: 1px solid var(--line);
 	border-radius: 16px;
@@ -792,6 +801,7 @@ svg {
 }
 
 .feature-card {
+	min-width: 0;
 	display: flex;
 	flex-direction: column;
 	background: var(--bg-elevated);
@@ -901,9 +911,11 @@ svg {
 .deploy-single {
 	max-width: 820px;
 	margin: 0 auto;
+	min-width: 0;
 }
 
 .deploy-card {
+	min-width: 0;
 	display: flex;
 	flex-direction: column;
 	gap: 20px;
@@ -951,6 +963,8 @@ svg {
 }
 
 .code-box {
+	min-width: 0;
+	max-width: 100%;
 	border-radius: 14px;
 	background: var(--bg-subtle);
 	border: 1px solid var(--line);
@@ -961,7 +975,8 @@ svg {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 12px;
+	flex-wrap: wrap;
+	gap: 8px 12px;
 	padding: 10px 14px;
 	border-bottom: 1px solid var(--line);
 	font-size: 12.5px;
@@ -995,6 +1010,7 @@ svg {
 }
 
 .code-box pre {
+	max-width: 100%;
 	padding: 14px 16px;
 	overflow-x: auto;
 	font-family:
@@ -1039,6 +1055,7 @@ svg {
 }
 
 .docs-index-card {
+	min-width: 0;
 	display: flex;
 	flex-direction: column;
 	gap: 8px;
@@ -1076,6 +1093,7 @@ svg {
 		monospace;
 	font-size: 12px;
 	color: var(--accent);
+	overflow-wrap: anywhere;
 }
 
 /* Trust Strip */
@@ -1115,6 +1133,7 @@ svg {
 }
 
 .package-card {
+	min-width: 0;
 	display: flex;
 	flex-direction: column;
 	gap: 8px;
@@ -1149,6 +1168,7 @@ svg {
 		monospace;
 	font-size: 12.5px;
 	color: var(--accent);
+	overflow-wrap: anywhere;
 }
 
 .package-detail {
@@ -1174,6 +1194,8 @@ svg {
 }
 
 .table-wrap {
+	min-width: 0;
+	max-width: 100%;
 	overflow-x: auto;
 	border: 1px solid var(--line);
 	border-radius: 16px;
@@ -1471,6 +1493,7 @@ svg {
 }
 
 .docs-prose {
+	min-width: 0;
 	font-size: 15.5px;
 	line-height: 1.72;
 	color: var(--ink);
@@ -1539,6 +1562,7 @@ svg {
 	color: var(--accent);
 	text-decoration: underline;
 	text-underline-offset: 3px;
+	overflow-wrap: anywhere;
 }
 
 .docs-prose a:hover {
@@ -1554,9 +1578,11 @@ svg {
 	border-radius: 6px;
 	background: var(--bg-subtle);
 	border: 1px solid var(--line);
+	overflow-wrap: anywhere;
 }
 
 .docs-prose pre {
+	max-width: 100%;
 	padding: 16px 18px;
 	border-radius: 12px;
 	border: 1px solid var(--line);
@@ -1571,6 +1597,7 @@ svg {
 	border: 0;
 	background: transparent;
 	font-size: inherit;
+	overflow-wrap: normal;
 }
 
 .astro-code,
@@ -1603,6 +1630,7 @@ svg {
 
 .docs-prose table {
 	width: 100%;
+	max-width: 100%;
 	display: block;
 	overflow-x: auto;
 	border-collapse: collapse;
@@ -1652,6 +1680,7 @@ svg {
 }
 
 .docs-pager-link {
+	min-width: 0;
 	display: flex;
 	flex-direction: column;
 	gap: 4px;
@@ -1718,6 +1747,7 @@ svg {
 	padding: 0;
 	border: 0;
 	background: transparent;
+	width: calc(100vw - 24px);
 	max-width: min(94vw, 1320px);
 	max-height: 92vh;
 	color: var(--ink);
@@ -1814,7 +1844,7 @@ svg {
 	}
 
 	.docs-shell {
-		grid-template-columns: 1fr;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 20px;
 		padding-inline: 16px;
 	}
@@ -1852,7 +1882,7 @@ svg {
 	.deploy-grid,
 	.why-grid,
 	.trust-grid {
-		grid-template-columns: 1fr;
+		grid-template-columns: minmax(0, 1fr);
 	}
 }
 
@@ -1864,7 +1894,12 @@ svg {
 	.steps-grid,
 	.docs-pager,
 	.footer-grid {
-		grid-template-columns: 1fr;
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.version-pill {
+		font-size: 11px;
+		padding: 2px 7px;
 	}
 
 	.hero,
@@ -1889,7 +1924,32 @@ svg {
 	}
 
 	.deploy-card {
-		padding: 22px;
+		padding: 18px;
+	}
+
+	.compare-table th,
+	.compare-table td {
+		padding: 10px 12px;
+		font-size: 13.5px;
+	}
+
+	.compare-table :where(tbody) th {
+		white-space: normal;
+	}
+
+	.faq-item summary {
+		padding: 15px 16px;
+		font-size: 15px;
+	}
+
+	.faq-item p {
+		padding: 0 16px 15px;
+		font-size: 14.5px;
+	}
+
+	.cta-banner {
+		padding: 28px 16px;
+		border-radius: 18px;
 	}
 
 	.icon-btn {
