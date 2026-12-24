@@ -3,6 +3,39 @@ import { expect } from "@playwright/test";
 import { sampleName, test } from "./fixtures.mts";
 import { signIn } from "./playback-helpers.mts";
 
+test("opens playback history from the mobile Manage tab", async ({
+	page,
+	backend,
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await signIn(page, "/", backend.password);
+
+	const navigation = page.getByRole("navigation", {
+		name: "Primary navigation",
+	});
+	const settings = navigation.getByRole("link", { name: "Settings" });
+	await expect(settings).toBeVisible();
+	// The four bottom tabs share the navigation landmark with the top-bar gear.
+	await expect(navigation.getByRole("link")).toHaveCount(5);
+	await expect(navigation.getByRole("link", { name: /history/i })).toHaveCount(
+		0,
+	);
+
+	const manage = navigation.getByRole("link", { name: "Manage" });
+	await manage.click();
+	await page.getByRole("link", { name: "Playback history" }).click();
+	await expect(page).toHaveURL(/\/history$/);
+	await expect(
+		page.getByRole("heading", { name: "Playback history" }),
+	).toBeVisible();
+	await expect(manage).toHaveAttribute("aria-current", "page");
+
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await expect(
+		navigation.getByRole("link", { name: "History", exact: true }),
+	).toHaveAttribute("aria-current", "page");
+});
+
 test("shows the destination before a slow directory listing arrives", async ({
 	page,
 	backend,

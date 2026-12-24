@@ -3,6 +3,7 @@ import {
 	ChevronRight,
 	FolderOpen,
 	HardDrive,
+	History,
 	ListChecks,
 	type LucideIcon,
 	MonitorPlay,
@@ -46,6 +47,11 @@ export function ManagePage({ offlineCache }: { offlineCache: boolean }) {
 					title: t("app.library"),
 					links: (
 						<>
+							<ManageLink
+								to="/history"
+								label={t("history.title")}
+								icon={History}
+							/>
 							<ManageLink
 								to="/subscriptions"
 								label={t("acquisition.manager.title")}

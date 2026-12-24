@@ -38,6 +38,13 @@ export default function AppHeader({
 		pathname === "/schedule" ||
 		(pathname.startsWith("/anime/") &&
 			new URLSearchParams(search).get("library") === "/schedule");
+	const compact = useMediaQuery("(width < 768px)");
+	const history = {
+		to: "/history",
+		label: t("app.history"),
+		icon: History,
+		active: pathname === "/history",
+	};
 	const browseEntries = [
 		{
 			to: "/",
@@ -54,12 +61,7 @@ export default function AppHeader({
 			icon: Compass,
 			active: discoveryActive,
 		},
-		{
-			to: "/history",
-			label: t("app.history"),
-			icon: History,
-			active: pathname === "/history",
-		},
+		...(compact ? [] : [history]),
 		{
 			to: "/schedule",
 			label: t("schedule.tab"),
@@ -67,7 +69,6 @@ export default function AppHeader({
 			active: scheduleActive,
 		},
 	] as const;
-	const compact = useMediaQuery("(width < 768px)");
 	const [subscription, review, files] = [
 		{
 			to: "/subscriptions",
@@ -100,6 +101,7 @@ export default function AppHeader({
 					icon: ListChecks,
 					active:
 						pathname === "/manage" ||
+						history.active ||
 						subscription.active ||
 						review.active ||
 						files.active,
