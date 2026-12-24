@@ -90,7 +90,7 @@ await cp(
 	join(stagingDir, "dist/build-info.json"),
 );
 // The icon masters are rendered from apps/web/public/favicon.svg. Keep the png
-// for the Linux window/tray icon and the pre-built icns/ico so electron-builder
+// for the Linux window icon and the pre-built icns/ico so electron-builder
 // never needs its on-demand icon tool download during packaging.
 for (const extension of ["png", "icns", "ico"]) {
 	await cp(

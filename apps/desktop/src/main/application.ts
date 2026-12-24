@@ -210,7 +210,6 @@ export class DesktopApplication {
 					app.quit();
 				},
 			},
-			iconPath(),
 			this.desktopLanguage,
 		);
 		this.cleanup.push(() => this.tray?.dispose());

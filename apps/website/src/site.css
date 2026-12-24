@@ -1,10 +1,10 @@
 :root {
-	--ink: #22283f;
-	--muted: #595c6a;
-	--paper: #fff8ec;
-	--line: #22283f25;
-	--accent: #d45a21;
-	--btn: #ffa467;
+	--ink: #343746;
+	--muted: #60616b;
+	--paper: #faf9f6;
+	--line: #34374625;
+	--accent: #995843;
+	--btn: #eab09a;
 	font-family: "DM Sans Variable", system-ui, sans-serif;
 	color: var(--ink);
 	background: var(--paper);
@@ -174,9 +174,9 @@ figcaption {
 }
 .actions a.primary {
 	background: var(--btn);
-	color: #22283f;
-	border-color: #22283f;
-	box-shadow: 0 3px #22283f;
+	color: #343746;
+	border-color: #343746;
+	box-shadow: 0 3px #343746;
 }
 a:hover,
 summary:where(:hover) {
@@ -194,7 +194,7 @@ small {
 	word-spacing: 4px;
 }
 #features {
-	background: radial-gradient(ellipse at center, #ffa46742, transparent 70%);
+	background: radial-gradient(ellipse at center, #d58b731c, transparent 70%);
 	scroll-margin-top: 20px;
 }
 fieldset {
@@ -381,17 +381,14 @@ footer strong {
 }
 @media (prefers-color-scheme: dark) {
 	:root {
-		--paper: #191c2b;
-		--ink: #fff7e9;
+		--paper: #202127;
+		--ink: #f7f3ec;
 		--muted: #c3c4cf;
-		--accent: #ffad75;
-		--line: #fff7e933;
-	}
-	.brand img {
-		border-radius: 25%;
+		--accent: #eab09a;
+		--line: #f7f3ec33;
 	}
 	.hero > svg {
-		color: #ffe7c6;
+		color: #d8c6bb;
 	}
 }
 @media (prefers-reduced-motion: no-preference) {

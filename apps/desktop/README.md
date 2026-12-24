@@ -159,8 +159,13 @@ arm64. A manual release workflow run keeps the installers as Actions artifacts
 for seven days. For a version tag on `main`, the workflow also attaches them to
 the GitHub Release.
 
-The application icons in `assets/app-icon.png`, `linux-icon.png`,
-`app-icon.icns` and `app-icon.ico` are rendered from
-`apps/web/public/favicon.svg`. When the logo changes, re-render the 1024×1024
-PNG and rebuild the 512×512 Linux icon, icns and ico files from it. The Linux
-package icon uses a size listed in standard hicolor icon themes.
+Render the transparent artwork in `apps/web/public/favicon.svg` at 1024 px
+for `assets/app-icon.png`, 512 px for `linux-icon.png` and 16–256 px for
+`app-icon.ico`. For macOS, place the artwork on a rounded #F7F3EC tile
+(88 unit corner radius in the 428 unit viewBox) before exporting `app-icon.icns`.
+Use a full-bleed tile for the 180 px Apple touch icon.
+
+The tray uses the simplified silhouette from the shared BrandMark. Keep the
+macOS template monochrome. Linux uses a transparent 24 px `tray.png` and
+Windows uses a 16/24/32 px `tray.ico`, both with a light edge on the dark
+cat and a solid terracotta box.

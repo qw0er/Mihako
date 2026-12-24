@@ -66,7 +66,6 @@ export class DesktopTray {
 
 	constructor(
 		private readonly actions: TrayMenuActions,
-		private readonly iconPath: string,
 		initialLocale = app.getLocale(),
 	) {
 		this.locale = resolveDesktopLocale(initialLocale);
@@ -110,18 +109,14 @@ export class DesktopTray {
 	}
 
 	private createTray(): Tray {
-		const appPath = app.getAppPath();
-		let icon = nativeImage.createFromPath(this.iconPath);
-		if (process.platform === "darwin")
-			icon = nativeImage.createFromPath(
-				join(appPath, "assets", "trayTemplate.png"),
-			);
-		if (process.platform === "win32")
-			icon = nativeImage.createFromPath(join(appPath, "assets", "tray.ico"));
+		const assets = join(app.getAppPath(), "assets");
+		let filename = "tray.png";
+		if (process.platform === "darwin") filename = "trayTemplate.png";
+		if (process.platform === "win32") filename = "tray.ico";
+		const icon = nativeImage.createFromPath(join(assets, filename));
 		if (icon.isEmpty())
-			throw new Error("Desktop tray icon could not be loaded.");
-		if (process.platform === "linux")
-			icon = icon.resize({ width: 24, height: 24 });
+			throw new Error(`Desktop tray icon could not be loaded (${filename}).`);
+		console.debug("desktop.tray_icon_loaded", { filename });
 
 		const tray = new Tray(icon);
 		try {
