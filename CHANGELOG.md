@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Restore MyAnimeList metadata lookup by using Tenrai v1 by default. The
+  `MIHAKO_JIKAN_BASE_URL` override still accepts Jikan v4-compatible endpoints.
+
 ## 4.0.0
 
 Anishelf is now **Mihako**. This release introduces a new desktop identity,

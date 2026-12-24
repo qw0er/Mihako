@@ -367,8 +367,9 @@ locally or use one connected cloud account as the authority for viewing state
 and episode progress. Bangumi writes main-episode marks using Bangumi chapter
 IDs. Cross-provider tracking uses verified correspondence or a manual binding
 with an optional episode offset. Metadata lookup and identification work
-independently of Tracking authorization. MyAnimeList support was added in 3.4.0
-with Jikan for public metadata and the official API for OAuth tracking.
+independently of Tracking authorization. MyAnimeList support was added in 3.4.0.
+Public metadata now defaults to Tenrai v1, and OAuth tracking uses the official
+MyAnimeList API.
 See [Architecture](development/architecture.md#source-organization-and-dependency-boundaries).
 
 ### 2.4 Viewing History and Tracking

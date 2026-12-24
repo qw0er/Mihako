@@ -78,7 +78,7 @@ Preserve each rule's source confirmations and applicable context, explain its ef
 
 | ID | Item | Delivery | Status | Details | First release |
 | --- | --- | --- | --- | --- | --- |
-| M10 | Discover anime beyond the user's library | Not started | Deferred | [Anime discovery](#anime-discovery-m10) | — |
+| M10 | Discover anime beyond the user's library | Not started | Deferred | [Anime discovery](#anime-discovery-m10) · [API probes](development/anime-discovery.md) | — |
 | M11 | View upcoming broadcast schedule across currently watching anime | Complete | — | [Upcoming airing schedule](implemented-requirements.md#upcoming-airing-schedule-m11) | 3.3.0 |
 | M12 | Expand vertical anime metadata and tracking providers | Partial | Planned | [Additional vertical anime providers](#additional-vertical-anime-providers-m12) | 3.4.0 (MyAnimeList) |
 | M13 | Add supplemental metadata and media enrichment sources | Not started | Planned | [Supplemental metadata sources](#supplemental-metadata-sources-m13) | — |
@@ -113,9 +113,10 @@ failures and works already present in the user's library or tracking list.
 
 #### Additional Vertical Anime Providers (M12)
 
-MyAnimeList support was introduced in 3.4.0 with Jikan for public metadata and
-the official API for optional cloud tracking. Live authorization and public
-API availability still need verification. See the [MyAnimeList setup guide](guide/operations.md#myanimelist).
+MyAnimeList support was introduced in 3.4.0. Public metadata now defaults to
+Tenrai v1, and optional cloud tracking uses the official MyAnimeList API.
+End-to-end live authorization still needs verification. See the
+[MyAnimeList setup guide](guide/operations.md#myanimelist).
 
 Evaluate additional single-season anime databases such as AniDB or Kitsu
 according to API constraints, rate limits and community value.

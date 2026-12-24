@@ -76,7 +76,7 @@ function failure(
 ) {
 	return new MetadataError({
 		code,
-		message: "Jikan metadata request failed.",
+		message: "MyAnimeList metadata request failed.",
 		retryAt,
 	});
 }
@@ -149,7 +149,7 @@ export class JikanProvider implements MetadataProvider {
 	private retryAt = 0;
 	constructor(
 		private readonly logger: Logger,
-		private readonly base = "https://api.jikan.moe/v4",
+		private readonly base = "https://api.tenrai.org/v1",
 	) {}
 	async close() {
 		this.lifetime.abort();
@@ -196,8 +196,8 @@ export class JikanProvider implements MetadataProvider {
 					const err =
 						error instanceof MetadataError ? error : failure("unavailable");
 					this.logger.warn(
-						{ event: "jikan.request_failed", code: err.failure.code },
-						"Jikan metadata unavailable.",
+						{ event: "mal.metadata_request_failed", code: err.failure.code },
+						"MyAnimeList metadata unavailable.",
 					);
 					throw err;
 				}

@@ -41,7 +41,7 @@ templates for container wiring.
 | `MIHAKO_CACHE_DIR` | OS user cache directory or `/var/cache/mihako` for containers and Linux system services | Dedicated disposable cache directory. Stop Backend before clearing it. |
 | `MIHAKO_DATA_DIR` | OS user data directory; `/var/lib/mihako` for a Linux systemd system service in `system.slice` | Persistent app state |
 | `MIHAKO_INITIAL_RESOURCE_ROOTS` | Unset | Up to 64 media paths separated by the host path delimiter. Initializes missing settings only. |
-| `MIHAKO_JIKAN_BASE_URL` | `https://api.jikan.moe/v4` | Optional Jikan v4 endpoint for MyAnimeList metadata |
+| `MIHAKO_JIKAN_BASE_URL` | `https://api.tenrai.org/v1` | Optional Jikan v4-compatible endpoint for MyAnimeList metadata |
 | `MIHAKO_QBITTORRENT_API_URL` | Unset | API form hint; does not save credentials or connect |
 | `MIHAKO_BUNDLED_QBITTORRENT_CONNECTION_FILE` | Unset | Initial deployment credentials; manual connection/disconnect takes precedence |
 | `MIHAKO_BUNDLED_JACKETT_CONFIG_FILE` | Unset | Read-only native Jackett config for bundled connection import |
@@ -212,8 +212,14 @@ subtitles, fonts and chapters.
 
 ## MyAnimeList
 
-MyAnimeList metadata uses the unofficial Jikan v4 service. Searches and work IDs
-go to the configured Jikan endpoint. Local tracking works without an account.
+Mihako uses [Tenrai v1](https://api.tenrai.org/documentation) by default for
+public MyAnimeList metadata. Set `MIHAKO_JIKAN_BASE_URL` in the backend
+environment to use another trusted Jikan v4-compatible endpoint. If your
+deployment explicitly sets the old Jikan public URL, remove that setting to
+use Tenrai. [Jikan retired its public API](https://github.com/jikan-me/jikan-rest/issues/613)
+on October 1, 2026.
+The selected service receives search terms and work IDs. Local tracking
+works without an account.
 Public results can lag behind MAL and do not predict precise airing times.
 
 For cloud tracking, select MyAnimeList in tracking settings. Register a personal

@@ -44,8 +44,9 @@ numbering. Custom episode labels take priority.
 
 Choose AniList, Bangumi or MyAnimeList as the default metadata source in
 **Settings → Library**. Automatic identification searches the selected default.
-MyAnimeList metadata comes from Jikan and is available without signing in to
-MyAnimeList. Choose your tracking service separately in Account settings.
+MyAnimeList metadata comes from Tenrai by default and is available without
+signing in to MyAnimeList. Choose your tracking service separately in Account
+settings.
 
 ## Navigation
 
@@ -65,7 +66,7 @@ matching local episode is available.
 Use the refresh button to request updated times. Broadcasts whose scheduled
 time has passed can appear under **Awaiting confirmation** until the provider
 confirms them. Cached or partially refreshed times may be outdated. Local
-tracking uses cached metadata. Jikan does not supply precise broadcast times
+tracking uses cached metadata. Mihako does not have precise broadcast times
 for MyAnimeList works.
 
 ## Review

@@ -357,7 +357,7 @@ flowchart LR
 | Catalog | Local work/episode identity, confirmed associations, manual decisions and Review |
 | Tracking | Account credentials, confirmed list cache, viewing intent, submission/conflicts |
 | Anime Library | Read-only join of Catalog and Tracking with filtering/pagination |
-| Provider protocols | AniList, Bangumi, Jikan and MyAnimeList clients, response validation, shared pacing and cancellation |
+| Provider protocols | AniList, Bangumi, Jikan v4-compatible metadata and official MyAnimeList API clients, response validation, shared pacing and cancellation |
 
 The private `@mihako/anime-identification` workspace consumes names, paths and
 candidate metadata supplied by its callers. Local recognition and release
@@ -401,8 +401,10 @@ cache store and HTTP routes. Composition assembles `modules/tracking/` independe
 Tracking publishes a complete, generation-checked list before the import workflow
 forwards descriptions to Metadata. Cache misses retain membership and progress.
 Library and entry queries request refresh separately from cached reads.
-MyAnimeList uses a single `mal` identity across Jikan metadata and official
-OAuth tracking. The client validates the returned state before submitting the
+MyAnimeList uses a single `mal` identity across public metadata and official
+OAuth tracking. The metadata adapter defaults to Tenrai v1 and accepts other
+Jikan v4-compatible endpoints through `MIHAKO_JIKAN_BASE_URL`.
+The client validates the returned state before submitting the
 PKCE grant for a session-bound account preview. The backend exchanges the grant,
 loads the viewer and publishes the credential only on confirmation. Concurrent
 reads share token renewal. A new credential file replaces the stored reference

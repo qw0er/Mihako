@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { workKey } from "@mihako/contracts/references";
 import pino from "pino";
 import { afterEach, expect, test, vi } from "vitest";
-import { JikanProvider } from "../../src/integrations/myanimelist/metadata.js";
+import { createMalSource } from "../../src/integrations/myanimelist/create.js";
 import {
 	MalTracking,
 	malTracking,
@@ -44,7 +44,7 @@ function responses(...values: unknown[]) {
 afterEach(() => {
 	vi.unstubAllGlobals();
 });
-test("Jikan maps search hits into MAL identities without a credential", async () => {
+test("MAL metadata defaults to Tenrai and maps search hits without a credential", async () => {
 	const fetcher = responses({
 		data: [
 			{
@@ -57,7 +57,8 @@ test("Jikan maps search hits into MAL identities without a credential", async ()
 		],
 		pagination: { has_next_page: false },
 	});
-	const provider = new JikanProvider(pino({ level: "silent" }));
+	const source = createMalSource(pino({ level: "silent" }));
+	const { provider } = source.metadata;
 	expect(
 		provider.resolveReference("https://myanimelist.net/anime/52991/Frieren"),
 	).toEqual(ref);
@@ -67,19 +68,29 @@ test("Jikan maps search hits into MAL identities without a credential", async ()
 		episodeCount: 28,
 		status: "FINISHED",
 	});
+	expect(fetcher.mock.calls[0]?.[0]).toBe(
+		"https://api.tenrai.org/v1/anime?q=Frieren&page=1&limit=20",
+	);
 	expect(fetcher.mock.calls[0]?.[1]?.headers).toBeUndefined();
-	await provider.close();
+	await source.close();
 });
-test("Jikan rejects ambiguous episode numbering", async () => {
-	responses({
+test("MAL metadata uses the configured endpoint and rejects ambiguous episode numbering", async () => {
+	const fetcher = responses({
 		data: [{ mal_id: 1 }, { mal_id: 3 }],
 		pagination: { has_next_page: false },
 	});
-	const provider = new JikanProvider(pino({ level: "silent" }));
+	const source = createMalSource(
+		pino({ level: "silent" }),
+		"https://example.org/rest/v4",
+	);
+	const { provider } = source.metadata;
 	await expect(provider.episodes(ref, signal)).rejects.toMatchObject({
 		failure: { code: "invalid-response" },
 	});
-	await provider.close();
+	expect(fetcher.mock.calls[0]?.[0]).toBe(
+		"https://example.org/rest/v4/anime/52991/episodes?page=1",
+	);
+	await source.close();
 });
 test("OAuth preview, confirmation and concurrent renewal rotate the stored credential once", async () => {
 	const dir = await mkdtemp(join(tmpdir(), "mal-account-"));
