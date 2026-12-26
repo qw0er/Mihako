@@ -6,9 +6,9 @@
 
 [English](README.md) · **简体中文**
 
-**你的私人动画媒体库，自动帮你追番。**
+**你的私人动画库，从订阅到播放，一站式追番。**
 
-自动下载新集、整理媒体库，并将观看进度同步到 AniList、Bangumi 或 MyAnimeList。
+把想看的番标为「在看」，让 Mihako 按偏好下载新集、自动入库，播放后同步进度到 AniList、Bangumi 或 MyAnimeList。
 
 [![Latest release](https://img.shields.io/github/v/release/qw0er/Mihako?style=flat-square&color=22283F)](https://github.com/qw0er/Mihako/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/qw0er/Mihako/total?style=flat-square&color=BA5720)](https://github.com/qw0er/Mihako/releases)
@@ -25,11 +25,11 @@ Windows · macOS · Linux · Web · Docker
 
 </div>
 
-![动画海报与观看进度](docs/screenshots/library.webp)
+![动画海报与观看进度](docs/screenshots/zh-cn/library.webp)
 
 ## 主要功能
 
-从开播追到完结，你可以让 Mihako 根据关联账号的「在看」列表自动创建订阅。新集发布后，Mihako 可以自动下载并导入媒体库。看完一集，还能将进度同步到追番平台。
+比如《孤独摇滚！》看到第 8 集，接下来只需打开动画库，点「播放第 9 集」。配置好追番账号、订阅规则和 qBittorrent 后，Mihako 会从「在看」列表创建订阅，新集匹配成功后自动下载并入库。
 
 - **整理媒体库**。扫描多个目录，自动识别动画和剧集，手动核对不确定的匹配结果。
 - **选择下载版本**。设置资源偏好，下载单集，或从整季合集中挑选需要的剧集。
@@ -39,11 +39,15 @@ Windows · macOS · Linux · Web · Docker
 
 ## 界面预览
 
-| 动画详情 | 播放器 |
+| 放送日历 · 查看未来两周 | 动画详情 · 查看订阅状态 |
 | --- | --- |
-| ![动画详情、AniList 观看进度与自动订阅](docs/screenshots/anime-details.webp) | ![播放控件与章节标记](docs/screenshots/player.webp) |
-| **放送日历** | **剧集与版本** |
-| ![每日放送安排](docs/screenshots/airing-schedule.webp) | ![已看剧集与下一集播放入口](docs/screenshots/episodes.webp) |
+| ![按日期排列的放送计划](docs/screenshots/zh-cn/airing-schedule.webp) | ![孤独摇滚！的观看进度和订阅状态](docs/screenshots/zh-cn/anime-details.webp) |
+| **剧集 · 从第 9 集继续** | **播放器 · 选择音轨和字幕** |
+| ![前八集已看，第九集可播放](docs/screenshots/zh-cn/episodes.webp) | ![内置播放器中的海边列车演示画面](docs/screenshots/zh-cn/player.webp) |
+
+[手机浏览动画库](docs/screenshots/zh-cn/mobile-library.webp) · [手机查看放送日历](docs/screenshots/zh-cn/mobile-schedule.webp)
+
+截图中的放送时间和观看进度为演示数据。Mihako 不提供片源。
 
 ## 快速开始
 

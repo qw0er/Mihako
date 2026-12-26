@@ -6,9 +6,9 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-**Your personal anime library, on autopilot.**
+**Your personal anime library, from watchlist to playback.**
 
-Automatically download new episodes, organize your collection, and sync your progress with AniList, Bangumi, or MyAnimeList.
+Mark a show as Watching and let Mihako download matching releases, add them to your library, and sync your progress with AniList, Bangumi, or MyAnimeList.
 
 [![Latest release](https://img.shields.io/github/v/release/qw0er/Mihako?style=flat-square&color=22283F)](https://github.com/qw0er/Mihako/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/qw0er/Mihako/total?style=flat-square&color=BA5720)](https://github.com/qw0er/Mihako/releases)
@@ -29,10 +29,7 @@ Windows · macOS · Linux · Web · Docker
 
 ## Features
 
-Follow a show from its first broadcast to the season finale. Mihako can turn
-your Watching list into subscriptions, download new episodes as they appear,
-and import them into your library. When you finish an episode, sync your progress
-with your tracking account.
+Finished episode 8 of *Bocchi the Rock!*? Once you connect your tracking account, configure subscriptions and set up qBittorrent, Mihako can follow your Watching list and import matching releases. Open the library and press **Play episode 9**.
 
 - **Organize your collection.** Scan multiple folders, automatically identify shows
   and episodes, and review uncertain matches.
@@ -47,11 +44,15 @@ with your tracking account.
 
 ## Screenshots
 
-| Anime details | Player |
+| Check the next two weeks | Review your subscription |
 | --- | --- |
-| ![Anime details with AniList progress and automatic subscription](docs/screenshots/anime-details.webp) | ![Playback controls and chapter markers](docs/screenshots/player.webp) |
-| **Airing schedule** | **Episodes and versions** |
-| ![Upcoming episodes by day](docs/screenshots/airing-schedule.webp) | ![Watched episodes and the next episode to play](docs/screenshots/episodes.webp) |
+| ![Upcoming episodes by date](docs/screenshots/airing-schedule.webp) | ![Bocchi the Rock! progress and subscription](docs/screenshots/anime-details.webp) |
+| **Continue with episode 9** | **Choose audio and subtitles** |
+| ![Eight episodes watched and episode nine ready](docs/screenshots/episodes.webp) | ![Seaside train demo in the built-in player](docs/screenshots/player.webp) |
+
+Mobile previews · [Library](docs/screenshots/mobile-library.webp) · [Schedule](docs/screenshots/mobile-schedule.webp)
+
+Airing times and viewing progress are illustrative. Mihako does not supply anime videos.
 
 ## Getting started
 

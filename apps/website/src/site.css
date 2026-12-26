@@ -640,6 +640,13 @@ svg {
 	border-radius: 14px;
 }
 
+@media (max-width: 600px) {
+	.showcase-frame picture:has(source) img {
+		width: min(100%, 30svh);
+		margin-inline: auto;
+	}
+}
+
 .showcase-frame img {
 	display: block;
 	width: 100%;

@@ -1,9 +1,18 @@
 ---
-import schedule from "../../../docs/screenshots/airing-schedule.webp?url";
-import details from "../../../docs/screenshots/anime-details.webp?url";
-import episodes from "../../../docs/screenshots/episodes.webp?url";
-import library from "../../../docs/screenshots/library.webp?url";
-import player from "../../../docs/screenshots/player.webp?url";
+import scheduleEn from "../../../docs/screenshots/airing-schedule.webp?url";
+import detailsEn from "../../../docs/screenshots/anime-details.webp?url";
+import episodesEn from "../../../docs/screenshots/episodes.webp?url";
+import libraryEn from "../../../docs/screenshots/library.webp?url";
+import mobileLibraryEn from "../../../docs/screenshots/mobile-library.webp?url";
+import mobileScheduleEn from "../../../docs/screenshots/mobile-schedule.webp?url";
+import playerEn from "../../../docs/screenshots/player.webp?url";
+import scheduleZh from "../../../docs/screenshots/zh-cn/airing-schedule.webp?url";
+import detailsZh from "../../../docs/screenshots/zh-cn/anime-details.webp?url";
+import episodesZh from "../../../docs/screenshots/zh-cn/episodes.webp?url";
+import libraryZh from "../../../docs/screenshots/zh-cn/library.webp?url";
+import mobileLibraryZh from "../../../docs/screenshots/zh-cn/mobile-library.webp?url";
+import mobileScheduleZh from "../../../docs/screenshots/zh-cn/mobile-schedule.webp?url";
+import playerZh from "../../../docs/screenshots/zh-cn/player.webp?url";
 import {
 	APP_VERSION,
 	CHANGELOG_URL,
@@ -33,17 +42,35 @@ const title = t(
 );
 const description = t(
 	"Organize your local anime collection with Mihako, a self-hosted anime library that downloads new episodes and syncs your watch progress across devices.",
-	"用 Mihako 搭建自托管动画媒体库，整理本地动画收藏、自动下载新集，并在不同设备间同步追番进度。",
+	"在桌面端或自托管服务器上整理动画。把番剧标为「在看」，按偏好自动下载入库，看完同步进度。",
 );
+
+const library = t(libraryEn, libraryZh);
+const schedule = t(scheduleEn, scheduleZh);
+const details = t(detailsEn, detailsZh);
+const episodes = t(episodesEn, episodesZh);
+const player = t(playerEn, playerZh);
+const mobileLibrary = t(mobileLibraryEn, mobileLibraryZh);
+const mobileSchedule = t(mobileScheduleEn, mobileScheduleZh);
 
 const slides = [
 	[
 		library,
 		t("Library", "媒体库"),
 		t(
-			"Browse your collection by title or viewing status. Mihako identifies shows and episodes across your folders.",
-			"自动识别多个目录中的动画和剧集，按标题或观看状态浏览收藏。",
+			"Eight episodes into Bocchi the Rock! Check your library to see which shows have new episodes ready.",
+			"《孤独摇滚！》看到第 8 集了。打开动画库，就能看到哪些番有新集可看。",
 		),
+		mobileLibrary,
+	],
+	[
+		schedule,
+		t("Schedule", "日历"),
+		t(
+			"See what airs over the next 14 days in your local time zone. Times shown are illustrative.",
+			"按本地时区查看未来 14 天的放送安排。图中时间为演示数据。",
+		),
+		mobileSchedule,
 	],
 	[
 		details,
@@ -52,6 +79,16 @@ const slides = [
 			"Turn your Watching list into subscriptions and send new releases to qBittorrent.",
 			"把在看列表变成自动订阅，新集发布后交给 qBittorrent 下载。",
 		),
+		null,
+	],
+	[
+		episodes,
+		t("Episodes", "剧集"),
+		t(
+			"Episode 9 is ready. Pick a version and press play. Sync progress with AniList, Bangumi, or MyAnimeList.",
+			"第 9 集已入库，选好版本就能播放。支持同步到 AniList、Bangumi 或 MyAnimeList。",
+		),
+		null,
 	],
 	[
 		player,
@@ -60,22 +97,7 @@ const slides = [
 			"Switch audio tracks, choose styled subtitles, and jump straight to the next chapter.",
 			"随时切换音轨和特效字幕，按章节跳转到想看的段落。",
 		),
-	],
-	[
-		schedule,
-		t("Schedule", "日历"),
-		t(
-			"See what airs over the next 14 days in your local time zone.",
-			"按本地时区查看未来 14 天的放送安排。",
-		),
-	],
-	[
-		episodes,
-		t("Episodes", "剧集"),
-		t(
-			"Pick a version and resume where you left off. Sync progress with AniList, Bangumi, or MyAnimeList.",
-			"选择剧集版本，接着上次的进度播放。支持同步到 AniList、Bangumi 或 MyAnimeList。",
-		),
+		null,
 	],
 ] as const;
 
@@ -367,9 +389,9 @@ const structuredData = [
 			</span>
 		</a>
 		<h1>
-			{t("Your anime library,", "你的动画媒体库，")}
+			{t("Your anime library,", "私人动画库，")}
 			<br>
-			<span class="hero-accent">{t("on autopilot.", "自动追新番。")}</span>
+			<span class="hero-accent">{t("on autopilot.", "一站式追番。")}</span>
 		</h1>
 		<p class="hero-lead">{description}</p>
 		<div class="hero-actions">
@@ -420,7 +442,7 @@ const structuredData = [
 			</div>
 			<div class="showcase-stage">
 				<div class="showcase-glow" aria-hidden="true"></div>
-				{slides.map(([src, slideTitle, caption], i) => (
+				{slides.map(([src, slideTitle, caption, mobile], i) => (
 					<figure class="showcase-panel" data-panel={i}>
 						<a
 							class="showcase-frame"
@@ -430,13 +452,23 @@ const structuredData = [
 							data-title={slideTitle}
 							aria-label={t("Enlarge ", "查看大图 · ") + slideTitle}
 						>
-							<img
-								src={src}
-								width="2722"
-								height="1824"
-								alt={slideTitle}
-								loading={i === 0 ? "eager" : "lazy"}
-							/>
+							<picture>
+								{mobile && (
+									<source
+										media="(max-width: 600px)"
+										srcset={mobile}
+										width="860"
+										height="1780"
+									/>
+								)}
+								<img
+									src={src}
+									width="2016"
+									height="1344"
+									alt={slideTitle}
+									loading={i === 0 ? "eager" : "lazy"}
+								/>
+							</picture>
 						</a>
 						<figcaption class="showcase-caption">
 							<span class="caption-text">{caption}</span>
@@ -856,7 +888,9 @@ const structuredData = [
 		for (const trigger of triggers) {
 			trigger.addEventListener("click", (event) => {
 				event.preventDefault();
-				const href = trigger.getAttribute("href");
+				const href =
+					trigger.querySelector("img")?.currentSrc ||
+					trigger.getAttribute("href");
 				if (!href) return;
 				const titleText = trigger.dataset.title ?? "";
 				const captionText = trigger.dataset.caption ?? "";
