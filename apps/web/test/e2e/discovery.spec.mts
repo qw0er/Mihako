@@ -129,3 +129,57 @@ test("retries a failed discovery search and displays an empty page", async ({
 	await expect(page.getByText("No anime found.")).toBeVisible();
 	expect(attempts).toBe(2);
 });
+
+test("uses the highest loaded discovery page when the total is unknown", async ({
+	page,
+	backend,
+}) => {
+	await signIn(page, "/settings", backend.password);
+	const requestedPages: number[] = [];
+	await page.route("**/api/discovery/browse?*", (route) => {
+		const params = new URL(route.request().url()).searchParams;
+		const requestedPage = Number(params.get("page"));
+		requestedPages.push(requestedPage);
+		return route.fulfill({
+			json: {
+				items: [],
+				hasNext: requestedPage < 3,
+				stale: false,
+				updatedAt: Date.now(),
+				partial: false,
+			},
+		});
+	});
+	await page.goto("/discover?source=anilist");
+	const next = page.getByRole("button", { name: "Next", exact: true });
+	const jump = page.getByRole("textbox", { name: "Go to page" });
+	const go = page.getByRole("button", { name: "Go", exact: true });
+	await expect(next).toBeEnabled();
+	await expect(page.getByText("1 / 1", { exact: true })).toBeVisible();
+	await next.click();
+	await expect(jump).toHaveValue("2");
+	await expect(page.getByText("/ 2", { exact: true })).toBeVisible();
+	await next.click();
+	await expect(jump).toHaveValue("3");
+	await expect(page.getByText("/ 3", { exact: true })).toBeVisible();
+	await expect(next).toBeDisabled();
+
+	await jump.fill("1");
+	await go.click();
+	await expect(page).not.toHaveURL(/page=/);
+	await expect(jump).toHaveValue("1");
+	await expect(page.getByText("/ 3", { exact: true })).toBeVisible();
+	await expect(next).toBeEnabled();
+	await jump.fill("99");
+	await go.click();
+	await expect(page).toHaveURL(/page=3/);
+	expect(requestedPages).toEqual([1, 2, 3]);
+
+	const search = page.getByRole("searchbox");
+	await search.fill("Another search");
+	await search.press("Enter");
+	await expect(page).toHaveURL(/q=Another\+search/);
+	await expect(next).toBeEnabled();
+	await expect(page.getByText("1 / 1", { exact: true })).toBeVisible();
+	await expect(jump).toHaveCount(0);
+});

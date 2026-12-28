@@ -3,7 +3,7 @@ import type {
 	DiscoveryCapabilities,
 	DiscoveryPage as Page,
 } from "@mihako/contracts/schemas/discovery";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useSearchParams } from "react-router";
 import { request } from "../../../shared/api/client.js";
@@ -75,8 +75,14 @@ function Browse({ capabilities }: { capabilities: DiscoveryCapabilities }) {
 		Number.isInteger(requested) && requested >= 1 && requested <= 1000
 			? requested
 			: 1;
+	const queryClient = useQueryClient();
+	const queryPrefix = [
+		"discovery",
+		useQueryScope(),
+		filters.toString(),
+	] as const;
 	const results = useQuery({
-		queryKey: ["discovery", useQueryScope(), filters.toString(), page],
+		queryKey: [...queryPrefix, page],
 		staleTime: 300000,
 		gcTime: 1800000,
 		retry: false,
@@ -87,8 +93,17 @@ function Browse({ capabilities }: { capabilities: DiscoveryCapabilities }) {
 	});
 	const data = results.data;
 	const items = data?.items ?? [];
-	const totalPages =
+	let totalPages =
 		data?.totalPages && data.totalPages <= 1000 ? data.totalPages : undefined;
+	if (totalPages === undefined) {
+		for (const [key, cached] of queryClient.getQueriesData<Page>({
+			queryKey: queryPrefix,
+		})) {
+			const visitedPage = key[queryPrefix.length];
+			if (cached && typeof visitedPage === "number")
+				totalPages = Math.max(totalPages ?? 1, visitedPage);
+		}
+	}
 	const back = new URLSearchParams({
 		library: location.pathname + location.search,
 	});
@@ -160,7 +175,7 @@ function Browse({ capabilities }: { capabilities: DiscoveryCapabilities }) {
 					);
 				})}
 			</ul>
-			{(page > 1 || data?.hasNext) && (
+			{(page > 1 || data?.hasNext || (totalPages ?? 1) > 1) && (
 				<PaginationControls
 					page={page}
 					label={t("pagination.label")}
