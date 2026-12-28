@@ -182,6 +182,8 @@ qBittorrent is a separate capability (D01–D07).
 | M09 | Save a title display preference, including available Bangumi Chinese titles | Complete | — | [Title display preference](#title-display-preference-m09) | 1.4.2 |
 | M10 | Discover anime beyond the user's library | Complete | — | [Anime discovery](#anime-discovery-m10) | 4.1.0 |
 | M11 | View upcoming broadcast schedule across currently watching anime | Complete | — | [Upcoming airing schedule](#upcoming-airing-schedule-m11) | 3.3.0 |
+| M12 | Support MyAnimeList metadata and tracking | Complete | — | [MyAnimeList](#myanimelist-m12) | 3.4.0 |
+| M14 | Use offline ID mappings for cross-provider matching | Complete | — | [Cross-database ID mapping](#cross-database-id-mapping-m14) | 3.1.0 |
 
 #### Delivery Notes (M)
 
@@ -231,6 +233,20 @@ request a refresh. Elapsed unconfirmed broadcasts are shown separately under
 **Awaiting confirmation**. Unsupported sources, disconnected tracking and empty
 lists have guidance. Local tracking uses cached metadata, which may be outdated.
 The schedule uses announced times without extrapolating weekly broadcasts.
+
+#### MyAnimeList (M12)
+
+MyAnimeList is available alongside AniList and Bangumi. Public metadata
+defaults to Tenrai v1. Optional cloud tracking uses the official MyAnimeList
+API. See the [MyAnimeList setup guide](guide/operations.md#myanimelist).
+
+#### Cross-database ID Mapping (M14)
+
+Mihako uses offline mappings from `anibridge-mappings` and `BangumiExtLinker`
+to find candidate matches across providers. User-confirmed bindings take
+precedence. Automatic tracking requires bidirectional verification and
+compatible episode numbering. Ambiguous matches require manual confirmation.
+See [cross-provider tracking binding](requirements.md#manual-cross-provider-tracking-binding-w13).
 
 #### Per-episode Metadata (M08)
 
@@ -410,6 +426,7 @@ See [Architecture](development/architecture.md#source-organization-and-dependenc
 | W06 | Share playback history and progress across supported clients | Complete | — | [Shared server history and resume in Web and desktop](#shared-playback-history-and-resume-w06-c05) | 0.2.0 |
 | W08 | Treat rewatching as active viewing across Library and Watching automation | Complete | — | [Shared active-viewing behavior; distinct Rewatching status](#delivery-notes-w) | 1.3.1 |
 | W12 | Handle duplicate, out-of-order, or concurrent playback progress updates | Complete | — | [Session and sequence protection](#delivery-notes-w) | 0.2.0 |
+| W14 | Select independent local work tracking | Complete | — | [Local tracking](#local-tracking-w14) | 3.2.0 |
 
 #### Delivery Notes (W)
 
@@ -467,7 +484,22 @@ logs to make active membership and resulting acquisition decisions diagnosable.
 
 AniList is the authority for anime viewing status and cumulative episode progress. Display its tracked titles and supported statuses, and submit automatic completion updates and manual progress/status corrections to AniList. Reuse confirmed local work/episode associations and provider identifiers; mapping is already delivered and is not a new implementation requirement. Keep source playback positions and local playback history independent from AniList state. Multiple file versions must not increment progress repeatedly.
 
-AniList cumulative progress provides a derived watched indicator for each episode. Noncontiguous completion requires an explicit cumulative-progress decision. The selected automatic policy requires reaching 87 percent of the source timeline or natural source end, plus 30 seconds of normal wall-clock playback in the current session. Seeks, resume restoration, pauses and buffering add no normal time. Playback speed does not multiply it. Player manual marks require no telemetry. All entry points report pending, confirmed and failed outcomes. Explicit manual corrections take priority over delayed automatic updates. [Local tracking (W14)](requirements.md#local-tracking-w14) applies these rules to a separate, opt-in cumulative progress store.
+AniList cumulative progress provides a derived watched indicator for each episode. Noncontiguous completion requires an explicit cumulative-progress decision. The selected automatic policy requires reaching 87 percent of the source timeline or natural source end, plus 30 seconds of normal wall-clock playback in the current session. Seeks, resume restoration, pauses and buffering add no normal time. Playback speed does not multiply it. Player manual marks require no telemetry. All entry points report pending, confirmed and failed outcomes. Explicit manual corrections take priority over delayed automatic updates. [Local tracking (W14)](#local-tracking-w14) applies these rules to a separate, opt-in cumulative progress store.
+
+#### Local Tracking (W14)
+
+Select Local in Account settings to track every work using the Mihako server's
+durable database. Local supports Planning, Watching, Completed, Paused, Dropped,
+and Rewatching, alongside independently editable cumulative episode progress.
+The Library, work details, and playback share the same record for each work.
+Playback completion uses the existing eligibility and skipped-episode rules.
+The first eligible completion for an untracked work prompts the viewer to choose
+whether to start tracking and which status to use.
+
+Local requires no third-party credentials. Selecting it suspends the current
+cloud account and its Watching automation. Switching back reuses the saved
+account and requires a fresh Watching automation confirmation. The backends
+retain their own viewing records across switches and operate independently.
 
 ### 2.5 Subscriptions and Resource Discovery
 

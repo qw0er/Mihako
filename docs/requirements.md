@@ -78,38 +78,16 @@ Preserve each rule's source confirmations and applicable context, explain its ef
 
 | ID | Item | Delivery | Status | Details | First release |
 | --- | --- | --- | --- | --- | --- |
-| M10 | Discover anime beyond the user's library | Complete | — | [Anime discovery](implemented-requirements.md#anime-discovery-m10) | 4.1.0 |
-| M11 | View upcoming broadcast schedule across currently watching anime | Complete | — | [Upcoming airing schedule](implemented-requirements.md#upcoming-airing-schedule-m11) | 3.3.0 |
-| M12 | Expand vertical anime metadata and tracking providers | Partial | Planned | [Additional vertical anime providers](#additional-vertical-anime-providers-m12) | 3.4.0 (MyAnimeList) |
-| M13 | Add supplemental metadata and media enrichment sources | Not started | Planned | [Supplemental metadata sources](#supplemental-metadata-sources-m13) | — |
-| M14 | Optimize cross-database correspondence with offline ID mapping datasets | Partial | Planned | [Cross-database ID mapping](#cross-database-id-mapping-m14); `anibridge-mappings` and `BangumiExtLinker` integrated into `WorkCorrespondenceService` for W13, pending M13 consumers | 3.1.0 |
-| M15 | Change the metadata source of an existing library work | Not started | Optional | [Per-work metadata source changes](#per-work-metadata-source-changes-m15) | — |
+| M13 | Add supplemental metadata and media enrichment sources | Not started | Optional | [Supplemental metadata sources](#supplemental-metadata-sources-m13) | — |
+| M15 | Change the metadata source of an existing library work | Not started | Planned | [Per-work metadata source changes](#per-work-metadata-source-changes-m15) | — |
 
 See the [implemented metadata and provider boundaries](implemented-requirements.md#external-metadata-and-local-catalog-m01m07), [per-episode metadata](implemented-requirements.md#per-episode-metadata-m08) and [upcoming airing schedule](implemented-requirements.md#upcoming-airing-schedule-m11).
-
-#### Additional Vertical Anime Providers (M12)
-
-MyAnimeList support was introduced in 3.4.0. Public metadata now defaults to
-Tenrai v1, and optional cloud tracking uses the official MyAnimeList API.
-End-to-end live authorization still needs verification. See the
-[MyAnimeList setup guide](guide/operations.md#myanimelist).
-
-Evaluate additional single-season anime databases such as AniDB or Kitsu
-according to API constraints, rate limits and community value.
-
-Each vertical provider must preserve capability honesty rather than inventing unsupported fields, keep permanent local work identities isolated per source, and isolate authentication, rate-limit and outage handling so one provider's failure never blocks local browsing or other providers. Vertical providers may also participate as auxiliary peers in verified cross-source enrichment without altering primary work identities or manual associations.
 
 #### Supplemental Metadata Sources (M13)
 
 Support enrichment-only sources that complement vertical anime providers without becoming primary catalog or tracking providers—for example, TMDB for multilingual episode titles, descriptions, episode stills and clean artwork; Fanart.tv for clear logos and artwork; and Syoboi Calendar for precise Japanese broadcast schedules and delay updates.
 
 Restrict supplemental sources to the specific capabilities they provide and handle structural model differences explicitly (such as multi-season TV entries, specials seasons and episode offsets) instead of assuming 1:1 numbering with single-season anime entries. Outages, missing capabilities or ambiguous alignments must degrade gracefully to the primary work's own metadata, and cached enrichments must retain verifiable provenance so stale or invalidated evidence refreshes cleanly.
-
-#### Cross-database ID Mapping (M14)
-
-Incorporate maintained cross-database ID mapping datasets (currently `anibridge/anibridge-mappings` and `Rhilip/BangumiExtLinker` linking AniList, Bangumi, MAL, AniDB, TMDB, TVDB and IMDb with season and episode offsets) as an internal correspondence evidence layer stored in `cache.sqlite` rather than user-facing providers.
-
-Resolve cross-source correspondence in layered priority: explicit user-confirmed links take highest precedence, followed by verified offline ID mappings (cross-checked against source metadata to guard against stale or erroneous community entries), and falling back to live cross-source search with bidirectional uniqueness verification for newly airing or unmapped works. Offline mappings reduce redundant online searches and enable season/offset alignment, while never merging permanent work identities or writing unconfirmed cross-source tracking updates to external accounts; unavailable or outdated mapping datasets must degrade cleanly.
 
 #### Per-work Metadata Source Changes (M15)
 
@@ -172,7 +150,6 @@ See the [archived V2 requirements and design](history.md#v2-requirements).
 | W10 | Add personal tags to works | Not started | Optional | — | — |
 | W11 | Add personal notes to works | Not started | Optional | — | — |
 | W13 | Bind works across providers to the connected external tracking service with automatic verified correspondence and manual fallback | Partial | Planned | [Cross-provider tracking binding](#manual-cross-provider-tracking-binding-w13); backend, durable table, and UI implemented | 3.1.0 |
-| W14 | Select independent local work tracking | Complete | — | [Local tracking](#local-tracking-w14) | 3.2.0 |
 
 #### Delivery Notes (W)
 
@@ -183,21 +160,6 @@ See the [archived V2 requirements and design](history.md#v2-requirements).
 Users may select metadata sources and external tracking accounts independently. Works from the same provider as the connected tracking account sync directly, while cross-provider works resolve in layered priority: explicit user-confirmed bindings (`tracking_bindings` in `mihako.sqlite`, with optional `episode_offset`) take highest precedence, followed by verified automatic cross-source correspondence (`WorkCorrespondenceService` backed by M14 offline ID mappings and bidirectional metadata verification) when reliable, and falling back to manual user binding when automatic correspondence is unavailable or ambiguous.
 
 Cross-database correspondence and offline ID mapping (M14) recommend candidate targets alongside direct search or ID/URL lookup. Automatic tracking requires bidirectional work verification and compatible episode numbering. Works with different or uncertain numbering require manual confirmation of the target and any offset. Users can inspect, override, adjust episode offsets, or remove manual bindings at any time without altering the work's primary metadata identity or losing local playback history.
-
-#### Local Tracking (W14)
-
-Select Local in Account settings to track every work using the Mihako server's
-durable database. Local supports Planning, Watching, Completed, Paused, Dropped,
-and Rewatching, alongside independently editable cumulative episode progress.
-The Library, work details, and playback share the same record for each work.
-Playback completion uses the existing eligibility and skipped-episode rules.
-The first eligible completion for an untracked work prompts the viewer to choose
-whether to start tracking and which status to use.
-
-Local requires no third-party credentials. Selecting it suspends the current
-cloud account and its Watching automation. Switching back reuses the saved
-account and requires a fresh Watching automation confirmation. The backends
-retain their own viewing records across switches and operate independently.
 
 ### 2.5 Subscriptions and Resource Discovery
 
