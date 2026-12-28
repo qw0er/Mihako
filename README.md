@@ -4,7 +4,7 @@
 
 # Mihako
 
-**English** · [简体中文](README.zh-CN.md)
+**English** · [简体中文](docs/README.zh-CN.md)
 
 **Your personal anime library, from watchlist to playback.**
 

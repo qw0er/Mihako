@@ -224,6 +224,11 @@ to spawn child processes and bind localhost ports.
 
 ### Browser end-to-end tests
 
+Web scenarios live in [`apps/web/test/e2e/`](../../apps/web/test/e2e/).
+Electron scenarios live in [`apps/desktop/test/e2e/`](../../apps/desktop/test/e2e/).
+The Playwright configs, shared fixtures, and helpers live in
+[`tests/e2e/`](../../tests/e2e/).
+
 With FFmpeg including `libx264` and FFprobe available, install Chromium once and
 run the opt-in suite:
 

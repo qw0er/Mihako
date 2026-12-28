@@ -1,7 +1,7 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { expect } from "@playwright/test";
-import { sampleName, test } from "./fixtures.mts";
-import { signIn } from "./playback-helpers.mts";
+import { sampleName, test } from "../../../../tests/e2e/fixtures.mts";
+import { signIn } from "../../../../tests/e2e/playback-helpers.mts";
 
 test("opens playback history from the mobile Manage tab", async ({
 	page,

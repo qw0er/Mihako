@@ -1,6 +1,9 @@
 import { expect } from "@playwright/test";
-import { sampleName, test } from "./fixtures.mts";
-import { signIn, startPlayback } from "./playback-helpers.mts";
+import { sampleName, test } from "../../../../tests/e2e/fixtures.mts";
+import {
+	signIn,
+	startPlayback,
+} from "../../../../tests/e2e/playback-helpers.mts";
 
 test.use({ configured: false });
 

@@ -12,14 +12,14 @@ import {
 	sampleName,
 	secondEpisode,
 	test,
-} from "./fixtures.mts";
+} from "../../../../tests/e2e/fixtures.mts";
 import {
 	player,
 	position,
 	seek,
 	signIn,
 	waitForPlayer,
-} from "./playback-helpers.mts";
+} from "../../../../tests/e2e/playback-helpers.mts";
 
 test.use({ media: "episodes" });
 

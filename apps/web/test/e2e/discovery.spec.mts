@@ -1,7 +1,11 @@
 import type { MetadataAiringResponse } from "@mihako/contracts/http";
 import { expect } from "@playwright/test";
-import { fixtureWork, fixtureWorkId, test } from "./fixtures.mts";
-import { signIn } from "./playback-helpers.mts";
+import {
+	fixtureWork,
+	fixtureWorkId,
+	test,
+} from "../../../../tests/e2e/fixtures.mts";
+import { signIn } from "../../../../tests/e2e/playback-helpers.mts";
 
 test.use({ media: "episodes" });
 test("discovers external works and returns to the same page of posters", async ({

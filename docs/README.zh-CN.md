@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="apps/desktop/assets/app-icon.png" width="112" alt="">
+<img src="../apps/desktop/assets/app-icon.png" width="112" alt="">
 
 # Mihako
 
-[English](README.md) · **简体中文**
+[English](../README.md) · **简体中文**
 
 **你的私人动画库，从订阅到播放，一站式追番。**
 
@@ -13,19 +13,19 @@
 [![Latest release](https://img.shields.io/github/v/release/qw0er/Mihako?style=flat-square&color=22283F)](https://github.com/qw0er/Mihako/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/qw0er/Mihako/total?style=flat-square&color=BA5720)](https://github.com/qw0er/Mihako/releases)
 [![CI](https://img.shields.io/github/actions/workflow/status/qw0er/Mihako/check.yml?branch=main&style=flat-square&label=CI)](https://github.com/qw0er/Mihako/actions/workflows/check.yml)
-[![License](https://img.shields.io/badge/license-AGPL--3.0-22283F?style=flat-square)](LICENSE)
+[![License](https://img.shields.io/badge/license-AGPL--3.0-22283F?style=flat-square)](../LICENSE)
 
 [**下载桌面端**](https://github.com/qw0er/Mihako/releases/latest) ·
 [自托管部署](#自托管服务器) ·
-[使用指南](docs/guide/README.md) ·
+[使用指南](guide/README.md) ·
 [常见问题](#常见问题) ·
-[更新日志](CHANGELOG.md)
+[更新日志](../CHANGELOG.md)
 
 Windows · macOS · Linux · Web · Docker
 
 </div>
 
-![动画海报与观看进度](docs/screenshots/zh-cn/library.webp)
+![动画海报与观看进度](screenshots/zh-cn/library.webp)
 
 ## 主要功能
 
@@ -34,18 +34,18 @@ Windows · macOS · Linux · Web · Docker
 - **整理媒体库**。扫描多个目录，自动识别动画和剧集，手动核对不确定的匹配结果。
 - **选择下载版本**。设置资源偏好，下载单集，或从整季合集中挑选需要的剧集。
 - **内置播放器**。切换音轨，使用 ASS/SSA 特效字幕，按章节跳转，或从上次的位置继续播放。
-- **查看放送日历**。通过[放送日历](docs/guide/README.md#airing-schedule)查看未来 14 天的更新安排。
+- **查看放送日历**。通过[放送日历](guide/README.md#airing-schedule)查看未来 14 天的更新安排。
 - **跨设备观看**。桌面端和浏览器连接同一台服务器，即可共享媒体库和播放历史。
 
 ## 界面预览
 
 | 放送日历 · 查看未来两周 | 动画详情 · 查看订阅状态 |
 | --- | --- |
-| ![按日期排列的放送计划](docs/screenshots/zh-cn/airing-schedule.webp) | ![孤独摇滚！的观看进度和订阅状态](docs/screenshots/zh-cn/anime-details.webp) |
+| ![按日期排列的放送计划](screenshots/zh-cn/airing-schedule.webp) | ![孤独摇滚！的观看进度和订阅状态](screenshots/zh-cn/anime-details.webp) |
 | **剧集 · 从第 9 集继续** | **播放器 · 选择音轨和字幕** |
-| ![前八集已看，第九集可播放](docs/screenshots/zh-cn/episodes.webp) | ![内置播放器中的海边列车演示画面](docs/screenshots/zh-cn/player.webp) |
+| ![前八集已看，第九集可播放](screenshots/zh-cn/episodes.webp) | ![内置播放器中的海边列车演示画面](screenshots/zh-cn/player.webp) |
 
-[手机浏览动画库](docs/screenshots/zh-cn/mobile-library.webp) · [手机查看放送日历](docs/screenshots/zh-cn/mobile-schedule.webp)
+[手机浏览动画库](screenshots/zh-cn/mobile-library.webp) · [手机查看放送日历](screenshots/zh-cn/mobile-schedule.webp)
 
 截图中的放送时间和观看进度为演示数据。Mihako 不提供片源。
 
@@ -58,7 +58,7 @@ Windows · macOS · Linux · Web · Docker
 | Windows | x64 | `.exe` |
 | macOS | Apple 芯片（arm64） | `.dmg` |
 | Linux | x64 | `.AppImage`、`.deb` 或 `.rpm` |
-| 自托管 | 服务器 | [Docker Compose](#自托管服务器) 或 [Podman Quadlet](docs/guide/deployment.md#rootless-podman-quadlet) |
+| 自托管 | 服务器 | [Docker Compose](#自托管服务器) 或 [Podman Quadlet](guide/deployment.md#rootless-podman-quadlet) |
 
 ### 桌面端
 
@@ -68,7 +68,7 @@ Windows · macOS · Linux · Web · Docker
 2. 前往 **设置 → 媒体库 → 资源目录**，添加存放动画的文件夹。
 3. 打开媒体库即可观看。在账户设置中启用本地追踪，或关联追番平台账号。
 
-媒体探测和转码需要单独安装 FFmpeg 和 FFprobe。连接已有服务器的步骤见[桌面端指南](apps/desktop/README.md)。
+媒体探测和转码需要单独安装 FFmpeg 和 FFprobe。连接已有服务器的步骤见[桌面端指南](../apps/desktop/README.md)。
 
 ### 自托管服务器
 
@@ -81,7 +81,7 @@ python3 /tmp/mihako-install.pyz install --engine docker --deploy-dir "$HOME/miha
 
 安装程序默认使用托管媒体卷，完成后会显示访问地址和管理命令。从后端日志中获取初始密码，登录后在设置中添加媒体并配置服务。
 
-如需挂载宿主机目录、使用无根模式的 Podman Quadlet、启用 qBittorrent 和 Jackett，或仅部署后端，请参阅[部署指南](docs/guide/deployment.md)。从源码安装也可以直接运行 `python3 scripts/install.pyz install`。
+如需挂载宿主机目录、使用无根模式的 Podman Quadlet、启用 qBittorrent 和 Jackett，或仅部署后端，请参阅[部署指南](guide/deployment.md)。从源码安装也可以直接运行 `python3 scripts/install.pyz install`。
 
 ## 服务集成
 
@@ -119,7 +119,7 @@ Mihako 不附带视频或在线片库。你可以添加自己的文件，也可�
 <details>
 <summary>可以直接使用已有的动画收藏吗？</summary>
 
-可以。将已有文件夹添加为资源目录，Mihako 会原地扫描文件，识别不确定的条目可手动核对。使用 Docker 时，请在部署时配置[媒体目录](docs/guide/deployment.md#media-directories)。
+可以。将已有文件夹添加为资源目录，Mihako 会原地扫描文件，识别不确定的条目可手动核对。使用 Docker 时，请在部署时配置[媒体目录](guide/deployment.md#media-directories)。
 
 </details>
 
@@ -134,13 +134,13 @@ Mihako 不附带视频或在线片库。你可以添加自己的文件，也可�
 
 以下文档为英文。
 
-- [使用指南](docs/guide/README.md) · [播放与兼容性](docs/guide/README.md#playback) · [桌面端设置](apps/desktop/README.md)
-- [服务器部署](docs/guide/deployment.md) · [配置](docs/guide/operations.md) · [备份](docs/guide/deployment.md#backup-and-recovery) · [更新](docs/guide/deployment.md#updates)
+- [使用指南](guide/README.md) · [播放与兼容性](guide/README.md#playback) · [桌面端设置](../apps/desktop/README.md)
+- [服务器部署](guide/deployment.md) · [配置](guide/operations.md) · [备份](guide/deployment.md#backup-and-recovery) · [更新](guide/deployment.md#updates)
 
 ## 参与开发
 
-请先阅读[开发指南](docs/development/README.md)，了解如何在本地运行项目并检查改动。[架构概览](docs/development/architecture.md)介绍了各模块如何协作。
+请先阅读[开发指南](development/README.md)，了解如何在本地运行项目并检查改动。[架构概览](development/architecture.md)介绍了各模块如何协作。
 
 ## 许可证
 
-[GNU Affero General Public License v3.0](LICENSE)。
+[GNU Affero General Public License v3.0](../LICENSE)。

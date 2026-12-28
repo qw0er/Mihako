@@ -3,14 +3,14 @@ import type {
 	SavePlaybackProgressResponse,
 } from "@mihako/contracts/http";
 import { expect, type Page, type Request } from "@playwright/test";
-import { sampleName, test } from "./fixtures.mts";
+import { sampleName, test } from "../../../../tests/e2e/fixtures.mts";
 import {
 	player,
 	playFromFiles,
 	position,
 	seek,
 	signIn,
-} from "./playback-helpers.mts";
+} from "../../../../tests/e2e/playback-helpers.mts";
 
 test("plays authenticated media and continues after seeking", async ({
 	page,

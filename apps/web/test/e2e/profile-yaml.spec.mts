@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
-import { test } from "./fixtures.mts";
-import { signIn } from "./playback-helpers.mts";
+import { test } from "../../../../tests/e2e/fixtures.mts";
+import { signIn } from "../../../../tests/e2e/playback-helpers.mts";
 
 test("completes YAML fields for both profile catalogs and applies an edited profile", async ({
 	page,

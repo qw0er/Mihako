@@ -9,15 +9,19 @@ import {
 import {
 	animeDetailFixture,
 	animeFixture,
-} from "../packages/client-ui/test/fixtures/anime.js";
-import { repository, sampleName, test } from "./fixtures.mts";
+} from "../../../../packages/client-ui/test/fixtures/anime.js";
+import {
+	repository,
+	sampleName,
+	test,
+} from "../../../../tests/e2e/fixtures.mts";
 import {
 	player,
 	position,
 	selectSkipInterval,
 	startPlayback,
 	waitForPlayer,
-} from "./playback-helpers.mts";
+} from "../../../../tests/e2e/playback-helpers.mts";
 
 test.use({ media: "offline", hostWeb: false });
 

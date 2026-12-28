@@ -5,10 +5,10 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { test as base } from "@playwright/test";
-import { idMappingDefaults } from "../apps/server/src/integrations/id-mapping/defaults.js";
+import { idMappingDefaults } from "../../apps/server/src/integrations/id-mapping/defaults.js";
 
 const run = promisify(execFile);
-export const repository = fileURLToPath(new URL("../", import.meta.url));
+export const repository = fileURLToPath(new URL("../../", import.meta.url));
 const serverDist = join(repository, "apps/server/dist");
 
 // An episode number alone gives automatic identification no title to look up.
@@ -73,7 +73,7 @@ export const test = base.extend<{
 			);
 			const {
 				startBackend,
-			}: typeof import("../apps/server/src/app/bootstrap/start-backend.js") =
+			}: typeof import("../../apps/server/src/app/bootstrap/start-backend.js") =
 				await import(entry.href);
 			const backend = await withExternalFixtures(media, () =>
 				startBackend({ env, listenPort: 0 }),

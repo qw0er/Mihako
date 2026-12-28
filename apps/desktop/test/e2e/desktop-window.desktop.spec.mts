@@ -5,8 +5,8 @@ import {
 	type Page,
 	test,
 } from "@playwright/test";
-import type { DesktopBridge } from "../apps/desktop/src/ipc/desktop.js";
-import { repository } from "./fixtures.mts";
+import { repository } from "../../../../tests/e2e/fixtures.mts";
+import type { DesktopBridge } from "../../src/ipc/desktop.js";
 
 async function launchDesktop(profile: string) {
 	const desktop = await electron.launch({
