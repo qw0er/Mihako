@@ -1,5 +1,9 @@
 # M10.1 Anime discovery API probes
 
+The [Discover architecture](architecture.md#discover) describes the current
+implementation. These dated probes record the evidence used when choosing provider
+filters and endpoints.
+
 Anonymous requests from the development machine on 2026-12-24 UTC.
 Samples used five results per page, fall 2026 and winter 2027. Counts
 and rankings are observations that may change. No account or library data

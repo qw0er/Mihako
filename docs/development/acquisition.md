@@ -2,8 +2,6 @@
 
 [Architecture](architecture.md) · [Watching automation](../guide/watching-automation.md) · [Acquisition profiles](../guide/acquisition-profiles.md) · [Jackett setup](../guide/jackett-setup.md)
 
-The [backend refactoring plan](anime-module-refactor.md#jackett-and-qbittorrent-migration-contracts)
-records the extraction of Jackett and qBittorrent into `integrations/`.
 [Composition](../../apps/server/src/app/composition/sources.ts) passes the
 Sources request budget and a public torrent reader factory to Jackett. Each
 connection closes its own reader. Redirects share origin and indexer limits

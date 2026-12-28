@@ -1,8 +1,7 @@
 # Desktop and Mobile Client Design
 
-This document describes the implemented desktop host and proposed mobile and
-future playback work in [Desktop and Other Clients](../requirements.md#27-desktop-and-other-clients).
-It is not a committed release schedule. A TV application is out of scope.
+Use this guide to configure a shared UI host or integrate the device-session API.
+The mobile sections record design proposals for [Desktop and Other Clients](../requirements.md#27-desktop-and-other-clients).
 
 ## Shared application available today
 

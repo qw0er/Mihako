@@ -86,17 +86,15 @@ subscription discovery diagnostics and source cooldowns live purely in memory.
 
 Source/root primary keys, episode identities, accepted download reservations,
 manual intent versions, device sessions and prepared media artifacts survive normal process restarts and cache clears.
-Download intents distinguish subscription and one-off authorization. Existing rows
-migrate to subscription origin; one-off rows have no subscription revision and
-persist their profile fingerprint, source generation and discovery diagnostics as
-one validated JSON document. Their discovering state and episode reservation
+Download intents distinguish subscription and one-off authorization. One-off
+rows have no subscription revision and persist their profile fingerprint, source
+generation and discovery diagnostics as one validated JSON document. Their discovering state and episode reservation
 survive restarts before any release has been selected.
 
-Migration `0027_acquisition_claims_and_transfers` splits single-episode intents
-into requests, episode claims and managed transfers. A partial unique index
-enforces one live claim per provider-qualified work and episode. A separate
-index scopes torrent ownership to a downloader connection. Confirmed failures release the claim while
-retaining request history. Uncertain submissions keep their original owner
+Acquisition stores requests, episode claims and managed transfers separately.
+A partial unique index enforces one live claim per provider-qualified work and
+episode. A separate index scopes torrent ownership to a downloader connection.
+Confirmed failures release the claim while retaining request history. Uncertain submissions keep their original owner
 and resume through readback. Backfilled files require a previously verified
 local source identity within the captured destination. A subsequent verified
 observation can fill the file index and size.
@@ -111,14 +109,10 @@ shared mutable records. Recognition comparison uses canonical content fingerprin
 so column reconstruction order cannot create new review revisions.
 Preparation progress writes update state columns without replacing immutable plans.
 Playback observation context remains opaque across the consumer-owned module port;
-its required version-2 fields are persisted explicitly. There is no legacy token
-fallback. Session serialization is confined to the session-plugin port;
-the database stores authentication and cookie attributes as columns.
-
-The unused duplicate provider wire payload (`metadata_snapshots.raw`) is removed.
-It has no application read consumer; selected normalized metadata and its field
-availability remain durable. This is an intentional removal of redundant diagnostic
-payloads, rather than moving them into a differently named text/blob column.
+its required version-2 fields are persisted explicitly. Web session serialization
+is confined to its session store in memory. Device credential hashes and expiry
+live in `auth_device_sessions`. Metadata snapshots retain normalized values and
+field availability in the disposable cache.
 
 ## Initialization and Failure Handling
 
@@ -140,8 +134,8 @@ millisecond timestamps. Ordinary availability refreshes preserve them.
 `metadata_works.detail_snapshot_id` references the current complete document;
 Catalog metadata links retain their confirmation evidence. The current summary is
 a Metadata-owned query index, not another independently refreshed business copy.
-Current detail snapshots are durable; LRU limits apply to unreferenced historical
-snapshots. Confirmed decision evidence has a separate durable pin.
+The cache protects current and pinned snapshots from ordinary eviction.
+Catalog decisions retain their durable references across cache clears.
 
 Unsupported format markers are rejected before migrations or WAL configuration;
 existing records are preserved. `database.ready` logs readiness and
@@ -182,14 +176,14 @@ flowchart LR
 | Confirmed list and pending intent | Keep remote truth separate from requested changes in the UI |
 
 Targets must resolve to confirmed, unambiguous Catalog mappings matching the
-connected provider (AniList or Bangumi). Automatic observations also capture
+connected cloud provider. Automatic observations also capture
 account/manual versions. Bangumi Tracking connects via a personal access token
 and maps subject collections plus regular-episode collections: automatic
 completions advance a continuous main-episode sequence, while manual progress
 edits update the main-episode range and preserve special-episode marks (Bangumi
 does not support `rewatching`). A remote write already accepted cannot be
-recalled; neither AniList nor Bangumi provides atomic conditional mutations, so
-concurrent remote edits between read and write remain possible.
+recalled. For providers without atomic conditional mutations, concurrent remote
+edits between read and write remain possible.
 
 ## Verification
 
@@ -214,13 +208,9 @@ than queried by JSON paths. Feed seed observations and subscription profile IDs
 remain columns; candidate identity/status and episode are also columns.
 
 
-Migration 0011 adds acquisition_subscriptions.discovery, a nullable JSON snapshot of
-the last background source-discovery check. It contains a check timestamp and bounded
-provider attempts (safe outcome/code/reasons and coverage flags). Each check replaces
-the previous snapshot; subscription deletion removes it. Credentials, raw responses
-and download locators are excluded. It survives restart and successful binding but
-is reset when a new automatic scope is saved. Ordinary detail responses omit it;
-explicit diagnostics reads return it.
+Background subscription discovery diagnostics are kept in memory.
+The persisted subscription retains its configuration and resolution state.
+See [Acquisition design](acquisition.md#subscription-ownership-and-completion).
 
 ### Project metadata identities
 

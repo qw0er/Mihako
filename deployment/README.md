@@ -113,7 +113,7 @@ gh workflow run publish-image.yml --ref <branch>
 ```
 
 Wait for checks, all four native builds and both manifests. Use the matching tags
-from the run summary, following [deployment updates](../docs/guide/deployment.md#manual-updates).
+from the run summary, following [deployment updates](../docs/guide/deployment.md#updates).
 Keep a pre-update backup for database rollback.
 
 ### Publication permissions

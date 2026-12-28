@@ -295,9 +295,9 @@ of these workflows.
 
 ## Maintenance
 
-For collecting additional RSS titles and torrent file inventories, use the
-[Python metadata collector](../../../../scripts/nyaa/README.md). Its output
-is raw provenance for review, not an automatically approved expected answer.
+Use the [Nyaa corpus supplement](nyaa/README.md#input-and-selection) as an example
+of recording RSS titles and torrent file inventories. Treat collected observations
+as raw provenance and review expected answers separately.
 
 1. Add exact source URLs and record whether the input is a file path, publication
    title or synthetic variation. Keep the original spelling and directory context.

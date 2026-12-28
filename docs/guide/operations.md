@@ -131,7 +131,7 @@ and [selection profiles](acquisition-profiles.md) for these workflows.
 | `debug` | Workflow decisions, cache reuse and media-tool lifecycle |
 | `trace` | Requests, polling, progress and Range delivery |
 
-Read container logs with the [maintenance commands](deployment.md#maintenance).
+Read container logs with the [day-to-day commands](deployment.md#day-to-day-commands).
 For persistent file logs, set `MIHAKO_LOG_DESTINATION=both` and
 `MIHAKO_LOG_PATH=/var/lib/mihako/mihako.log`. Default rotation is daily or at 10 MiB,
 with seven archives. File-output failures emit stderr diagnostics.
@@ -174,7 +174,7 @@ the SQLite CLI. Verify that `PRAGMA auto_vacuum` now reports `2` before restarti
 | Login fails behind HTTPS | Standard mode: match `PUBLIC_ORIGIN` in Web/Backend; automatic mode: verify Web external proxy trust; Backend must trust the private Web hop |
 | Access address rejected | Check explicit `MIHAKO_ALLOWED_HOSTS`; domains/IPs work automatically when unset; `http.host_rejected` identifies this check |
 | Request origin rejected | Match the browser address and trusted protocol; inspect proxy configuration and `http.origin_rejected` |
-| Forgotten Mihako password | Use [password recovery](deployment.md#maintenance), then restart Backend |
+| Forgotten Mihako password | Use [password recovery](deployment.md#resetting-the-password), then restart Backend |
 | Files absent | Check mounted paths, Settings roots, access and scan state |
 | Acquisition stalled | Open work Activity and Diagnostics for selected files, verified coverage and failure reasons. Use the [recovery table](watching-automation.md#recovery-and-upgrade). |
 | Jackett lists sites but finds no releases | Run title-search diagnostics; connection/capability checks alone do not prove results |

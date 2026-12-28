@@ -1,6 +1,7 @@
 # Mihako Architecture
 
-Mihako runs one Node.js backend with independent business modules. Both the Web app
+Each Mihako server instance runs one Fastify process on Node.js with ten business
+modules. Both the Web app
 and the Electron desktop app share a React UI that talks to the backend over
 HTTP; business modules collaborate through in-process public contracts. SQLite
 stores durable state, and Resources confines access to original media.
@@ -37,6 +38,10 @@ when the page loads or returns to the foreground; an updated worker takes contro
 and reloads open pages. Both Web hosting modes revalidate the SPA entry and
 worker script. The packaged Web service caches fingerprinted assets.
 
+The [Astro project website](../../apps/website/) is a separate static workspace.
+Its [GitHub Pages workflow](../../.github/workflows/deploy-pages.yml) also publishes
+the standalone MyAnimeList OAuth callback used by the manual return flow.
+
 ## Internal ownership
 
 | Module | Owns | Main collaborators |
@@ -50,21 +55,21 @@ worker script. The packaged Web service caches fingerprinted assets.
 | Tracking | Accounts, list membership, bindings, viewing commands and synchronization | Identity, tracking adapters and cached description ports |
 | Catalog | Local works, episodes, file versions, Review and confirmed mappings | Resource validation, cached descriptions and snapshot retention |
 | Identification | Recognition evidence, matching proposals and release assessment | Validated source identities, Metadata search and detail reads, episode availability and `@mihako/anime-identification` |
-| Queries | Library, Schedule, Work Detail and lightweight status | Public read capabilities from Catalog, Tracking, Metadata, Identity, Playback and Acquisition |
 | Acquisition | Watching creation, Sources, Subscriptions, Downloads, TorrentClients | Watching list, release assessment, ingestion, Resources, source and torrent ports |
 
 Module creation and lifecycle stay with each owner. App injects complete modules
 and coordinates shutdown; HTTP handlers validate/project requests and delegate to
 applications. Backend reads originals and exposes confirmed move/delete commands
 through Resources; qBittorrent writes downloads. AniList, Bangumi and MyAnimeList supply
-metadata and Tracking (one connected tracking account at a time).
+metadata and cloud Tracking. The active tracking backend is Local or the single
+saved cloud account.
 
 ## Source organization and dependency boundaries
 
 | Backend root | Responsibility |
 | --- | --- |
 | `app/` | Composition, HTTP setup, cross-module workflows and staged shutdown |
-| `queries/` | Independent Library, Schedule and Work Detail projections |
+| `queries/` | Library, Schedule, Work Detail and Discover read paths |
 | `integrations/` | Provider protocols, adapters and transport lifetimes |
 | `modules/` | Business modules and their private implementations |
 | `platform/` | SQLite, filesystem/process mechanisms, runtime environment, logging |
@@ -120,7 +125,7 @@ an application-wide policy object. Debug logs record which sections were overrid
 Persistence accepts only the playback policy it uses; media tools own their process
 limits. App composes capabilities rather than aggregating all policy values.
 
-Server and Web both depend on `@mihako/contracts` in `packages/contracts/`.
+The server and application clients depend on `@mihako/contracts` in `packages/contracts/`.
 It owns the HTTP types, schemas, shared limits and work references. Consumers
 import the package subpaths directly. The package uses TypeBox and has no app or
 Node.js dependencies. Deployment and process defaults used only by the server
@@ -135,6 +140,7 @@ presentation timings shared within a feature live in its `defaults.ts`.
 | `apps/server/` | `@mihako/anime-identification`, `@mihako/contracts`, `@mihako/media-tools` |
 | `apps/web/` | `@mihako/client-ui`, `@mihako/client-core`, `@mihako/contracts` |
 | `apps/desktop/` | `@mihako/client-ui`, `@mihako/client-core`, `@mihako/contracts` |
+| `apps/website/` | None |
 | `packages/client-ui/` | `@mihako/anime-identification/mapping`, `@mihako/client-core`, `@mihako/contracts` |
 | `packages/client-core/` | `@mihako/contracts` |
 | `packages/contracts/` | None |
@@ -181,9 +187,9 @@ boundaries:
 | `src/ipc/` | Type-only IPC contract definitions; depends only on type-only `@mihako/contracts/offline-cache` |
 | `src/renderer/` | Shared React UI host (`auth/`, `platform/`, `server/`, `settings/`); cannot import `main/`, `preload/`, `electron` or Node builtins |
 
-Within `src/main/`, sibling `native/`, `renderer/` and `server/` directories do
-not cross-import; `main/application.ts` and `main/ipc.ts` own cross-module
-wiring. Single-instance locking ensures a second launch restores the existing
+The desktop main process keeps native integrations, offline storage and server
+connections in separate directories. `main/application.ts` and `main/ipc.ts` own
+application and IPC wiring. Single-instance locking ensures a second launch restores the existing
 window.
 
 - **Server connection:** By default `main/server/local-backend.ts` starts the
@@ -323,10 +329,9 @@ Commands log start/completion/failure without touching Catalog decisions,
 playback history, Tracking, generated media or download-client tasks. A moved path
 receives ordinary identification rather than an identity-preserving source relink.
 
-## Delivered anime-library workflow
+<a id="delivered-anime-library-workflow"></a>
 
-The [backend refactoring plan](anime-module-refactor.md) records the module,
-query and integration boundaries and verification results.
+## Anime library workflow
 
 ```mermaid
 flowchart LR
@@ -357,6 +362,7 @@ flowchart LR
 | Catalog | Local work/episode identity, confirmed associations, manual decisions and Review |
 | Tracking | Account credentials, confirmed list cache, viewing intent, submission/conflicts |
 | Anime Library | Read-only join of Catalog and Tracking with filtering/pagination |
+| Discover | Provider-backed browsing and search with source-specific capabilities and an in-memory page cache |
 | Provider protocols | AniList, Bangumi, Jikan v4-compatible metadata and official MyAnimeList API clients, response validation, shared pacing and cancellation |
 
 The private `@mihako/anime-identification` workspace consumes names, paths and
@@ -414,6 +420,13 @@ durable database using the work's source identity. Backend selection has its own
 generation so a switch can invalidate pending requests while retaining the saved
 cloud credential. Catalog, resource files and playback history keep independent
 identities and lifecycles.
+
+Identity uses [offline mapping datasets](../../apps/server/src/integrations/id-mapping/)
+to find cross-provider candidates. Consumer workflows verify correspondence and
+episode numbering before using a candidate for automatic tracking or metadata
+enrichment. User-confirmed tracking bindings take precedence. The
+[M14 delivery record](../implemented-requirements.md#cross-database-id-mapping-m14)
+identifies the datasets and acceptance rules.
 
 The TrackingBackend interface owns list reads and operation admission. Cloud
 adapters share the list cache and submission queue. Local commits the entry and
@@ -594,6 +607,16 @@ publication revision, so background updates preserve local interaction state.
 Artwork follows its URL rather than work-update or metadata-fetch timestamps.
 See [WI10 delivery and validation](../implemented-requirements.md#library-and-detail-refresh-continuity-wi10).
 
+## Discover
+
+The [Discover query](../../apps/server/src/queries/discovery/) reads external
+metadata through separate AniList, Bangumi and MyAnimeList adapters. Each
+adapter advertises its available filters and sorts. The query coalesces
+identical requests, limits requests per source and can serve retained pages
+on upstream failures. Cards link by provider identity to the shared detail
+flow, which owns any local, tracking or acquisition actions. See
+[Discover behavior](../implemented-requirements.md#anime-discovery-m10).
+
 ## Media and playback collaboration
 
 Resources owns original-file access and source versions. Media owns inspection,
@@ -674,7 +697,7 @@ HTTPS only from `MIHAKO_WEB_TRUSTED_PROXIES` (space-separated source IPs/CIDRs,
 loopback by default). This is the advanced mode for automatic/multiple external
 addresses, or for preserving original client IPs. Backend's
 `MIHAKO_TRUSTED_PROXIES` describes the private Web hop.
-Cookies follow the recognized protocol, with persisted HTTP sessions upgraded to
+Cookies follow the recognized protocol, with active HTTP sessions upgraded to
 Secure on HTTPS. Configuration/rejection/upgrade events are logged without raw
 headers or credentials; an Origin mismatch returns actionable proxy guidance.
 
@@ -809,12 +832,14 @@ until that time. Client configuration, request outcomes and cooldowns are logged
 without search strings or response bodies. A project/version/homepage User-Agent
 follows the [upstream policy](https://github.com/bangumi/api/blob/master/docs-raw/user%20agent.md).
 
-The existing source-keyed persistent cache coalesces identical requests and retains
-usable stale snapshots after failures. Successful searches stay fresh for 24 hours,
-empty searches for 15 minutes, Bangumi details for 24 hours or seven days for finished works,
-relations for seven days, and airing schedules for six hours (or until the next scheduled episode airs). Refresh failure
-cooldowns are retained on existing snapshots. Artwork uses the existing bounded
-cache and only allows `lain.bgm.tv` in addition to AniList's image host.
+The source-keyed cache coalesces identical requests and retains usable stale
+snapshots after failures. Detail, relations and episode snapshots use the
+disposable database. Search and airing snapshots live in memory. Successful
+searches stay fresh for 24 hours and empty searches for 15 minutes. Bangumi
+details stay fresh for 24 hours or seven days for finished works. Relations
+stay fresh for seven days and airing schedules for up to six hours or until the
+next scheduled episode airs. Existing snapshots retain refresh failure cooldowns.
+Bangumi artwork uses the bounded artwork cache and allows `lain.bgm.tv`.
 
 Bangumi's `eps` supplies the declared episode count; `total_episodes` counts database
 chapters and is not used as a regular-episode count. Premiere dates never imply

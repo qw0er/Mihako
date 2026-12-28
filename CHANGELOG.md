@@ -246,7 +246,7 @@ and [deployment guide](https://github.com/qw0er/Mihako/blob/v4.0.0/docs/guide/de
 - Improve loading over slow connections for provider artwork, system media
   artwork, external subtitles and desktop offline downloads.
 
-See [Upgrading to 3.0.4](docs/guide/deployment.md#upgrading-to-304) for the
+See [Upgrading to 3.0.4](https://github.com/qw0er/Mihako/blob/v3.0.4/docs/guide/deployment.md#upgrading-to-304) for the
 playback history retention change and backup instructions.
 
 ## 3.0.3
@@ -295,7 +295,7 @@ your app data before updating and use matching Web and Backend versions.
 
 ## 3.0.0
 
-See [Upgrading from 2.3.3 to 3.0.0](docs/guide/deployment.md#upgrading-from-233-to-300)
+See [Upgrading from 2.3.3 to 3.0.0](https://github.com/qw0er/Mihako/blob/v3.0.0/docs/guide/deployment.md#upgrading-from-233-to-300)
 for backup, migration and rollback instructions.
 
 ### Added

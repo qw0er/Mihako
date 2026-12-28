@@ -1,9 +1,15 @@
 # Mihako Development
 
-[Architecture](architecture.md) · [Backend module refactoring plan](anime-module-refactor.md) · [Future clients](clients.md) · [Playback](playback.md) · [Acquisition](acquisition.md) · [UI design](design-system.md) · [Database](database-design.md) · [Persistent data](persistent-data.md) · [Legacy compatibility](legacy-compatibility.md) · [Operations](../guide/operations.md)
+Start with [Architecture](architecture.md) for system and module boundaries and
+[Code style](code-style.md) for implementation conventions.
+
+- [Client hosts and device sessions](clients.md), [UI design](design-system.md), and [Playback](playback.md)
+- [Acquisition](acquisition.md), [Database](database-design.md), and [Persistent data](persistent-data.md)
+- [Legacy compatibility](legacy-compatibility.md) and [Operations](../guide/operations.md)
 
 The npm workspaces live in `apps/desktop/` (Electron shell), `apps/server/` (Fastify backend), `apps/web/`
-(browser entry and PWA), `packages/client-ui/` (React app and tests),
+(browser entry and PWA), `apps/website/` (static project site),
+`packages/client-ui/` (React app and tests),
 `packages/client-core/` (shared API client), `packages/contracts/` (shared HTTP
 protocol), `packages/anime-identification/` (resource recognition), and
 `packages/media-tools/` (FFmpeg/FFprobe wrapper).
@@ -40,9 +46,10 @@ its own data, separate from the installed application and regular start commands
 | `npm run start:desktop` | Build Backend and Electron, then launch the desktop app |
 | `npm run dev:backend` / `npm run start:backend` | Run only Backend with a watcher, or launch the existing backend build |
 | `npm run dev:web:client` | Run only the Web Vite server |
-| `npm run dev:desktop:client` / `npm run start:desktop:client` | Run desktop development mode or launch the existing desktop build |
+| `npm run start:desktop:client` | Launch the existing desktop build |
+| `npm run dev:website` | Run the static project website locally |
 | `npm run check` | Run Biome, dependency boundary, unused dependency and type checks |
-| `npm run build` | Build the server, Web, and desktop apps |
+| `npm run build` | Build all workspaces with a build script, including Backend, Web, Desktop, and the project website |
 | `node --import tsx scripts/manual-tests/anime-corpus.mts summary` / `generate <new-directory>` | Inspect integration fixtures or generate an exclusive placeholder directory |
 | `node --import tsx scripts/manual-tests/anime-identification-corpus.mts test` | Audit the complete offline path-to-admission pipeline; unsafe admissions, comparable episode errors and reported regressions return nonzero |
 | `node --import tsx scripts/manual-tests/anime-parsing-corpus.mts summary` / `test` | Inspect or evaluate the offline [filename/directory parsing corpus](../../apps/server/test/fixtures/anime-parsing/README.md); strict benchmark failures return nonzero |
@@ -65,7 +72,7 @@ The desktop app defaults to its bundled backend. Change the connection in **Sett
 
 Development retains password authentication and CSRF protection. The packaged
 Web service serves the SPA and proxies the API on one origin. See
-[HTTPS deployment](../guide/deployment.md#network).
+[HTTPS deployment](../guide/deployment.md#https-reverse-proxy).
 Startup variables and saved settings are listed in [Configuration](../guide/operations.md).
 
 ## Source maintenance
@@ -86,7 +93,7 @@ Add structured lifecycle/failure logs when changing business behavior.
 ## Database migrations
 
 1. Change the owning module's schema and persistence mapping.
-2. Run `npm run db:generate --workspace @mihako/backend`.
+2. Run `npm run db:generate --workspace @mihako/backend -- --name <migration_name>`.
 3. Review and commit generated SQL and migration metadata with the change.
 4. Verify upgrade preservation and restart behavior using a disk-backed fixture.
 
@@ -99,7 +106,8 @@ requires a matching database backup. See [database design](database-design.md).
 
 Keep tests in each workspace's `test/` directory, grouped by the capability they
 verify. Backend tests use `modules/<owner>/<capability>/`, `platform/`,
-`transport/` and `app/`. Web tests use `features/<owner>/`, `shared/` and `app/`.
+`transport/` and `app/`. Shared React tests in `packages/client-ui/test/` use
+`features/<owner>/`, `shared/` and `app/`.
 App tests cover routing, composition and workflows spanning several capabilities.
 Do not mirror every internal source layer or divide the entire suite into separate
 unit/integration trees.
@@ -119,7 +127,7 @@ such as `setupTestLifecycle()` or `setupAppTest()`; importing domain fixture dat
 must not implicitly register an application-wide test environment. The shared
 query harness deliberately registers cache cleanup and browser CSRF bootstrap.
 
-The Web app harness is in `test/app/support/`: state, default request handling,
+The React app harness is in `packages/client-ui/test/app/support/`: state, default request handling,
 router rendering and Anime/Review/Playback helpers are separate. Feature tests
 should use their own fixtures unless application routing is part of the assertion.
 Keep network access guarded even when a request is expected to fail.
@@ -321,6 +329,7 @@ not install a root CA. It is skipped unless the binary path is supplied.
 | --- | --- |
 | [Check project](../../.github/workflows/check.yml) | PRs/pushes to main; Node from `.nvmrc`, media tools, `npm ci`, check, build and Chromium end-to-end tests |
 | [Publish images](../../.github/workflows/publish-image.yml) | Reuses checks; builds native AMD64/ARM64 Web and Backend images |
+| [Deploy project website](../../.github/workflows/deploy-pages.yml) | Publishes the Astro site and standalone MyAnimeList callback to GitHub Pages |
 
 Version tags on commits in main publish release images. Manual runs from any branch
 publish test tags.

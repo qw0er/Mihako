@@ -3264,7 +3264,7 @@ same account fencing without shutting down public metadata access.
 
 ### 9. Delivery and Verification
 
-The [authorization and API verification runbook](development/anilist-api-verification.md)
+The [authorization and API verification runbook](https://github.com/qw0er/Mihako/blob/0baccb31a23c43c195b1061c1a846853b7b0cf47/docs/development/anilist-api-verification.md)
 provides the step-1 CLI, maintainer Client ID 53902, current evidence and explicit
 pending real-account checks. The diagnostic CLI does not implement Tracking.
 
