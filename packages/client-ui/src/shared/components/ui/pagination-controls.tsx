@@ -23,6 +23,7 @@ export function calculateTotalPages(
 export function PaginationControls({
 	page,
 	totalPages,
+	maxKnownPage,
 	fetching,
 	hasNextPage,
 	onPage,
@@ -30,6 +31,7 @@ export function PaginationControls({
 }: {
 	page: number;
 	totalPages?: number | undefined;
+	maxKnownPage?: number | undefined;
 	fetching: boolean;
 	hasNextPage: boolean;
 	onPage(page: number): void;
@@ -41,8 +43,19 @@ export function PaginationControls({
 		totalPages !== undefined && Number.isFinite(totalPages) && totalPages >= 1
 			? Math.floor(totalPages)
 			: undefined;
-	const canJump =
-		knownTotalPages !== undefined && (knownTotalPages > 1 || page > 1);
+	const knownMaxPage =
+		knownTotalPages === undefined &&
+		maxKnownPage !== undefined &&
+		Number.isFinite(maxKnownPage) &&
+		maxKnownPage >= 1
+			? Math.floor(maxKnownPage)
+			: undefined;
+	const jumpMaxPage = knownTotalPages ?? knownMaxPage;
+	const canJump = jumpMaxPage !== undefined && (jumpMaxPage > 1 || page > 1);
+	const hasUnknownUpperBound =
+		knownTotalPages === undefined &&
+		knownMaxPage !== undefined &&
+		(hasNextPage || page < knownMaxPage);
 	const [draft, setDraft] = useState(String(page));
 	const isModified = canJump && draft.trim() !== String(page);
 
@@ -52,19 +65,20 @@ export function PaginationControls({
 
 	function handleJumpSubmit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
-		if (fetching || knownTotalPages === undefined) return;
+		if (fetching || jumpMaxPage === undefined) return;
 		const trimmed = draft.trim();
 		if (!/^-?\d+$/.test(trimmed)) {
 			setDraft(String(page));
 			return;
 		}
-		const target = Math.min(knownTotalPages, Math.max(1, Number(trimmed)));
+		const target = Math.min(jumpMaxPage, Math.max(1, Number(trimmed)));
 		setDraft(String(target));
 		if (target !== page) {
 			console.debug("[Pagination] Jumping to page.", {
 				from: page,
 				to: target,
-				totalPages: knownTotalPages,
+				maxPage: jumpMaxPage,
+				totalKnown: knownTotalPages !== undefined,
 			});
 			onPage(target);
 		}
@@ -111,7 +125,8 @@ export function PaginationControls({
 									aria-hidden="true"
 									className="text-sm text-muted-foreground tabular-nums"
 								>
-									/ {knownTotalPages}
+									/ {jumpMaxPage}
+									{hasUnknownUpperBound ? "+" : ""}
 								</span>
 							</>
 						) : (

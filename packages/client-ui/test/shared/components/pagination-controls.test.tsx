@@ -1,5 +1,7 @@
 // @vitest-environment happy-dom
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, expect, test, vi } from "vitest";
+import { useCachedMaxPage } from "../../../src/shared/api/queries.js";
 import {
 	calculateTotalPages,
 	PaginationControls,
@@ -168,4 +170,121 @@ test("out-of-range page swaps disabled Next to enabled Go on edit to return with
 	expect(go.disabled).toBe(false);
 	fireEvent.click(go);
 	expect(onPage).toHaveBeenCalledWith(1);
+});
+
+test("maxKnownPage without totalPages supports bounded jumping with + indicator when more pages may exist", () => {
+	const onPage = vi.fn();
+	const { rerender } = render(
+		<PaginationControls
+			page={1}
+			maxKnownPage={1}
+			fetching={false}
+			hasNextPage
+			onPage={onPage}
+			label="Discover"
+		/>,
+	);
+	expect(screen.getByText("1")).toBeTruthy();
+	expect(screen.queryByLabelText("Go to page")).toBeNull();
+
+	rerender(
+		<PaginationControls
+			page={2}
+			maxKnownPage={3}
+			fetching={false}
+			hasNextPage
+			onPage={onPage}
+			label="Discover"
+		/>,
+	);
+	const input = screen.getByLabelText("Go to page") as HTMLInputElement;
+	expect(input.value).toBe("2");
+	expect(screen.getByText("/ 3+")).toBeTruthy();
+	fireEvent.change(input, { target: { value: "9" } });
+	fireEvent.click(screen.getByRole("button", { name: "Go" }));
+	expect(onPage).toHaveBeenLastCalledWith(3);
+
+	onPage.mockClear();
+	rerender(
+		<PaginationControls
+			page={3}
+			maxKnownPage={3}
+			fetching={false}
+			hasNextPage
+			onPage={onPage}
+			label="Discover"
+		/>,
+	);
+	expect(screen.getByText("/ 3+")).toBeTruthy();
+	fireEvent.change(input, { target: { value: "4" } });
+	fireEvent.click(screen.getByRole("button", { name: "Go" }));
+	expect(onPage).not.toHaveBeenCalled();
+	expect(input.value).toBe("3");
+
+	rerender(
+		<PaginationControls
+			page={3}
+			maxKnownPage={3}
+			fetching={false}
+			hasNextPage={false}
+			onPage={onPage}
+			label="Discover"
+		/>,
+	);
+	expect(screen.getByText("/ 3")).toBeTruthy();
+	expect(screen.queryByText("/ 3+")).toBeNull();
+	fireEvent.change(input, { target: { value: "1" } });
+	fireEvent.click(screen.getByRole("button", { name: "Go" }));
+	expect(onPage).toHaveBeenLastCalledWith(1);
+
+	rerender(
+		<PaginationControls
+			page={2}
+			totalPages={10}
+			maxKnownPage={3}
+			fetching={false}
+			hasNextPage
+			onPage={onPage}
+			label="Discover"
+		/>,
+	);
+	expect(screen.getByText("/ 10")).toBeTruthy();
+	expect(screen.queryByText("/ 3+")).toBeNull();
+});
+
+function CachedMaxPageProbe({
+	queryPrefix,
+}: {
+	queryPrefix: readonly unknown[];
+}) {
+	const maxPage = useCachedMaxPage(queryPrefix);
+	return <span>{maxPage ?? "none"}</span>;
+}
+
+test("useCachedMaxPage returns highest cached positive integer page under matching prefix", () => {
+	const client = new QueryClient();
+	const prefix = ["discovery", "scope-a", "sort=popularity"] as const;
+	client.setQueryData([...prefix, 1], { items: [] });
+	client.setQueryData([...prefix, 3], { items: [] });
+	client.setQueryData([...prefix, 4], undefined);
+	client.setQueryData([...prefix, 0], { items: [] });
+	client.setQueryData([...prefix, 2.5], { items: [] });
+	client.setQueryData([...prefix, "5"], { items: [] });
+	client.setQueryData(["discovery", "scope-a", "sort=score", 9], { items: [] });
+
+	const { rerender } = render(
+		<QueryClientProvider client={client}>
+			<CachedMaxPageProbe queryPrefix={prefix} />
+		</QueryClientProvider>,
+	);
+	expect(screen.getByText("3")).toBeTruthy();
+
+	rerender(
+		<QueryClientProvider client={client}>
+			<CachedMaxPageProbe
+				queryPrefix={["discovery", "scope-a", "sort=empty"]}
+			/>
+		</QueryClientProvider>,
+	);
+	expect(screen.getByText("none")).toBeTruthy();
 });

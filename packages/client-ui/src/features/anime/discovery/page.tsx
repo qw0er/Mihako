@@ -3,11 +3,15 @@ import type {
 	DiscoveryCapabilities,
 	DiscoveryPage as Page,
 } from "@mihako/contracts/schemas/discovery";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useSearchParams } from "react-router";
 import { request } from "../../../shared/api/client.js";
-import { boundedSignal, useQueryScope } from "../../../shared/api/queries.js";
+import {
+	boundedSignal,
+	useCachedMaxPage,
+	useQueryScope,
+} from "../../../shared/api/queries.js";
 import { Artwork } from "../../../shared/components/artwork.js";
 
 import { Button } from "../../../shared/components/ui/button.js";
@@ -75,7 +79,6 @@ function Browse({ capabilities }: { capabilities: DiscoveryCapabilities }) {
 		Number.isInteger(requested) && requested >= 1 && requested <= 1000
 			? requested
 			: 1;
-	const queryClient = useQueryClient();
 	const queryPrefix = [
 		"discovery",
 		useQueryScope(),
@@ -93,17 +96,9 @@ function Browse({ capabilities }: { capabilities: DiscoveryCapabilities }) {
 	});
 	const data = results.data;
 	const items = data?.items ?? [];
-	let totalPages =
+	const totalPages =
 		data?.totalPages && data.totalPages <= 1000 ? data.totalPages : undefined;
-	if (totalPages === undefined) {
-		for (const [key, cached] of queryClient.getQueriesData<Page>({
-			queryKey: queryPrefix,
-		})) {
-			const visitedPage = key[queryPrefix.length];
-			if (cached && typeof visitedPage === "number")
-				totalPages = Math.max(totalPages ?? 1, visitedPage);
-		}
-	}
+	const maxKnownPage = useCachedMaxPage(queryPrefix);
 	const back = new URLSearchParams({
 		library: location.pathname + location.search,
 	});
@@ -175,11 +170,12 @@ function Browse({ capabilities }: { capabilities: DiscoveryCapabilities }) {
 					);
 				})}
 			</ul>
-			{(page > 1 || data?.hasNext || (totalPages ?? 1) > 1) && (
+			{(page > 1 || data?.hasNext || (totalPages ?? maxKnownPage ?? 1) > 1) && (
 				<PaginationControls
 					page={page}
 					label={t("pagination.label")}
 					totalPages={totalPages}
+					maxKnownPage={maxKnownPage}
 					fetching={results.isFetching}
 					hasNextPage={Boolean(data?.hasNext) && page < 1000}
 					onPage={(next) => {
