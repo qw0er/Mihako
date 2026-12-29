@@ -19,11 +19,16 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useParams } from "react-router";
+import { getClientRuntime } from "../../../shared/api/connection.js";
 import { Button, buttonStyles } from "../../../shared/components/ui/button.js";
 import { InlineError } from "../../../shared/components/ui/inline-error.js";
 import { Skeleton } from "../../../shared/components/ui/skeleton.js";
 import { usePlaybackSeekStep } from "../use-playback-seek-step.js";
 import { useSystemPlayback } from "../use-system-playback.js";
+import {
+	readPlaybackVolume,
+	savePlaybackVolume,
+} from "../volume-preference.js";
 import { useOfflineCache } from "./state.js";
 
 const LibmediaPlayer = lazy(async () => ({
@@ -68,7 +73,9 @@ function OfflineVideo({
 	onRetry(): void;
 }) {
 	const { t, i18n } = useTranslation();
+	const { preferences } = getClientRuntime().platform;
 	const seekStep = usePlaybackSeekStep();
+	const [initialPreferences] = useState(() => readPlaybackVolume(preferences));
 	const player = useRef<LibmediaPlayerHandle>(null);
 	const position = useRef(data.positionMs);
 	const lastWrite = useRef(0);
@@ -127,6 +134,10 @@ function OfflineVideo({
 					mediaRequest={{ credentials: "omit" }}
 					externalSubtitles={data.tracks}
 					initialPositionMs={data.positionMs}
+					initialPlaybackPreferences={initialPreferences}
+					onPlaybackPreferenceChange={({ changes }) => {
+						savePlaybackVolume(preferences, changes.volume);
+					}}
 					locale={i18n.resolvedLanguage === "zh-CN" ? "zh-CN" : "en"}
 					labels={{ player: t("player.videoLabel", { name: data.name }) }}
 					onReady={(event) => {

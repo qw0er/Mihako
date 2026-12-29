@@ -107,13 +107,15 @@ test("persists the player's skip interval across mounts", async () => {
 	expect((await mounted()).props().seekStepMs).toBe(10_000);
 });
 
-test("restores saved speed and subtitles without replacing the requested audio", async () => {
+test("restores saved volume, speed, and subtitles without replacing the requested audio", async () => {
 	const input = props();
 	const view = render(<VideoPlayer {...input} />);
 	const first = await mounted();
 	await waitFor(() => expect(input.onPlaybackRecovered).toHaveBeenCalledOnce());
 	act(() => {
 		first.preference({ playbackRate: 1.25, audio: null });
+		first.preference({ volume: 0.4 });
+		first.preference({ volume: 0 });
 		first.preference({
 			subtitles: {
 				enabled: true,
@@ -124,7 +126,7 @@ test("restores saved speed and subtitles without replacing the requested audio",
 		first.props().onPlaybackPreferenceChange?.({
 			sessionId: "stale",
 			src: first.props().src,
-			changes: { playbackRate: 2 },
+			changes: { playbackRate: 2, volume: 0.9 },
 		});
 	});
 	view.unmount();
@@ -133,6 +135,7 @@ test("restores saved speed and subtitles without replacing the requested audio",
 	expect((await mounted()).props().initialPlaybackPreferences).toEqual({
 		audio: { streamIndex: input.active.audio?.streamIndex, strict: true },
 		playbackRate: 1.25,
+		volume: 0.4,
 		subtitles: {
 			enabled: true,
 			externalSubtitleId: "sidecar",
@@ -144,6 +147,7 @@ test("restores saved speed and subtitles without replacing the requested audio",
 	render(<VideoPlayer {...input} fileId="another-file" />);
 	expect((await mounted()).props().initialPlaybackPreferences).toMatchObject({
 		playbackRate: 1.25,
+		volume: 0.4,
 		subtitles: { enabled: true, language: "eng" },
 	});
 	expect(

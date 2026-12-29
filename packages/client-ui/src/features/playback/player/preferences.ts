@@ -1,6 +1,10 @@
 import type { LibmediaPlaybackPreferences } from "libmedia-react-player";
 import type { ClientStorage } from "../../../shared/platform.js";
 import { clientStorageKeys } from "../../../shared/storage-keys.js";
+import {
+	readPlaybackVolume,
+	savePlaybackVolume,
+} from "../volume-preference.js";
 
 const rateKey = clientStorageKeys.playbackRate;
 const subtitleKey = clientStorageKeys.playbackSubtitles;
@@ -9,7 +13,7 @@ export function readPlaybackPreferences(
 	storage: ClientStorage,
 	asset: string,
 ): LibmediaPlaybackPreferences {
-	const preferences: LibmediaPlaybackPreferences = {};
+	const preferences: LibmediaPlaybackPreferences = readPlaybackVolume(storage);
 	try {
 		const rate = Number(storage.getItem(rateKey));
 		if (rate >= 0.5 && rate <= 2) preferences.playbackRate = rate;
@@ -52,8 +56,9 @@ export function readPlaybackPreferences(
 export function savePlaybackPreferences(
 	storage: ClientStorage,
 	asset: string,
-	{ playbackRate, subtitles }: LibmediaPlaybackPreferences,
+	{ playbackRate, subtitles, volume }: LibmediaPlaybackPreferences,
 ): void {
+	savePlaybackVolume(storage, volume);
 	try {
 		if (playbackRate !== undefined)
 			storage.setItem(rateKey, String(playbackRate));
