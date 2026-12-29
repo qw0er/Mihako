@@ -258,6 +258,7 @@ export class DesktopOfflineCache {
 		const { manifest, entry } = record;
 		if (
 			!manifest ||
+			!entry.sourceVersion ||
 			entry.status !== "ready" ||
 			this.removing.has(entry.id) ||
 			!this.origin
@@ -280,6 +281,8 @@ export class DesktopOfflineCache {
 		const base = `${this.origin}/${lease}`;
 		return {
 			lease,
+			fileId: entry.fileId,
+			sourceVersion: entry.sourceVersion,
 			name: entry.name,
 			url: `${base}/video`,
 			format: manifest.format,

@@ -13,12 +13,19 @@ import {
 	waitFor,
 	within,
 } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { OfflineCachePage } from "../../../src/features/playback/offline/cache-page.js";
+import { OfflineCachePlayer } from "../../../src/features/playback/offline/cache-player.js";
 import { OfflineCacheProvider } from "../../../src/features/playback/offline/state.js";
+import {
+	playbackPreferenceKeys,
+	readPlaybackPreferences,
+	savePlaybackPreferences,
+} from "../../../src/features/playback/preferences.js";
 import { toast } from "../../../src/shared/components/ui/toast.js";
 import i18n from "../../../src/shared/i18n.js";
+import { mockPlayer } from "../../support/mock-libmedia.js";
 
 const ready: OfflineCacheEntry = {
 	id: "ready",
@@ -52,7 +59,7 @@ const failed: OfflineCacheEntry = {
 	failure: "download",
 };
 
-function setup(entries: OfflineCacheEntry[]) {
+function createHost(entries: OfflineCacheEntry[]) {
 	let listener: Parameters<OfflineCacheHost["subscribe"]>[0] | undefined;
 	const host = {
 		list: vi.fn(async () => entries),
@@ -66,10 +73,21 @@ function setup(entries: OfflineCacheEntry[]) {
 		cancel: vi.fn(async () => {}),
 		retry: vi.fn<OfflineCacheHost["retry"]>(async () => {}),
 		remove: vi.fn(async () => {}),
-		open: vi.fn(async () => null),
+		open: vi.fn<OfflineCacheHost["open"]>(async () => null),
 		savePosition: vi.fn(async () => {}),
 		close: vi.fn(async () => {}),
 	} satisfies OfflineCacheHost;
+	return {
+		host,
+		publish(entry: OfflineCacheEntry) {
+			act(() => listener?.(entry, entry.id));
+		},
+	};
+}
+
+function setup(entries: OfflineCacheEntry[]) {
+	const fixture = createHost(entries);
+	const { host } = fixture;
 	render(
 		<MemoryRouter initialEntries={["/offline-cache"]}>
 			<OfflineCacheProvider
@@ -80,13 +98,75 @@ function setup(entries: OfflineCacheEntry[]) {
 			</OfflineCacheProvider>
 		</MemoryRouter>,
 	);
-	return {
-		host,
-		publish(entry: OfflineCacheEntry) {
-			act(() => listener?.(entry, entry.id));
-		},
-	};
+	return fixture;
 }
+
+test("shares preferences with the streamed original and isolates delay by resource", async () => {
+	localStorage.clear();
+	const { host } = createHost([ready]);
+	host.open.mockResolvedValue({
+		fileId: ready.fileId,
+		sourceVersion: "v1",
+		name: ready.name,
+		lease: "new-lease",
+		url: "http://localhost/new-lease/video",
+		format: "mkv",
+		positionMs: 0,
+		subtitles: [],
+	});
+	const original = playbackPreferenceKeys(ready.fileId, "v1", {
+		id: ready.fileId,
+		revision: "inspection",
+		kind: "original",
+	});
+	const saved = {
+		volume: 0.6,
+		playbackRate: 1.25,
+		subtitleDelayMs: -200,
+		subtitles: { enabled: true, language: "eng", streamIndex: 3 },
+	} as const;
+	savePlaybackPreferences(localStorage, original, saved);
+	render(
+		<MemoryRouter initialEntries={["/offline-cache/ready"]}>
+			<OfflineCacheProvider
+				cache={{ host, server: "local" }}
+				navigate={vi.fn()}
+			>
+				<Routes>
+					<Route path="/offline-cache/:id" element={<OfflineCachePlayer />} />
+				</Routes>
+			</OfflineCacheProvider>
+		</MemoryRouter>,
+	);
+	await waitFor(() => expect(mockPlayer.instances).toHaveLength(1));
+	const player = mockPlayer.instances[0];
+	if (!player) throw new Error("Offline player missing");
+	expect(player.props().initialPlaybackPreferences).toEqual(saved);
+	player.preference({
+		playbackRate: 1.5,
+		subtitleDelayMs: 300,
+		subtitles: { enabled: false },
+	});
+	expect(readPlaybackPreferences(localStorage, original)).toEqual({
+		volume: 0.6,
+		playbackRate: 1.5,
+		subtitleDelayMs: 300,
+		subtitles: { enabled: false },
+	});
+	const updated = playbackPreferenceKeys(ready.fileId, "v2");
+	expect(
+		readPlaybackPreferences(localStorage, updated).subtitleDelayMs,
+	).toBeUndefined();
+	savePlaybackPreferences(localStorage, updated, { subtitleDelayMs: -100 });
+	player.preference({ subtitleDelayMs: 0 });
+	expect(
+		readPlaybackPreferences(localStorage, original).subtitleDelayMs,
+	).toBeUndefined();
+	expect(readPlaybackPreferences(localStorage, updated).subtitleDelayMs).toBe(
+		-100,
+	);
+	localStorage.clear();
+});
 
 beforeEach(async () => {
 	await i18n.changeLanguage("en");

@@ -25,13 +25,14 @@ import {
 	defaultLanguage,
 	isSupportedLanguage,
 } from "../../../../shared/config/languages.js";
+import {
+	playbackPreferenceKeys,
+	readPlaybackPreferences,
+	savePlaybackPreferences,
+} from "../../preferences.js";
 import type { NextEpisodeAction } from "../../public.js";
 import { usePlaybackSeekStep } from "../../use-playback-seek-step.js";
 import { useSystemPlayback } from "../../use-system-playback.js";
-import {
-	readPlaybackPreferences,
-	savePlaybackPreferences,
-} from "../preferences.js";
 import type { PlaybackFailure } from "../runtime.js";
 import type { PlaybackBinding } from "../session.js";
 import { loadExternalSubtitles } from "../subtitles.js";
@@ -175,14 +176,9 @@ function VideoAttempt({
 	const requestedAudio =
 		active.audio?.streamIndex ??
 		(silent || active.asset.inspection === "complete" ? null : undefined);
-	const asset = JSON.stringify([
-		fileId,
-		sourceVersion,
-		active.asset.id,
-		active.asset.revision,
-	]);
+	const keys = playbackPreferenceKeys(fileId, sourceVersion, active.asset);
 	const [initialPreferences] = useState(() => ({
-		...readPlaybackPreferences(platform.preferences, asset),
+		...readPlaybackPreferences(platform.preferences, keys),
 		...(requestedAudio === undefined
 			? {}
 			: {
@@ -370,7 +366,7 @@ function VideoAttempt({
 							failureReported.current
 						)
 							return;
-						savePlaybackPreferences(platform.preferences, asset, changes);
+						savePlaybackPreferences(platform.preferences, keys, changes);
 					}}
 					onTrackChange={(event) => {
 						if (

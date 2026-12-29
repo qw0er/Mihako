@@ -116,6 +116,7 @@ test("restores saved volume, speed, and subtitles without replacing the requeste
 		first.preference({ playbackRate: 1.25, audio: null });
 		first.preference({ volume: 0.4 });
 		first.preference({ volume: 0 });
+		first.preference({ subtitleDelayMs: -300 });
 		first.preference({
 			subtitles: {
 				enabled: true,
@@ -126,7 +127,7 @@ test("restores saved volume, speed, and subtitles without replacing the requeste
 		first.props().onPlaybackPreferenceChange?.({
 			sessionId: "stale",
 			src: first.props().src,
-			changes: { playbackRate: 2, volume: 0.9 },
+			changes: { playbackRate: 2, volume: 0.9, subtitleDelayMs: 800 },
 		});
 	});
 	view.unmount();
@@ -136,6 +137,7 @@ test("restores saved volume, speed, and subtitles without replacing the requeste
 		audio: { streamIndex: input.active.audio?.streamIndex, strict: true },
 		playbackRate: 1.25,
 		volume: 0.4,
+		subtitleDelayMs: -300,
 		subtitles: {
 			enabled: true,
 			externalSubtitleId: "sidecar",
@@ -153,6 +155,9 @@ test("restores saved volume, speed, and subtitles without replacing the requeste
 	expect(
 		(await mounted()).props().initialPlaybackPreferences?.subtitles,
 	).not.toHaveProperty("externalSubtitleId");
+	expect(
+		(await mounted()).props().initialPlaybackPreferences,
+	).not.toHaveProperty("subtitleDelayMs");
 });
 
 test("maps same-language asset tracks and silence back to source audio without reopening media", async () => {

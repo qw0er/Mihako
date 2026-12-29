@@ -49,6 +49,8 @@ export interface OfflineCacheTarget {
 }
 
 export interface OfflineCachePlayback {
+	fileId: string;
+	sourceVersion: string;
 	lease: string;
 	name: string;
 	url: string;

@@ -210,6 +210,16 @@ test("plays a cached video and sidecar after a restart with the server stopped",
 		await expectMediaSession(window, "playing", animeTitle);
 		await expectDisplayBlocker(true);
 		await expectArtwork(window, "blob:", 192);
+		const streamed = player(window, animeTitle);
+		await streamed.hover();
+		await streamed
+			.getByRole("button", { name: "Settings", exact: true })
+			.click();
+		await streamed.getByRole("button", { name: /^Subtitles / }).click();
+		await streamed
+			.getByRole("button", { name: "Decrease subtitle delay" })
+			.click();
+		await window.keyboard.press("Escape");
 		await expect
 			.poll(async () => Number(await position(window, animeTitle).inputValue()))
 			.toBeGreaterThan(500);
@@ -296,6 +306,10 @@ test("plays a cached video and sidecar after a restart with the server stopped",
 			}),
 		).toBeVisible();
 		await cachedPlayer.getByRole("button", { name: /^Subtitles / }).click();
+		await expect(cachedPlayer.getByText("-100 ms")).toBeVisible();
+		await cachedPlayer
+			.getByRole("button", { name: "Decrease subtitle delay" })
+			.click();
 		await expect(
 			cachedPlayer.getByRole("button", { name: /external/i }),
 		).toBeVisible();
@@ -365,6 +379,14 @@ test("plays a cached video and sidecar after a restart with the server stopped",
 			.toBeLessThanOrEqual(500);
 		await startPlayback(window);
 		await expectDisplayBlocker(true);
+		const reopened = player(window);
+		await reopened.hover();
+		await reopened
+			.getByRole("button", { name: "Settings", exact: true })
+			.click();
+		await reopened.getByRole("button", { name: /^Subtitles / }).click();
+		await expect(reopened.getByText("-200 ms")).toBeVisible();
+		await window.keyboard.press("Escape");
 		await sendMediaAction(window, { action: "seekto", seekTime: 22 });
 		await expectMediaSession(window, "none", null);
 		await expectDisplayBlocker(false);

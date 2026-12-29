@@ -218,7 +218,11 @@ test("queues and deduplicates transfers, cancels one and saves a playable copy a
 	const restarted = await setup({ directory });
 	restarted.switchServer();
 	const resumed = await restarted.cache.open(sender, ready.id);
-	expect(resumed?.positionMs).toBe(1234);
+	expect(resumed).toMatchObject({
+		positionMs: 1234,
+		fileId: ready.fileId,
+		sourceVersion: ready.sourceVersion,
+	});
 	if (resumed) restarted.cache.close(sender, resumed.lease);
 	await writeFile(join(directory, "media", ready.id, "video.mkv"), "corrupt");
 	expect((await restarted.cache.list())[0]?.status).toBe("unavailable");

@@ -23,12 +23,13 @@ import { getClientRuntime } from "../../../shared/api/connection.js";
 import { Button, buttonStyles } from "../../../shared/components/ui/button.js";
 import { InlineError } from "../../../shared/components/ui/inline-error.js";
 import { Skeleton } from "../../../shared/components/ui/skeleton.js";
+import {
+	playbackPreferenceKeys,
+	readPlaybackPreferences,
+	savePlaybackPreferences,
+} from "../preferences.js";
 import { usePlaybackSeekStep } from "../use-playback-seek-step.js";
 import { useSystemPlayback } from "../use-system-playback.js";
-import {
-	readPlaybackVolume,
-	savePlaybackVolume,
-} from "../volume-preference.js";
 import { useOfflineCache } from "./state.js";
 
 const LibmediaPlayer = lazy(async () => ({
@@ -75,7 +76,11 @@ function OfflineVideo({
 	const { t, i18n } = useTranslation();
 	const { preferences } = getClientRuntime().platform;
 	const seekStep = usePlaybackSeekStep();
-	const [initialPreferences] = useState(() => readPlaybackVolume(preferences));
+	const keys = playbackPreferenceKeys(data.fileId, data.sourceVersion);
+	const [initialPreferences] = useState(() =>
+		readPlaybackPreferences(preferences, keys),
+	);
+	const readySession = useRef<string | null>(null);
 	const player = useRef<LibmediaPlayerHandle>(null);
 	const position = useRef(data.positionMs);
 	const lastWrite = useRef(0);
@@ -135,13 +140,15 @@ function OfflineVideo({
 					externalSubtitles={data.tracks}
 					initialPositionMs={data.positionMs}
 					initialPlaybackPreferences={initialPreferences}
-					onPlaybackPreferenceChange={({ changes }) => {
-						savePlaybackVolume(preferences, changes.volume);
+					onPlaybackPreferenceChange={({ sessionId, changes }) => {
+						if (sessionId === readySession.current)
+							savePlaybackPreferences(preferences, keys, changes);
 					}}
 					locale={i18n.resolvedLanguage === "zh-CN" ? "zh-CN" : "en"}
 					labels={{ player: t("player.videoLabel", { name: data.name }) }}
 					onReady={(event) => {
 						ready.current = true;
+						readySession.current = event.sessionId;
 						if (event.initialPositionResult?.restored !== false)
 							systemPlayback.ready(event);
 					}}
@@ -170,6 +177,7 @@ function OfflineVideo({
 					}}
 					onError={(failure) => {
 						if (failure.fatal && failure.reason !== "aborted") {
+							readySession.current = null;
 							systemPlayback.close();
 							console.warn("offline_cache.playback_failed", {
 								reason: failure.reason,

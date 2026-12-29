@@ -133,8 +133,11 @@ Retired generated subtitle/font directories are cleaned on startup.
 ## Runtime distribution and validation
 
 The shared UI loads `libmedia-react-player` on demand. Streamed and offline
-playback share a client-local skip interval, which the player uses for its skip
-buttons and arrow keys. Vite emits the decoder, renderers and Workers as
+playback share the local volume, speed, skip interval, subtitle visibility and
+language. The cached original and its streamed source share the exact subtitle
+selection and viewer delay. Delays are stored per source version and separately
+for each prepared revision. Resetting the delay to zero clears that entry.
+Vite emits the decoder, renderers and Workers as
 same-origin assets and excludes those assets from the Web shell's precache.
 The desktop renderer uses the standard application scheme, CSP and device
 authentication.

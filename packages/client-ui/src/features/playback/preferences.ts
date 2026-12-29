@@ -1,22 +1,41 @@
 import type { LibmediaPlaybackPreferences } from "libmedia-react-player";
-import type { ClientStorage } from "../../../shared/platform.js";
-import { clientStorageKeys } from "../../../shared/storage-keys.js";
-import {
-	readPlaybackVolume,
-	savePlaybackVolume,
-} from "../volume-preference.js";
+import type { ClientStorage } from "../../shared/platform.js";
+import { clientStorageKeys } from "../../shared/storage-keys.js";
+import { readPlaybackVolume, savePlaybackVolume } from "./volume-preference.js";
 
 const rateKey = clientStorageKeys.playbackRate;
 const subtitleKey = clientStorageKeys.playbackSubtitles;
 
+export function playbackPreferenceKeys(
+	fileId: string,
+	sourceVersion: string,
+	media?: { id: string; revision: string; kind: "original" | "prepared" },
+) {
+	// The cache stores the original bytes, without a server inspection revision.
+	const original = JSON.stringify([fileId, sourceVersion]);
+	const asset = media
+		? JSON.stringify([fileId, sourceVersion, media.id, media.revision])
+		: original;
+	const resource = media?.kind === "prepared" ? asset : original;
+	return {
+		asset,
+		resource,
+		delayKey: clientStorageKeys.playbackSubtitleDelay + resource,
+	};
+}
+
 export function readPlaybackPreferences(
 	storage: ClientStorage,
-	asset: string,
+	{ asset, resource, delayKey }: ReturnType<typeof playbackPreferenceKeys>,
 ): LibmediaPlaybackPreferences {
 	const preferences: LibmediaPlaybackPreferences = readPlaybackVolume(storage);
 	try {
 		const rate = Number(storage.getItem(rateKey));
 		if (rate >= 0.5 && rate <= 2) preferences.playbackRate = rate;
+
+		const delay = Number(storage.getItem(delayKey));
+		if (Number.isSafeInteger(delay) && delay !== 0)
+			preferences.subtitleDelayMs = delay;
 
 		const raw = storage.getItem(subtitleKey);
 		if (raw === null) return preferences;
@@ -31,7 +50,10 @@ export function readPlaybackPreferences(
 			};
 			if ("language" in saved && typeof saved.language === "string")
 				subtitles.language = saved.language;
-			if ("asset" in saved && saved.asset === asset) {
+			if (
+				("asset" in saved && saved.asset === asset) ||
+				("resource" in saved && saved.resource === resource)
+			) {
 				if (
 					"externalSubtitleId" in saved &&
 					typeof saved.externalSubtitleId === "string"
@@ -55,15 +77,30 @@ export function readPlaybackPreferences(
 
 export function savePlaybackPreferences(
 	storage: ClientStorage,
-	asset: string,
-	{ playbackRate, subtitles, volume }: LibmediaPlaybackPreferences,
+	{ asset, resource, delayKey }: ReturnType<typeof playbackPreferenceKeys>,
+	{
+		playbackRate,
+		subtitles,
+		volume,
+		subtitleDelayMs,
+	}: LibmediaPlaybackPreferences,
 ): void {
 	savePlaybackVolume(storage, volume);
 	try {
+		if (
+			subtitleDelayMs !== undefined &&
+			Number.isSafeInteger(subtitleDelayMs)
+		) {
+			if (subtitleDelayMs === 0) storage.removeItem(delayKey);
+			else storage.setItem(delayKey, String(subtitleDelayMs));
+		}
 		if (playbackRate !== undefined)
 			storage.setItem(rateKey, String(playbackRate));
 		if (subtitles !== undefined)
-			storage.setItem(subtitleKey, JSON.stringify({ ...subtitles, asset }));
+			storage.setItem(
+				subtitleKey,
+				JSON.stringify({ ...subtitles, asset, resource }),
+			);
 	} catch {
 		console.warn("[playback] Could not save playback preferences.");
 	}
