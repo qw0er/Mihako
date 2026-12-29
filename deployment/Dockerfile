@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM node:24-trixie-slim AS dependencies
+FROM node:26-trixie-slim AS dependencies
 WORKDIR /app
 # Native SQLite bindings can fall back to compilation when needed.
 RUN apt-get update \
@@ -48,7 +48,7 @@ COPY scripts/client-build.mts ./scripts/client-build.mts
 COPY CHANGELOG.md ./CHANGELOG.md
 RUN npm run build --workspace @mihako/web
 
-FROM node:24-trixie-slim AS backend
+FROM node:26-trixie-slim AS backend
 WORKDIR /app
 ENV NODE_ENV=production \
     MIHAKO_HOST=0.0.0.0 \

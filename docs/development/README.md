@@ -327,8 +327,9 @@ not install a root CA. It is skipped unless the binary path is supplied.
 
 | Workflow | Behavior |
 | --- | --- |
-| [Check project](../../.github/workflows/check.yml) | PRs/pushes to main; Node from `.nvmrc`, media tools, `npm ci`, check, build and Chromium end-to-end tests |
-| [Publish images](../../.github/workflows/publish-image.yml) | Reuses checks; builds native AMD64/ARM64 Web and Backend images |
+| [Check project](../../.github/workflows/check.yml) | PRs/pushes to main; Node from `.nvmrc`, media tools, `npm ci`, check, build, and Web/Desktop end-to-end tests |
+| [Check deployment](../../.github/workflows/check-deployment.yml) | Deployment/dependency changes and releases; validates Compose templates, builds Docker images, and runs installer smoke tests |
+| [Publish images](../../.github/workflows/publish-image.yml) | Reuses project and deployment checks; builds native AMD64/ARM64 Web/Backend images and desktop installers |
 | [Deploy project website](../../.github/workflows/deploy-pages.yml) | Publishes the Astro site and standalone MyAnimeList callback to GitHub Pages |
 
 Version tags on commits in main publish release images. Manual runs from any branch

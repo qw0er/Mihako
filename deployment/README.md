@@ -8,7 +8,7 @@ installer maintenance.
 
 | Dockerfile target | Release image | Contents |
 | --- | --- | --- |
-| `backend` | `ghcr.io/qw0er/mihako-backend` | Node.js 24, backend, production dependencies, migrations, FFmpeg/FFprobe |
+| `backend` | `ghcr.io/qw0er/mihako-backend` | Node.js 26, backend, production dependencies, migrations, FFmpeg/FFprobe |
 | `web` | `ghcr.io/qw0er/mihako-web` | Caddy 2, built SPA and `deployment/Caddyfile` |
 
 Both images support Linux AMD64/ARM64 and run as UID/GID 1000. Web listens on 8080

@@ -4,13 +4,31 @@ on:
   pull_request:
     branches:
       - main
+    paths-ignore:
+      - "docs/development/**"
+      - "docs/history.md"
+      - "docs/README.zh-CN.md"
+      - "README.md"
+      - "README.*.md"
+      - "LICENSE"
   push:
     branches:
       - main
+    paths-ignore:
+      - "docs/development/**"
+      - "docs/history.md"
+      - "docs/README.zh-CN.md"
+      - "README.md"
+      - "README.*.md"
+      - "LICENSE"
   workflow_call:
 
 permissions:
   contents: read
+
+concurrency:
+  group: check-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_call' }}
 
 jobs:
   check:
@@ -28,10 +46,10 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
-      - name: Install media tools and native build dependencies
+      - name: Install media tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg python3 make g++ xvfb xauth
+          sudo apt-get install -y --no-install-recommends ffmpeg
           ffmpeg -version
           ffprobe -version
 
@@ -44,9 +62,18 @@ jobs:
       - name: Run regular tests
         run: npm test
 
-      - name: Build backend and frontend
-        id: build
+      - name: Build workspaces
         run: npm run build
+
+      - name: Cache Playwright and Electron binaries
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/.cache/electron
+          key: e2e-binaries-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            e2e-binaries-${{ runner.os }}-
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps --only-shell chromium
@@ -56,13 +83,10 @@ jobs:
         run: npm run --ignore-scripts test:e2e:web
 
       - name: Install Electron for Desktop end-to-end tests
-        id: install-electron
-        if: steps.build.outcome == 'success' && !cancelled()
         run: npm run install:electron --workspace @mihako/desktop
 
       - name: Run Desktop end-to-end tests
         id: desktop-e2e
-        if: steps.install-electron.outcome == 'success' && !cancelled()
         run: xvfb-run -a npm run --ignore-scripts test:e2e:desktop
 
       - name: Upload Playwright failure traces
@@ -74,39 +98,3 @@ jobs:
             .temp/playwright-results/
             .temp/playwright-desktop-results/
           include-hidden-files: true
-
-  deployment:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-
-      - name: Validate Compose templates and build local images
-        run: |
-          docker compose --profile '*' config --quiet
-          docker compose -f deployment/templates/compose.yaml --profile '*' config --quiet
-          docker compose build backend web
-          for component in backend web; do
-            docker tag "localhost/mihako-$component:dev" "ghcr.io/qw0er/mihako-$component:testing"
-          done
-
-      - name: Verify fresh installer volumes, restart and removal
-        run: |
-          bundle="$RUNNER_TEMP/mihako-test"
-          python3 scripts/install.pyz install --engine docker --test --generate-only --deploy-dir "$bundle"
-          cd "$bundle"
-          docker compose up --pull never --wait --wait-timeout 150
-          curl -fsS http://127.0.0.1:3001/api/health
-          docker compose exec -T backend sh -ec '
-            test "$(id -u):$(id -g)" = 1000:1000
-            test -s /var/lib/mihako/mihako.sqlite
-            touch /var/cache/mihako/restart-check
-          '
-          docker compose down
-          docker compose up --pull never --wait --wait-timeout 150
-          docker compose exec -T backend test -f /var/cache/mihako/restart-check
-          cd "$GITHUB_WORKSPACE"
-          python3 scripts/install.pyz remove "$bundle"
-          docker volume inspect mihako-test-app mihako-test-cache >/dev/null

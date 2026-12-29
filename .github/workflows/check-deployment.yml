@@ -1,0 +1,105 @@
+name: Check deployment
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - deployment/**
+      - "!deployment/README.md"
+      - compose.yaml
+      - scripts/install.pyz
+      - scripts/build-info.mjs
+      - scripts/client-build.mts
+      - package.json
+      - package-lock.json
+      - apps/server/package.json
+      - apps/web/package.json
+      - apps/server/migrations/**
+      - .github/workflows/check-deployment.yml
+  push:
+    branches:
+      - main
+    paths:
+      - deployment/**
+      - "!deployment/README.md"
+      - compose.yaml
+      - scripts/install.pyz
+      - scripts/build-info.mjs
+      - scripts/client-build.mts
+      - package.json
+      - package-lock.json
+      - apps/server/package.json
+      - apps/web/package.json
+      - apps/server/migrations/**
+      - .github/workflows/check-deployment.yml
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-deployment-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_call' }}
+
+jobs:
+  deployment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Validate Compose templates
+        run: |
+          docker compose --profile '*' config --quiet
+          docker compose -f deployment/templates/compose.yaml --profile '*' config --quiet
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build backend test image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: deployment/Dockerfile
+          target: backend
+          load: true
+          tags: ghcr.io/qw0er/mihako-backend:testing
+          cache-from: |
+            type=gha,scope=deployment-backend
+            type=gha,scope=image-backend-amd64
+          cache-to: type=gha,scope=deployment-backend,mode=max
+
+      - name: Build web test image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: deployment/Dockerfile
+          target: web
+          load: true
+          tags: ghcr.io/qw0er/mihako-web:testing
+          cache-from: |
+            type=gha,scope=deployment-web
+            type=gha,scope=image-web-amd64
+          cache-to: type=gha,scope=deployment-web,mode=max
+
+      - name: Verify fresh installer volumes, restart and removal
+        run: |
+          bundle="$RUNNER_TEMP/mihako-test"
+          python3 scripts/install.pyz install --engine docker --test --generate-only --deploy-dir "$bundle"
+          cd "$bundle"
+          docker compose up --pull never --wait --wait-timeout 150
+          curl -fsS http://127.0.0.1:3001/api/health
+          docker compose exec -T backend sh -ec '
+            test "$(id -u):$(id -g)" = 1000:1000
+            test -s /var/lib/mihako/mihako.sqlite
+            touch /var/cache/mihako/restart-check
+          '
+          docker compose down
+          docker compose up --pull never --wait --wait-timeout 150
+          docker compose exec -T backend test -f /var/cache/mihako/restart-check
+          cd "$GITHUB_WORKSPACE"
+          python3 scripts/install.pyz remove "$bundle"
+          docker volume inspect mihako-test-app mihako-test-cache >/dev/null

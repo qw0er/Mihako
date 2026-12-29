@@ -15,10 +15,8 @@ concurrency:
 
 jobs:
   check-source:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
-    outputs:
-      allowed: ${{ steps.check.outputs.allowed }}
     steps:
       - name: Check out release history
         uses: actions/checkout@v6
@@ -40,29 +38,24 @@ jobs:
         run: node scripts/release-notes.mjs "$RELEASE_TAG" "$RUNNER_TEMP/release-notes.md"
 
       - name: Check publication source
-        id: check
         shell: bash
         run: |
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
-            echo "allowed=true" >> "$GITHUB_OUTPUT"
-            echo "Publishing test images from $GITHUB_REF."
+            echo "Publishing test release from $GITHUB_REF."
             exit 0
           fi
-          if git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
-            echo "allowed=true" >> "$GITHUB_OUTPUT"
-          else
-            status=$?
-            if [ "$status" -ne 1 ]; then
-              exit "$status"
-            fi
-            echo "allowed=false" >> "$GITHUB_OUTPUT"
-            echo "Skipping release image publication: the tagged commit is not in main."
+          if ! git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
+            echo "Refusing release publication: the tagged commit is not in main." >&2
+            exit 1
           fi
 
   verify:
     needs: check-source
-    if: needs.check-source.outputs.allowed == 'true'
     uses: ./.github/workflows/check.yml
+
+  verify-deployment:
+    needs: check-source
+    uses: ./.github/workflows/check-deployment.yml
 
   desktop:
     needs: verify
@@ -71,7 +64,7 @@ jobs:
       matrix:
         include:
           - platform: linux
-            runner: ubuntu-latest
+            runner: ubuntu-24.04
             packages: x86_64.AppImage,amd64.deb,x86_64.rpm
           - platform: windows
             runner: windows-latest
@@ -140,7 +133,7 @@ jobs:
           retention-days: 7
 
   build:
-    needs: verify
+    needs: [verify, verify-deployment]
     strategy:
       fail-fast: false
       matrix:
@@ -173,13 +166,6 @@ jobs:
           labels: |
             org.opencontainers.image.title=Mihako ${{ matrix.component }}
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
-          flavor: |
-            latest=${{ github.event_name == 'workflow_dispatch' && 'false' || 'auto' }}
-          tags: |
-            type=semver,pattern={{version}},enable=${{ github.event_name == 'push' }}
-            type=sha,format=long,enable=${{ github.event_name == 'push' }}
-            type=raw,value=testing,enable=${{ github.event_name == 'workflow_dispatch' }}
-            type=raw,value=test-${{ github.sha }},enable=${{ github.event_name == 'workflow_dispatch' }}
 
       - name: Log in to GHCR
         uses: docker/login-action@v4
@@ -202,7 +188,9 @@ jobs:
             MIHAKO_BUILD_TAG=${{ github.event_name == 'push' && github.ref_name || '' }}
             MIHAKO_BUILD_COMMIT=${{ github.sha }}
             MIHAKO_BUILD_CHANNEL=${{ github.event_name == 'workflow_dispatch' && 'testing' || 'stable' }}
-          cache-from: type=gha,scope=image-${{ matrix.component }}-${{ matrix.architecture }}
+          cache-from: |
+            type=gha,scope=image-${{ matrix.component }}-${{ matrix.architecture }}
+            ${{ matrix.architecture == 'amd64' && format('type=gha,scope=deployment-{0}', matrix.component) || '' }}
           cache-to: type=gha,scope=image-${{ matrix.component }}-${{ matrix.architecture }},mode=max
 
       - name: Export image digest
@@ -291,7 +279,7 @@ jobs:
   release:
     needs: [publish, desktop]
     if: github.event_name == 'push'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: write

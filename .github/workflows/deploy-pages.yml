@@ -5,12 +5,13 @@ on:
     branches: [main]
     paths:
       - apps/website/**
+      - docs/guide/**
       - docs/screenshots/**
       - docs/assets/social-preview.png
       - apps/web/public/favicon.svg
-      - package-lock.json
       - apps/web/public/mal-callback.html
       - apps/web/public/mal-callback.js
+      - package.json
       - .github/workflows/deploy-pages.yml
   workflow_dispatch:
 
