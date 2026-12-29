@@ -71,7 +71,8 @@ season, popular, top-rated and all anime (plus trending on AniList). Search and
 filter by year, season, ordering, genres or tags, and format where supported.
 Browsing does not add works to your library, start tracking, create
 subscriptions or start downloads; open a card to manage those actions on the
-detail page.
+detail page. When a provider does not report a total page count, you can still
+jump directly to any page you have already visited.
 
 ## Mobile and PWA
 
@@ -130,13 +131,15 @@ Use the player settings to select an audio track, select a subtitle track or
 adjust subtitle timing. Open the time display when it shows a chevron to jump
 to a chapter. The player can render styled ASS/SSA with fonts attached to the
 selected Matroska file and embedded PGS, VobSub and DVB bitmap subtitles.
-Matching SRT, WebVTT, ASS and SSA sidecars are also available. If styled
-rendering fails, playback continues with basic subtitles for that track.
+Matching SRT, WebVTT, ASS and SSA sidecars are also available and load
+alongside video preparation without restarting playback. If styled rendering
+fails, playback continues with basic subtitles for that track.
 
 Use **Settings → Skip interval** in the player to choose 5, 10, 15, or 30
-seconds for the skip buttons and arrow keys. Mihako remembers the choice in
-the current browser or desktop profile. Streamed and cached videos use the same
-interval in the desktop app.
+seconds for the skip buttons and arrow keys. Mihako remembers your skip
+interval, volume, audio track selection (including Off), and per-resource
+subtitle delay in the current browser or desktop profile. In the desktop app,
+streamed and cached offline videos share these preferences.
 
 In supported browsers, system media controls show the current video title and
 artwork. They can play, pause, or seek when the browser and operating system

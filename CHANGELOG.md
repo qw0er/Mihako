@@ -1,5 +1,32 @@
 # Changelog
 
+## 4.2.0
+
+### Added
+
+- Load external subtitles alongside video preparation so sidecar tracks appear
+  in the active session without restarting playback.
+- Remember player volume locally across sessions.
+- Persist audio track preferences (including Off) across playback sessions,
+  restoring the exact stream for the same resource and preferred language
+  across resources.
+- Persist subtitle delay per resource and share playback preferences between
+  streamed playback and desktop offline cache playback.
+- Support jumping directly to previously visited pages on **Discover** and
+  generalize bounded page jumping when the total page count is unknown.
+
+### Changed
+
+- Refresh the bilingual README and project website showcase with updated demo
+  screenshots.
+- Align Docker builds to Node.js 26 and optimize CI workflows with build caches
+  and a dedicated path-filtered deployment check workflow.
+- Update `libmedia-react-player` to `1.8.0`.
+
+### Fixed
+
+- Resolve horizontal overflow on mobile viewports on the project website.
+
 ## 4.1.0
 
 ### Added
