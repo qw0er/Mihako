@@ -70,10 +70,22 @@ function Fixture(props: LibmediaPlayerProps) {
 			},
 		};
 		mockPlayer.instances.push(entry);
+		const subtitles = new AbortController();
+		if (latest.current.loadExternalSubtitles) {
+			void Promise.resolve(
+				latest.current.loadExternalSubtitles({
+					signal: subtitles.signal,
+					addTrack: async () => {},
+				}),
+			).catch(() => {});
+		}
 		queueMicrotask(() => {
 			if (controls.current === session) session.ready(mockPlayer.restored);
 		});
 		return () => {
+			subtitles.abort(
+				new DOMException("The playback session was replaced.", "AbortError"),
+			);
 			controls.current = null;
 			session.close();
 			element.removeAttribute("src");
