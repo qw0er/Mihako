@@ -1,6 +1,6 @@
 import type { MediaTimeline } from "@mihako/contracts/media";
 import type {
-	ExternalSubtitleTrack,
+	LibmediaExternalSubtitleLoader,
 	LibmediaPlaybackSnapshot,
 	LibmediaPlayerError,
 	LibmediaPlayerHandle,
@@ -9,6 +9,7 @@ import {
 	type CSSProperties,
 	lazy,
 	Suspense,
+	useCallback,
 	useEffect,
 	useLayoutEffect,
 	useRef,
@@ -33,7 +34,7 @@ import {
 } from "../preferences.js";
 import type { PlaybackFailure } from "../runtime.js";
 import type { PlaybackBinding } from "../session.js";
-import { prepareExternalSubtitles } from "../subtitles.js";
+import { loadExternalSubtitles } from "../subtitles.js";
 
 const LibmediaPlayer = lazy(async () => ({
 	default: (await import("libmedia-react-player")).LibmediaPlayer,
@@ -70,30 +71,26 @@ export default function VideoPlayer(props: VideoPlayerProps) {
 	const { active, displayTitle, fileId, sourceVersion, onReselect } = props;
 	const [timeline] = useState(active.resource.timeline);
 	const src = connection.resolveResourceUrl(active.resource.url, true);
-	const [subtitles, setSubtitles] =
-		useState<readonly ExternalSubtitleTrack[]>();
 	const [attempt, setAttempt] = useState(0);
 	const [connected, setConnected] = useState(!connection.signal.aborted);
 	const video = active.asset.video;
 	const aspectRatio =
 		video?.width && video.height ? video.width / video.height : 16 / 9;
 
+	const loadSubtitles = useCallback<LibmediaExternalSubtitleLoader>(
+		({ signal, addTrack }) =>
+			loadExternalSubtitles(fileId, sourceVersion, timeline, {
+				signal: AbortSignal.any([connection.signal, signal]),
+				addTrack,
+			}),
+		[connection, fileId, sourceVersion, timeline],
+	);
 	useEffect(() => {
-		const abort = new AbortController();
-		const signal = AbortSignal.any([connection.signal, abort.signal]);
-		void prepareExternalSubtitles(fileId, sourceVersion, timeline, signal).then(
-			(tracks) => {
-				if (!signal.aborted) setSubtitles(tracks);
-			},
-		);
 		const disconnect = () => setConnected(false);
 		connection.signal.addEventListener("abort", disconnect, { once: true });
 		if (connection.signal.aborted) disconnect();
-		return () => {
-			abort.abort();
-			connection.signal.removeEventListener("abort", disconnect);
-		};
-	}, [connection, fileId, sourceVersion, timeline]);
+		return () => connection.signal.removeEventListener("abort", disconnect);
+	}, [connection]);
 
 	if (!connected) return null;
 	return (
@@ -109,20 +106,18 @@ export default function VideoPlayer(props: VideoPlayerProps) {
 							{t("actions.retry")}
 						</Button>
 					</div>
-				) : subtitles ? (
+				) : (
 					<Suspense fallback={<Skeleton className="size-full" />}>
 						<VideoAttempt
 							key={attempt}
 							{...props}
 							src={src}
-							subtitles={subtitles}
+							loadSubtitles={loadSubtitles}
 							timeline={timeline}
 							aspectRatio={aspectRatio}
 							retry={() => setAttempt((previous) => previous + 1)}
 						/>
 					</Suspense>
-				) : (
-					<Skeleton className="size-full" />
 				)}
 			</div>
 		</section>
@@ -146,12 +141,12 @@ function VideoAttempt({
 	sourceVersion,
 	src,
 	startContinuation,
-	subtitles,
+	loadSubtitles,
 	timeline,
 }: VideoPlayerProps & {
 	aspectRatio: number;
 	src: string;
-	subtitles: readonly ExternalSubtitleTrack[];
+	loadSubtitles: LibmediaExternalSubtitleLoader;
 	timeline: MediaTimeline;
 	retry(): void;
 }) {
@@ -326,7 +321,7 @@ function VideoAttempt({
 					initialPositionMs={binding.initialPositionMs}
 					initialPlaybackPreferences={initialPreferences}
 					locale={locale}
-					externalSubtitles={subtitles}
+					loadExternalSubtitles={loadSubtitles}
 					style={{ aspectRatio }}
 					labels={{
 						player: t("player.videoLabel", { name: displayTitle }),

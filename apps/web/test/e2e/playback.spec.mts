@@ -34,6 +34,47 @@ test("plays authenticated media and continues after seeking", async ({
 		.toBeGreaterThan(seekedAt + 500);
 });
 
+test.describe("external subtitles", () => {
+	test.use({ media: "offline" });
+
+	test("starts playback before a pending sidecar and renders it in the same player", async ({
+		page,
+		backend,
+	}) => {
+		const requested = Promise.withResolvers<void>();
+		const release = Promise.withResolvers<void>();
+		await page.route("**/api/files/*/subtitles/*/content?*", async (route) => {
+			requested.resolve();
+			await release.promise;
+			await route.continue();
+		});
+
+		const video = player(page);
+		const cue = video.getByText("Cached sidecar cue", { exact: true });
+		try {
+			await playFromFiles(page, backend.password);
+			await requested.promise;
+			await expect(video).toHaveAttribute("data-status", "playing");
+			await expect(cue).toBeHidden();
+			await video.evaluate((element) => {
+				element.dataset.testPlaybackInstance = "original";
+			});
+		} finally {
+			release.resolve();
+		}
+
+		await expect(cue).toBeVisible();
+		await expect(video).toHaveAttribute(
+			"data-test-playback-instance",
+			"original",
+		);
+		await expect(video).toHaveAttribute("data-status", "playing");
+		await expect
+			.poll(async () => Number(await position(page).inputValue()))
+			.toBeGreaterThanOrEqual(5_000);
+	});
+});
+
 test("resumes saved progress from history in a fresh browser session", async ({
 	baseURL,
 	browser,

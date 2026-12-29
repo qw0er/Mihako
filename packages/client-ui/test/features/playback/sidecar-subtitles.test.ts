@@ -1,9 +1,10 @@
 // @vitest-environment happy-dom
 
 import { originalTimeline } from "@mihako/contracts/media";
+import type { ExternalSubtitleTrack } from "libmedia-react-player";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import * as media from "../../../src/features/media/subtitles/api.js";
-import { prepareExternalSubtitles } from "../../../src/features/playback/player/subtitles.js";
+import { loadExternalSubtitles } from "../../../src/features/playback/player/subtitles.js";
 import type { SubtitleDiscoveryResponse } from "../../../src/shared/api/contracts.js";
 
 function track(
@@ -31,6 +32,22 @@ const discovery = (tracks: SubtitleDiscoveryResponse["tracks"]) => ({
 	tracks,
 	warnings: [],
 });
+
+async function prepareExternalSubtitles(
+	fileId: string,
+	sourceVersion: string,
+	timeline: ReturnType<typeof originalTimeline>,
+	signal: AbortSignal,
+) {
+	const tracks: ExternalSubtitleTrack[] = [];
+	await loadExternalSubtitles(fileId, sourceVersion, timeline, {
+		signal,
+		addTrack: async (track) => {
+			tracks.push(track);
+		},
+	});
+	return tracks;
+}
 
 let fetchSubtitle: ReturnType<typeof vi.fn<typeof fetch>>;
 beforeEach(() => {
@@ -132,4 +149,35 @@ test("a missing sidecar does not prevent other tracks from loading", async () =>
 		),
 	).toHaveLength(1);
 	expect(console.warn).toHaveBeenCalledTimes(1);
+});
+
+test("publishes a fast sidecar while another sidecar is still downloading", async () => {
+	vi.spyOn(media, "getSubtitles").mockResolvedValue(
+		discovery([track("slow"), track("fast")]),
+	);
+	const slow = Promise.withResolvers<Response>();
+	fetchSubtitle.mockImplementation(async (url) =>
+		String(url).includes("/slow/") ? slow.promise : new Response("fast"),
+	);
+	const addTrack = vi.fn(async (_track: ExternalSubtitleTrack) => {});
+	const pending = loadExternalSubtitles(
+		"file",
+		"video-v1",
+		originalTimeline(),
+		{
+			signal: new AbortController().signal,
+			addTrack,
+		},
+	);
+	await vi.waitFor(() =>
+		expect(addTrack).toHaveBeenCalledExactlyOnceWith(
+			expect.objectContaining({ id: "fast" }),
+		),
+	);
+	slow.resolve(new Response("slow"));
+	await pending;
+	expect(addTrack).toHaveBeenNthCalledWith(
+		2,
+		expect.objectContaining({ id: "slow" }),
+	);
 });

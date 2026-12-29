@@ -101,9 +101,11 @@ current session. JASSUB failures leave the selected ASS/SSA track available
 through the player's basic subtitle renderer.
 
 Mihako discovers matching text and bitmap sidecars through the version-bound
-subtitle API. These include SRT, WebVTT, ASS, SSA, PGS, VobSub, MKS and DVB-SUB. It passes each complete file as a Blob and applies
-the asset's media origin minus the source origin as the subtitle offset. A
-failed or timed-out sidecar read leaves the other tracks available.
+subtitle API. These include SRT, WebVTT, ASS, SSA, PGS, VobSub, MKS and DVB-SUB.
+Discovery and downloads run alongside video preparation. Each complete file is
+passed as a Blob to the current playback session without restarting it.
+Mihako applies the asset's media origin minus the source origin as the subtitle
+offset. A failed or timed-out sidecar read leaves the other tracks available.
 
 ## Manual preparation
 
