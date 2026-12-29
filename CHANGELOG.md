@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.2.1
+
+### Fixed
+
+- Fix long delays when resuming playback or seeking in MKV files with chained
+  SeekHead indexes by updating `libmedia-react-player` to `1.8.1`.
+
 ## 4.2.0
 
 ### Added
