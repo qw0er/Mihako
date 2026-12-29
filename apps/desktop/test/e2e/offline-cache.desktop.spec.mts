@@ -272,6 +272,9 @@ test("plays a cached video and sidecar after a restart with the server stopped",
 			.getByRole("link", { name: "Offline cache", exact: true })
 			.click();
 		await expect(
+			window.getByRole("heading", { name: "Offline cache", exact: true }),
+		).toBeVisible();
+		await expect(
 			window.getByRole("link", { name: "Play", exact: true }),
 		).toBeVisible();
 	} finally {
