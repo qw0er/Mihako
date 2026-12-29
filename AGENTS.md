@@ -10,3 +10,4 @@
 - Tag transitional backwards-compatibility code with `LEGACY_COMPAT(<id>)` comments and register it in [legacy-compatibility.md](docs/development/legacy-compatibility.md).
 - Generate durable database migrations with Drizzle Kit (`npm run db:generate --workspace @mihako/backend -- --name <name>`); do not hand-write migration SQL or journal entries.
 - Remember to add logs
+- Update corresponding tests when changing code.
