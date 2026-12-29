@@ -184,7 +184,7 @@ export default function FilePlayer({
 										artworkUrl={metadata?.artworkUrl}
 										active={active}
 										sourceVersion={source.sourceVersion}
-										silent={audio === "none"}
+										audioParam={audio}
 										bind={playback.bind}
 										startContinuation={playback.startContinuation}
 										nextEpisode={nextEpisode}

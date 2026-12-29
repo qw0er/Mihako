@@ -39,6 +39,10 @@ profile settings. Output audio positions map back to source stream indices.
 The player reports the loaded file's stream index. Mihako uses the asset's
 audio inventory to map that index back to the source and to distinguish tracks
 with the same language. An explicit silent selection is stored as `audio=none`.
+An explicit audio parameter takes priority over local preferences. The player
+remembers the last manual audio selection, including Off. It restores the exact
+stream for the same resource and uses the preferred language across resources.
+The streamed original and its offline copy share a resource identity.
 Version links remain source/version-bound.
 
 Runtime failures retain the selected binding and show an explicit retry action.

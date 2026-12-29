@@ -3,6 +3,7 @@ import type { ClientStorage } from "../../shared/platform.js";
 import { clientStorageKeys } from "../../shared/storage-keys.js";
 import { readPlaybackVolume, savePlaybackVolume } from "./volume-preference.js";
 
+const audioKey = clientStorageKeys.playbackAudio;
 const rateKey = clientStorageKeys.playbackRate;
 const subtitleKey = clientStorageKeys.playbackSubtitles;
 
@@ -24,11 +25,45 @@ export function playbackPreferenceKeys(
 	};
 }
 
+function readAudioPreference(
+	storage: ClientStorage,
+	resource: string,
+): LibmediaPlaybackPreferences["audio"] {
+	try {
+		const raw = storage.getItem(audioKey);
+		if (raw === null) return;
+		const saved: unknown = JSON.parse(raw);
+		if (saved === null) return null;
+		if (typeof saved !== "object") return;
+		const audio: NonNullable<LibmediaPlaybackPreferences["audio"]> = {};
+		if (
+			"language" in saved &&
+			typeof saved.language === "string" &&
+			saved.language.trim()
+		)
+			audio.language = saved.language;
+		if (
+			"resource" in saved &&
+			saved.resource === resource &&
+			"streamIndex" in saved &&
+			typeof saved.streamIndex === "number" &&
+			Number.isSafeInteger(saved.streamIndex) &&
+			saved.streamIndex >= 0
+		)
+			audio.streamIndex = saved.streamIndex;
+		if (audio.language || audio.streamIndex !== undefined) return audio;
+	} catch {
+		console.warn("[playback] Could not read saved audio preference.");
+	}
+}
+
 export function readPlaybackPreferences(
 	storage: ClientStorage,
 	{ asset, resource, delayKey }: ReturnType<typeof playbackPreferenceKeys>,
 ): LibmediaPlaybackPreferences {
 	const preferences: LibmediaPlaybackPreferences = readPlaybackVolume(storage);
+	const audio = readAudioPreference(storage, resource);
+	if (audio !== undefined) preferences.audio = audio;
 	try {
 		const rate = Number(storage.getItem(rateKey));
 		if (rate >= 0.5 && rate <= 2) preferences.playbackRate = rate;
@@ -79,6 +114,7 @@ export function savePlaybackPreferences(
 	storage: ClientStorage,
 	{ asset, resource, delayKey }: ReturnType<typeof playbackPreferenceKeys>,
 	{
+		audio,
 		playbackRate,
 		subtitles,
 		volume,
@@ -94,6 +130,19 @@ export function savePlaybackPreferences(
 			if (subtitleDelayMs === 0) storage.removeItem(delayKey);
 			else storage.setItem(delayKey, String(subtitleDelayMs));
 		}
+		if (audio !== undefined)
+			storage.setItem(
+				audioKey,
+				JSON.stringify(
+					audio === null
+						? null
+						: {
+								resource,
+								streamIndex: audio.streamIndex,
+								language: audio.language,
+							},
+				),
+			);
 		if (playbackRate !== undefined)
 			storage.setItem(rateKey, String(playbackRate));
 		if (subtitles !== undefined)

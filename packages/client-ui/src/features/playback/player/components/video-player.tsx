@@ -49,7 +49,7 @@ interface VideoPlayerProps {
 	artworkUrl?: string | undefined;
 	active: ActivePlayback;
 	sourceVersion: string;
-	silent: boolean;
+	audioParam: string | null;
 	bind(
 		timeline: MediaTimeline,
 		sourceVersion: string,
@@ -138,7 +138,7 @@ function VideoAttempt({
 	onPlaybackRecovered,
 	onReselect,
 	retry,
-	silent,
+	audioParam,
 	sourceVersion,
 	src,
 	startContinuation,
@@ -175,23 +175,28 @@ function VideoAttempt({
 	const retrying = useRef(false);
 	const requestedAudio =
 		active.audio?.streamIndex ??
-		(silent || active.asset.inspection === "complete" ? null : undefined);
+		(audioParam === "none" || active.asset.inspection === "complete"
+			? null
+			: undefined);
 	const keys = playbackPreferenceKeys(fileId, sourceVersion, active.asset);
-	const [initialPreferences] = useState(() => ({
-		...readPlaybackPreferences(platform.preferences, keys),
-		...(requestedAudio === undefined
-			? {}
-			: {
-					audio:
-						requestedAudio === null
-							? null
-							: { streamIndex: requestedAudio, strict: true },
-				}),
-	}));
-	// initialPreferences already passes the initial requestedAudio on mount; track the
-	// last synced prop separately so becoming ready does not revert an earlier onTrackChange.
+	const [initialPreferences] = useState(() => {
+		const preferences = readPlaybackPreferences(platform.preferences, keys);
+		// Let the player match saved tracks against the loaded file unless the link specifies audio.
+		if (audioParam === null && preferences.audio !== undefined)
+			return preferences;
+		if (requestedAudio !== undefined)
+			preferences.audio =
+				requestedAudio === null
+					? null
+					: { streamIndex: requestedAudio, strict: true };
+		else if (audioParam !== null) delete preferences.audio;
+		return preferences;
+	});
+	// Track the requested prop separately so readiness cannot revert an early track event.
 	const syncedAudio = useRef(requestedAudio);
-	const currentAudio = useRef(requestedAudio);
+	const currentAudio = useRef(
+		initialPreferences.audio === null ? null : requestedAudio,
+	);
 	const confirmedAudio = useRef(false);
 	const container = active.asset.container;
 	const format = container === "matroska" ? "mkv" : (container ?? undefined);

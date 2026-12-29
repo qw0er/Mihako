@@ -120,6 +120,7 @@ test("shares preferences with the streamed original and isolates delay by resour
 		kind: "original",
 	});
 	const saved = {
+		audio: { streamIndex: 2, language: "jpn" },
 		volume: 0.6,
 		playbackRate: 1.25,
 		subtitleDelayMs: -200,
@@ -143,12 +144,14 @@ test("shares preferences with the streamed original and isolates delay by resour
 	if (!player) throw new Error("Offline player missing");
 	expect(player.props().initialPlaybackPreferences).toEqual(saved);
 	player.preference({
+		audio: null,
 		playbackRate: 1.5,
 		subtitleDelayMs: 300,
 		subtitles: { enabled: false },
 	});
 	expect(readPlaybackPreferences(localStorage, original)).toEqual({
 		volume: 0.6,
+		audio: null,
 		playbackRate: 1.5,
 		subtitleDelayMs: 300,
 		subtitles: { enabled: false },

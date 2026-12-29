@@ -26,7 +26,7 @@ function Harness({ autoPlay = true }: { autoPlay?: boolean }) {
 			displayTitle="Next"
 			active={preparedActive}
 			sourceVersion={session.sourceVersion}
-			silent={false}
+			audioParam={null}
 			bind={playback.bind}
 			startContinuation={playback.startContinuation}
 			onAudioChange={() => {}}

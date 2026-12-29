@@ -48,7 +48,7 @@ function props() {
 		displayTitle: "Episode",
 		sourceVersion: session.sourceVersion,
 		active: preparedActive,
-		silent: false,
+		audioParam: null,
 		bind: controller.bind.bind(controller),
 		startContinuation: vi.fn(async () => {}),
 		onAudioChange: vi.fn(),
@@ -132,7 +132,7 @@ test("restores saved volume, speed, and subtitles without replacing the requeste
 	});
 	view.unmount();
 
-	const next = render(<VideoPlayer {...input} />);
+	const next = render(<VideoPlayer {...input} audioParam="1" />);
 	expect((await mounted()).props().initialPlaybackPreferences).toEqual({
 		audio: { streamIndex: input.active.audio?.streamIndex, strict: true },
 		playbackRate: 1.25,
@@ -158,6 +158,37 @@ test("restores saved volume, speed, and subtitles without replacing the requeste
 	expect(
 		(await mounted()).props().initialPlaybackPreferences,
 	).not.toHaveProperty("subtitleDelayMs");
+});
+
+test("restores the selected audio index only for that resource and carries language across files", async () => {
+	const input = props();
+	const first = render(<VideoPlayer {...input} />);
+	const player = await mounted();
+	await waitFor(() => expect(input.onPlaybackRecovered).toHaveBeenCalledOnce());
+	player.preference({ audio: { streamIndex: 2, language: "jpn" } });
+	player.props().onPlaybackPreferenceChange?.({
+		sessionId: "stale",
+		src: player.props().src,
+		changes: { audio: null },
+	});
+	first.unmount();
+
+	const same = render(<VideoPlayer {...input} />);
+	expect((await mounted()).props().initialPlaybackPreferences?.audio).toEqual({
+		streamIndex: 2,
+		language: "jpn",
+	});
+	same.unmount();
+	const other = render(<VideoPlayer {...input} fileId="another-file" />);
+	expect((await mounted()).props().initialPlaybackPreferences?.audio).toEqual({
+		language: "jpn",
+	});
+	other.unmount();
+	render(<VideoPlayer {...input} audioParam="1" />);
+	expect((await mounted()).props().initialPlaybackPreferences?.audio).toEqual({
+		streamIndex: 1,
+		strict: true,
+	});
 });
 
 test("maps same-language asset tracks and silence back to source audio without reopening media", async () => {
