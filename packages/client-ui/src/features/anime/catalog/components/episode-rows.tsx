@@ -242,13 +242,16 @@ export function EpisodeRows({
 			className="overflow-hidden rounded-2xl border bg-card shadow-surface"
 		>
 			{(header || workDownload || groups.length > 1) && (
-				<div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3.5 sm:px-5">
-					<div className="flex min-w-0 flex-wrap items-center gap-1.5">
+				<div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3.5 sm:px-5 max-md:gap-1.5 max-[360px]:px-2">
+					<div className="flex min-w-0 flex-wrap items-center gap-1.5 max-md:flex-1 max-md:flex-nowrap max-md:gap-1">
 						{header}
 					</div>
-					<div className="ml-auto flex flex-wrap items-center gap-2">
+					<div className="ml-auto flex flex-wrap items-center gap-2 max-md:contents">
 						{groups.length > 1 && (
-							<TabsList aria-label={t("anime.episodes")}>
+							<TabsList
+								className="max-md:order-last max-md:w-full"
+								aria-label={t("anime.episodes")}
+							>
 								{groups.map(({ kind, items }) => (
 									<TabsTrigger key={kind} value={kind}>
 										{t(`anime.${kind}`)} ({items.length})

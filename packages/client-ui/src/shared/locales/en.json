@@ -664,6 +664,7 @@
 		"minutes": "{{minutes}} minutes",
 		"showSpoilers": "Show spoiler tags",
 		"hideSpoilers": "Hide spoiler tags",
+		"episodesCompact": "Episodes",
 		"episodes": "Episodes and versions",
 		"unknownTotal": "The total episode count is unknown. Only confirmed episodes are listed.",
 		"episodeNumberingInfo": "About episode numbering",
@@ -1055,6 +1056,7 @@
 		"unwatched": "Unwatched",
 		"unknown": "Viewing state unknown",
 		"availableUnwatched_one": "{{count}} unwatched available",
+		"unwatchedCompact": "{{count}} unwatched",
 		"availableUnwatched_other": "{{count}} unwatched available"
 	},
 	"trackingTarget": {

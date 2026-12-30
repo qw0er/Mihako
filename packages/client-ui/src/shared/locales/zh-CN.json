@@ -442,6 +442,7 @@
 		"minutes": "{{minutes}} 分钟",
 		"showSpoilers": "显示剧透标签",
 		"hideSpoilers": "隐藏剧透标签",
+		"episodesCompact": "剧集与版本",
 		"episodes": "剧集与版本",
 		"unknownTotal": "总集数未知，仅列出已确认的剧集。",
 		"episodeNumberingInfo": "关于剧集编号",
@@ -1034,6 +1035,7 @@
 		"watched": "已看",
 		"unwatched": "未看",
 		"unknown": "观看状态未知",
+		"unwatchedCompact": "{{count}} 集未看",
 		"availableUnwatched_other": "{{count}} 集未看且可播放"
 	},
 	"trackingTarget": {

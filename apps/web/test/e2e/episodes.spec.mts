@@ -264,6 +264,34 @@ for (const viewport of [
 		await expect(
 			page.getByRole("button", { name: "Download episode 2" }),
 		).toHaveText("Download");
+		if (viewport.width === 375) {
+			const heading = page.getByRole("heading", {
+				name: "Episodes",
+				exact: true,
+			});
+			const download = page.getByRole("button", {
+				name: "Download…",
+				exact: true,
+			});
+			for (const width of [375, 320]) {
+				await page.setViewportSize({ width, height: 720 });
+				await expect(heading).toBeVisible();
+				await expect(download).toBeVisible();
+				const titleBox = await heading.boundingBox();
+				const buttonBox = await download.boundingBox();
+				if (!titleBox || !buttonBox) throw new Error("Missing episode header");
+				expect(
+					Math.abs(
+						titleBox.y +
+							titleBox.height / 2 -
+							buttonBox.y -
+							buttonBox.height / 2,
+					),
+				).toBeLessThan(2);
+				expect(buttonBox.width).toBeLessThanOrEqual(44);
+			}
+			await page.setViewportSize(viewport);
+		}
 		await page.getByRole("button", { name: "Download…", exact: true }).click();
 		const scope = page.getByRole("dialog", { name: "Download episodes" });
 		const episode = scope.getByRole("button", {
@@ -467,7 +495,12 @@ test("mobile playback fills the dock and opens actions from status labels", asyn
 		page.getByRole("dialog", { name: "Subscribe to releases" }),
 	).toBeVisible();
 	await page.keyboard.press("Escape");
+	const numbering = page.getByRole("button", {
+		name: "About episode numbering",
+	});
+	await expect(numbering).toHaveCount(0);
 	await page.setViewportSize({ width: 1024, height: 768 });
+	await expect(numbering).toBeVisible();
 	await expect(dock.getByRole("button", refresh)).toBeVisible();
 	await expect(edit).toHaveText("Edit progress");
 	await expect(

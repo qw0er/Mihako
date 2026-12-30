@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { LocalWorkDetailResponse } from "../../../../shared/api/contracts.js";
 import { Button } from "../../../../shared/components/ui/button.js";
 import { Tooltip } from "../../../../shared/components/ui/tooltip.js";
+import { useMediaQuery } from "../../../../shared/hooks/use-media-query.js";
 import { episodeViewingCounts } from "../../tracking/public.js";
 import type {
 	AnimeEpisodeActionSlot,
@@ -33,6 +34,7 @@ export function EpisodeList({
 }) {
 	const { t } = useTranslation();
 	const { work, episodes } = data;
+	const mobile = useMediaQuery("(width < 48rem)");
 	const counts = episodeViewingCounts(episodes, trackingProgress);
 	const localAvailableCount = episodes.filter((episode) =>
 		episode.versions.some((version) => version.available),
@@ -52,45 +54,63 @@ export function EpisodeList({
 			{...(renderWorkDownload ? { renderWorkDownload } : {})}
 			header={
 				<>
-					<h2 className="section-title">{t("anime.episodes")}</h2>
+					<h2 className="section-title max-md:truncate">
+						{t(mobile ? "anime.episodesCompact" : "anime.episodes")}
+					</h2>
 					{totalCount > 0 && (
-						<span className="text-xs font-medium text-muted-foreground tabular-nums">
-							{localAvailableCount} / {totalCount}
+						<span className="whitespace-nowrap text-xs font-medium text-muted-foreground tabular-nums">
+							{mobile
+								? `${localAvailableCount}/${totalCount}`
+								: `${localAvailableCount} / ${totalCount}`}
 						</span>
 					)}
-					<Tooltip
-						openOnClick
-						content={t(
-							work.format === "MOVIE"
-								? "anime.movieTimeline"
-								: work.episodeCount === null
-									? "anime.unknownTotal"
-									: "anime.countDerived",
-						)}
-					>
-						<Button
-							size="icon"
-							variant="ghost"
-							className="size-7 text-muted-foreground"
-							aria-label={t("anime.episodeNumberingInfo")}
+					{!mobile && (
+						<Tooltip
+							openOnClick
+							content={t(
+								work.format === "MOVIE"
+									? "anime.movieTimeline"
+									: work.episodeCount === null
+										? "anime.unknownTotal"
+										: "anime.countDerived",
+							)}
 						>
-							<Info className="size-3.5" aria-hidden="true" />
-						</Button>
-					</Tooltip>
-					{trackingProgress !== null && counts.availableUnwatched > 0 && (
-						<Tooltip content={t("episodeViewing.availabilityInfo")} openOnClick>
 							<Button
+								size="icon"
 								variant="ghost"
-								className="h-auto gap-1 px-1.5 py-0.5 text-xs text-muted-foreground"
-								aria-label={t("episodeViewing.availabilityInfoLabel")}
+								className="size-7 text-muted-foreground"
+								aria-label={t("anime.episodeNumberingInfo")}
 							>
-								{t("episodeViewing.availableUnwatched", {
-									count: counts.availableUnwatched,
-								})}
 								<Info className="size-3.5" aria-hidden="true" />
 							</Button>
 						</Tooltip>
 					)}
+					{trackingProgress !== null &&
+						counts.availableUnwatched > 0 &&
+						(mobile ? (
+							<span className="whitespace-nowrap text-xs text-muted-foreground tabular-nums">
+								<span aria-hidden="true">· </span>
+								{t("episodeViewing.unwatchedCompact", {
+									count: counts.availableUnwatched,
+								})}
+							</span>
+						) : (
+							<Tooltip
+								content={t("episodeViewing.availabilityInfo")}
+								openOnClick
+							>
+								<Button
+									variant="ghost"
+									className="h-auto gap-1 px-1.5 py-0.5 text-xs text-muted-foreground"
+									aria-label={t("episodeViewing.availabilityInfoLabel")}
+								>
+									{t("episodeViewing.availableUnwatched", {
+										count: counts.availableUnwatched,
+									})}
+									<Info className="size-3.5" aria-hidden="true" />
+								</Button>
+							</Tooltip>
+						))}
 				</>
 			}
 			banner={

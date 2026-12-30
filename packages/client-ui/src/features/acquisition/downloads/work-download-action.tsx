@@ -155,9 +155,16 @@ export function WorkDownloadAction({
 	if (!missing.length && !items.length) return null;
 	return (
 		<>
-			<Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+			<Button
+				variant="outline"
+				size="sm"
+				className="max-[420px]:size-11 max-[420px]:p-0"
+				onClick={() => setOpen(true)}
+			>
 				<Download aria-hidden="true" />
-				{t("acquisition.batch.action")}
+				<span className="max-[420px]:sr-only">
+					{t("acquisition.batch.action")}
+				</span>
 			</Button>
 			<Dialog open={open && !manual} onOpenChange={setOpen}>
 				<DialogContent className="flex max-h-[min(85dvh,calc(100dvh-2rem))] flex-col gap-0 overflow-hidden">
