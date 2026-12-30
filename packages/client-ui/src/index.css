@@ -929,7 +929,7 @@
 	padding-inline: 1.25rem;
 	white-space: nowrap;
 }
-/* Mobile: Apple HIG grouped 2-row panel for tracking + subscription. */
+/* Narrow containers without mobile playback controls. */
 .work-dock-status {
 	display: flex;
 	flex-direction: column;
@@ -998,6 +998,44 @@
 .work-detail-body {
 	container-type: inline-size;
 	container-name: work-detail;
+}
+.work-dock.work-dock-mobile {
+	flex-direction: column;
+	align-items: stretch;
+	gap: 0.25rem;
+}
+.work-dock-mobile .work-dock-status {
+	display: flex;
+	flex-flow: row wrap;
+	align-items: center;
+	column-gap: 0.5rem;
+	background: none;
+	border: none;
+	border-radius: 0;
+	overflow: visible;
+}
+.work-dock-mobile .work-dock-status > div {
+	display: flex;
+	align-items: center;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	background: none;
+	border: none;
+}
+.work-dock-mobile .work-dock-viewing:empty {
+	display: none;
+}
+.work-dock-mobile
+	.work-dock-viewing:not(:empty)
+	+ .work-dock-subscription::before {
+	content: "·";
+	color: var(--muted-foreground);
+	margin-right: 0.5rem;
+}
+.work-dock-mobile .work-play-action > span,
+.work-dock-mobile .work-play-action button {
+	width: 100%;
 }
 .work-detail-grid {
 	display: grid;

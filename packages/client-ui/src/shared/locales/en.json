@@ -1363,6 +1363,7 @@
 			"title": "Subscription",
 			"fromEpisode": "From episode {{episode}}",
 			"manage": "Manage",
+			"stoppedShort": "Acquisition stopped",
 			"subscribe": "Subscribe",
 			"policy": "Subscription policy",
 			"policyTooltip": "Pausing stops future acquisitions; existing downloads continue. Manual subscriptions are independent of Watching. Full local coverage completes a subscription and stops acquisition.",

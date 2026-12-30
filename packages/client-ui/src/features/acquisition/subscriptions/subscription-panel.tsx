@@ -12,7 +12,8 @@ import {
 	Trash2,
 	TriangleAlert,
 } from "lucide-react";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useContext, useRef, useState } from "react";
+
 import { useTranslation } from "react-i18next";
 import { getClientRuntime } from "../../../shared/api/connection.js";
 import type {
@@ -20,6 +21,7 @@ import type {
 	SubscriptionView,
 } from "../../../shared/api/contracts.js";
 import { useQueryScope } from "../../../shared/api/queries.js";
+import { MobileWorkActions } from "../../../shared/components/mobile-work-actions.js";
 import { Timestamp } from "../../../shared/components/timestamp.js";
 import { Button } from "../../../shared/components/ui/button.js";
 import {
@@ -85,6 +87,7 @@ export function SubscriptionPanel({
 	missingEpisodes?: number[];
 }) {
 	const { t, i18n } = useTranslation();
+	const mobile = useContext(MobileWorkActions);
 	const client = useQueryClient();
 	const [manual, setManual] = useState<number[] | null>(null);
 	const detailsTrigger = useRef<HTMLButtonElement>(null);
@@ -137,7 +140,11 @@ export function SubscriptionPanel({
 			: "acquisition.subscription.notSubscribed",
 	);
 	if (sub?.runState === "completed")
-		summary = t("acquisition.subscription.completed");
+		summary = t(
+			mobile
+				? "acquisition.subscription.stoppedShort"
+				: "acquisition.subscription.completed",
+		);
 	else if (cooling && sub)
 		summary = (
 			<Timestamp
@@ -200,6 +207,97 @@ export function SubscriptionPanel({
 		},
 	};
 
+	const canSubscribe = mobile && !sub && !pending && !failed;
+	const menu = sub ? (
+		<RowActionsMenu
+			disabled={action.isPending || Boolean(inventory?.excludePending)}
+			trigger={
+				<DropdownMenuTrigger
+					render={
+						<Button
+							ref={actionsTrigger}
+							variant="ghost"
+							className="size-9 p-0"
+							aria-label={t("acquisition.subscription.actions")}
+							disabled={action.isPending || inventory?.excludePending}
+							aria-busy={action.isPending || inventory?.excludePending}
+						/>
+					}
+				>
+					<Ellipsis className="size-4" aria-hidden="true" />
+				</DropdownMenuTrigger>
+			}
+		>
+			{sub.management === "watching" && !inventory && (
+				<DropdownMenuItem
+					onClick={() => getClientRuntime().navigate("/subscriptions")}
+				>
+					<Settings size={16} aria-hidden="true" />
+					{t("acquisition.subscription.manageAutomatic")}
+				</DropdownMenuItem>
+			)}
+			<DropdownMenuItem
+				onClick={() => {
+					if (mobile) {
+						feedback.onConfigure();
+						return;
+					}
+					editorReturnFocus.current = actionsTrigger.current;
+					setEditor({ current: sub ?? null });
+				}}
+			>
+				<Pencil size={16} aria-hidden="true" />
+				{t(
+					sub.management === "watching"
+						? "acquisition.subscription.convertToManual"
+						: "acquisition.subscription.edit",
+				)}
+			</DropdownMenuItem>
+			<DropdownMenuItem
+				disabled={
+					!sub.enabled ||
+					(!!sub.runState && sub.runState !== "active") ||
+					cooling
+				}
+				onClick={() => action.mutate("refresh")}
+			>
+				<RefreshCw size={16} aria-hidden="true" />
+				{t("acquisition.subscription.checkNow")}
+			</DropdownMenuItem>
+			{(sub.management !== "watching" || sub.runState === "completed") && (
+				<DropdownMenuItem onClick={() => action.mutate("toggle")}>
+					{sub.enabled && sub.runState !== "completed" ? (
+						<Pause size={16} aria-hidden="true" />
+					) : (
+						<Play size={16} aria-hidden="true" />
+					)}
+					{t(
+						sub.enabled && sub.runState !== "completed"
+							? "acquisition.subscription.pause"
+							: "acquisition.subscription.resume",
+					)}
+				</DropdownMenuItem>
+			)}
+			{inventory?.onExclude && (
+				<DropdownMenuItem
+					disabled={inventory.excludePending}
+					onClick={inventory.onExclude}
+				>
+					<CircleMinus size={16} aria-hidden="true" />
+					{t("acquisition.watching.exclude")}
+				</DropdownMenuItem>
+			)}
+			{!inventory?.onExclude && (
+				<DropdownMenuItem
+					variant="destructive"
+					onClick={() => action.mutate("remove")}
+				>
+					<Trash2 size={16} aria-hidden="true" />
+					{t("acquisition.subscription.remove")}
+				</DropdownMenuItem>
+			)}
+		</RowActionsMenu>
+	) : null;
 	return (
 		<section
 			className="min-w-0"
@@ -245,18 +343,28 @@ export function SubscriptionPanel({
 						variant="ghost"
 						size={compact ? "sm" : "default"}
 						className={
-							compact
-								? "shrink-0 text-muted-foreground hover:text-foreground"
-								: "h-auto min-h-9 min-w-0 justify-start gap-2 px-0 py-1 text-left text-foreground"
+							mobile
+								? "h-auto min-h-9 min-w-0 gap-1 px-0 text-left text-xs text-muted-foreground"
+								: compact
+									? "shrink-0 text-muted-foreground hover:text-foreground"
+									: "h-auto min-h-9 min-w-0 justify-start gap-2 px-0 py-1 text-left text-foreground"
 						}
-						disabled={!sub && !needsAttention}
+						disabled={!canSubscribe && !sub && !needsAttention}
 						onClick={() => {
+							if (canSubscribe) {
+								feedback.onConfigure();
+								return;
+							}
 							console.debug("[acquisition] Subscription details opened.", {
 								workKey,
 							});
 							setActivityOpen(true);
 						}}
-						aria-label={t("acquisition.subscription.activity")}
+						aria-label={t(
+							canSubscribe
+								? "acquisition.subscription.subscribe"
+								: "acquisition.subscription.activity",
+						)}
 					>
 						{!compact && <Rss className="size-4 shrink-0" aria-hidden="true" />}
 						<span
@@ -277,7 +385,7 @@ export function SubscriptionPanel({
 									? t("acquisition.manager.details")
 									: statusLabel}
 						</span>
-						{!compact && (sub || needsAttention) && (
+						{!mobile && !compact && (sub || needsAttention) && (
 							<ChevronRight
 								className="size-4 shrink-0 text-muted-foreground"
 								aria-hidden="true"
@@ -285,8 +393,13 @@ export function SubscriptionPanel({
 						)}
 					</Button>
 				</div>
-				<div className="flex shrink-0 items-center gap-1">
-					{!sub && !pending && !failed && (
+				<div
+					className={cn(
+						"flex shrink-0 items-center gap-1",
+						mobile && "empty:hidden",
+					)}
+				>
+					{!mobile && !sub && !pending && !failed && (
 						<Button
 							variant="outline"
 							onClick={(event) => {
@@ -297,93 +410,7 @@ export function SubscriptionPanel({
 							{t("acquisition.subscription.subscribe")}
 						</Button>
 					)}
-					{sub && (
-						<RowActionsMenu
-							disabled={action.isPending || Boolean(inventory?.excludePending)}
-							trigger={
-								<DropdownMenuTrigger
-									render={
-										<Button
-											ref={actionsTrigger}
-											variant="ghost"
-											className="size-9 p-0"
-											aria-label={t("acquisition.subscription.actions")}
-											disabled={action.isPending || inventory?.excludePending}
-											aria-busy={action.isPending || inventory?.excludePending}
-										/>
-									}
-								>
-									<Ellipsis className="size-4" aria-hidden="true" />
-								</DropdownMenuTrigger>
-							}
-						>
-							{sub.management === "watching" && !inventory && (
-								<DropdownMenuItem
-									onClick={() => getClientRuntime().navigate("/subscriptions")}
-								>
-									<Settings size={16} aria-hidden="true" />
-									{t("acquisition.subscription.manageAutomatic")}
-								</DropdownMenuItem>
-							)}
-							<DropdownMenuItem
-								onClick={() => {
-									editorReturnFocus.current = actionsTrigger.current;
-									setEditor({ current: sub ?? null });
-								}}
-							>
-								<Pencil size={16} aria-hidden="true" />
-								{t(
-									sub.management === "watching"
-										? "acquisition.subscription.convertToManual"
-										: "acquisition.subscription.edit",
-								)}
-							</DropdownMenuItem>
-							<DropdownMenuItem
-								disabled={
-									!sub.enabled ||
-									(!!sub.runState && sub.runState !== "active") ||
-									cooling
-								}
-								onClick={() => action.mutate("refresh")}
-							>
-								<RefreshCw size={16} aria-hidden="true" />
-								{t("acquisition.subscription.checkNow")}
-							</DropdownMenuItem>
-							{(sub.management !== "watching" ||
-								sub.runState === "completed") && (
-								<DropdownMenuItem onClick={() => action.mutate("toggle")}>
-									{sub.enabled && sub.runState !== "completed" ? (
-										<Pause size={16} aria-hidden="true" />
-									) : (
-										<Play size={16} aria-hidden="true" />
-									)}
-									{t(
-										sub.enabled && sub.runState !== "completed"
-											? "acquisition.subscription.pause"
-											: "acquisition.subscription.resume",
-									)}
-								</DropdownMenuItem>
-							)}
-							{inventory?.onExclude && (
-								<DropdownMenuItem
-									disabled={inventory.excludePending}
-									onClick={inventory.onExclude}
-								>
-									<CircleMinus size={16} aria-hidden="true" />
-									{t("acquisition.watching.exclude")}
-								</DropdownMenuItem>
-							)}
-							{!inventory?.onExclude && (
-								<DropdownMenuItem
-									variant="destructive"
-									onClick={() => action.mutate("remove")}
-								>
-									<Trash2 size={16} aria-hidden="true" />
-									{t("acquisition.subscription.remove")}
-								</DropdownMenuItem>
-							)}
-						</RowActionsMenu>
-					)}
+					{!mobile && menu}
 					{failed && (
 						<Button
 							variant="ghost"
@@ -481,9 +508,18 @@ export function SubscriptionPanel({
 					)}
 					{sub && (
 						<div className="space-y-4">
-							<p className="font-medium" role="status">
-								{summary}
-							</p>
+							<div
+								className={
+									mobile
+										? "flex items-center justify-between gap-2"
+										: "contents"
+								}
+							>
+								<p className="font-medium" role="status">
+									{summary}
+								</p>
+								{mobile && menu}
+							</div>
 							{state.needsAttention && !sub.error && sub.runState && (
 								<p className="text-sm text-muted-foreground">
 									{watchingReason(sub.runState)}
@@ -564,7 +600,7 @@ export function SubscriptionPanel({
 									)}
 								</dd>
 							</dl>
-							{sub.management !== "watching" && (
+							{!mobile && sub.management !== "watching" && (
 								<Button variant="outline" onClick={feedback.onConfigure}>
 									{t("acquisition.subscription.edit")}
 								</Button>

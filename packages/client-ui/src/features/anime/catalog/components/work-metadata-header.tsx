@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { LocalWorkDetailResponse } from "../../../../shared/api/contracts.js";
 import { Artwork } from "../../../../shared/components/artwork.js";
+import { MobileWorkActions } from "../../../../shared/components/mobile-work-actions.js";
+import { useMediaQuery } from "../../../../shared/hooks/use-media-query.js";
 import { formatFuzzyDate } from "../../../../shared/lib/time.js";
 import { airedEpisodeCount } from "../detail-format.js";
 
@@ -9,6 +11,7 @@ export function WorkMetadataHeader({
 	data,
 	viewing,
 	action,
+
 	subscription,
 	bannerUrl,
 	airedCount,
@@ -18,6 +21,7 @@ export function WorkMetadataHeader({
 	airedCount?: number | null;
 	viewing?: ReactNode;
 	action?: ReactNode;
+
 	subscription?: ReactNode;
 	topActions?: ReactNode;
 	data: {
@@ -29,6 +33,9 @@ export function WorkMetadataHeader({
 	};
 }) {
 	const { t } = useTranslation();
+	const narrow = useMediaQuery("(width < 48rem)");
+	const mobile = Boolean(narrow && action && subscription);
+
 	const { work, metadata } = data;
 	const info = metadata.data;
 	const aired =
@@ -146,21 +153,27 @@ export function WorkMetadataHeader({
 					</div>
 				</div>
 				{(viewing || action || subscription) && (
-					<div className="work-dock">
-						{action && (
-							<div className="work-play-action flex flex-wrap items-center gap-2">
-								{action}
-							</div>
-						)}
-						{(viewing || subscription) && (
-							<div className="work-dock-status">
-								{viewing && <div className="work-dock-viewing">{viewing}</div>}
-								{subscription && (
-									<div className="work-dock-subscription">{subscription}</div>
-								)}
-							</div>
-						)}
-					</div>
+					<MobileWorkActions.Provider value={mobile}>
+						<div
+							className={mobile ? "work-dock work-dock-mobile" : "work-dock"}
+						>
+							{action && (
+								<div className="work-play-action flex flex-wrap items-center gap-2">
+									{action}
+								</div>
+							)}
+							{(viewing || subscription) && (
+								<div className="work-dock-status">
+									{viewing && (
+										<div className="work-dock-viewing">{viewing}</div>
+									)}
+									{subscription && (
+										<div className="work-dock-subscription">{subscription}</div>
+									)}
+								</div>
+							)}
+						</div>
+					</MobileWorkActions.Provider>
 				)}
 			</div>
 		</div>

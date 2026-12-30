@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useId, useState } from "react";
+import { type ReactNode, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { request } from "../../../shared/api/client.js";
 import type {
@@ -38,12 +38,17 @@ type Status = NonNullable<TrackingEntryResponse["entry"]>["status"];
 export function ViewingEditor({
 	state,
 	mediaId,
+	trigger,
+	refreshButton,
 }: {
+	refreshButton?: ReactNode;
+	trigger?: ReactNode;
 	state: ViewingState;
 	mediaId: string;
 }) {
 	const { t } = useTranslation();
 	const [open, setOpen] = useState(false);
+	const summaryId = useId();
 	const snapshot = state.snapshot;
 	const identity = {
 		accountId: snapshot?.accountId ?? null,
@@ -62,15 +67,37 @@ export function ViewingEditor({
 		<>
 			<Button
 				size="sm"
-				variant="secondary"
-				className="h-7 px-2.5 text-xs"
+				variant={trigger ? "ghost" : "secondary"}
+				aria-describedby={trigger ? summaryId : undefined}
+				aria-label={trigger ? t("trackingUpdate.edit") : undefined}
+				className={
+					trigger
+						? "h-auto min-h-9 gap-1 px-0 text-xs text-muted-foreground"
+						: "h-7 px-2.5 text-xs"
+				}
 				onClick={() => setOpen(true)}
 			>
-				{t("trackingUpdate.edit")}
+				{trigger ? (
+					<span
+						id={summaryId}
+						className="inline-flex items-center gap-1 whitespace-normal"
+					>
+						{trigger}
+					</span>
+				) : (
+					t("trackingUpdate.edit")
+				)}
 			</Button>
 			<Dialog open={open} onOpenChange={setOpen}>
 				<DialogContent>
-					<DialogTitle>{t("trackingUpdate.edit")}</DialogTitle>
+					{refreshButton ? (
+						<div className="flex items-center gap-2 pr-8">
+							<DialogTitle>{t("trackingUpdate.edit")}</DialogTitle>
+							{refreshButton}
+						</div>
+					) : (
+						<DialogTitle>{t("trackingUpdate.edit")}</DialogTitle>
+					)}
 					{failure ? (
 						<LoadFailure message={t("errors.viewingLoad")} {...failure} />
 					) : operations.isPending ? (

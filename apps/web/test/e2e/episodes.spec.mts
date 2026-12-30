@@ -423,3 +423,54 @@ test("confirms episode associations, records a natural completion and plays the 
 		.poll(async () => Number(await position(page, second).inputValue()))
 		.toBeGreaterThan(2_000);
 });
+
+test("mobile playback fills the dock and opens actions from status labels", async ({
+	page,
+	backend,
+}) => {
+	await signIn(page, "/review", backend.password);
+	await confirmEpisode(page, sampleName, "1");
+	await connectTracking(page, backend.origin);
+	await page.setViewportSize({ width: 375, height: 720 });
+	await page.reload();
+	const dock = page.locator(".work-dock");
+	const edit = dock.getByRole("button", { name: "Edit progress" });
+	await expect(edit).toBeVisible();
+	await expect(edit).not.toHaveText("Edit progress");
+	await edit.click();
+	await expect(
+		page.getByRole("dialog", { name: "Edit progress" }),
+	).toBeVisible();
+	const refresh = { name: "Refresh the tracking service list" };
+	await expect(
+		page.getByRole("dialog").getByRole("button", refresh),
+	).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(dock.getByRole("button", refresh)).toHaveCount(0);
+	await expect(dock.locator(".work-dock-status")).toHaveCSS(
+		"border-top-width",
+		"0px",
+	);
+	const play = dock.locator(".work-play-action button");
+	await expect(play).toHaveCount(1);
+	await expect(play).toHaveCSS(
+		"width",
+		await dock.evaluate((el) => getComputedStyle(el).width),
+	);
+	const subscribe = dock.getByRole("button", {
+		name: "Subscribe",
+		exact: true,
+	});
+	await expect(subscribe).toHaveText("Not subscribed");
+	await subscribe.click();
+	await expect(
+		page.getByRole("dialog", { name: "Subscribe to releases" }),
+	).toBeVisible();
+	await page.keyboard.press("Escape");
+	await page.setViewportSize({ width: 1024, height: 768 });
+	await expect(dock.getByRole("button", refresh)).toBeVisible();
+	await expect(edit).toHaveText("Edit progress");
+	await expect(
+		dock.getByRole("button", { name: "Subscribe", exact: true }),
+	).toBeVisible();
+});

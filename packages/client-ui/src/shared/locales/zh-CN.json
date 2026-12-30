@@ -1350,6 +1350,7 @@
 			"title": "订阅",
 			"fromEpisode": "从第 {{episode}} 集开始",
 			"manage": "管理",
+			"stoppedShort": "获取已停止",
 			"subscribe": "订阅",
 			"policy": "订阅策略",
 			"policyTooltip": "暂停会停止后续获取，现有下载继续。手动订阅独立于在看自动化。本地集数完整后订阅将完成并停止获取。",
