@@ -375,7 +375,7 @@
 		"libraryHint": "浏览本地动画和外部观看状态。",
 		"cached": "缓存的元数据",
 		"additionalAvailable_other": "另有 {{count}} 集可观看",
-		"setup": "选择资源目录以开始使用。",
+		"setup": "媒体库还是空的",
 		"scanFirst": "浏览动画前请先扫描资源目录。",
 		"search": "搜索标题",
 		"format": "类型",
@@ -401,7 +401,7 @@
 		"apply": "应用筛选",
 		"clear": "清除筛选",
 		"loading": "正在加载动画…",
-		"empty": "尚无关联的动画。请扫描文件以自动识别，或前往审核处理未匹配的资源。",
+		"empty": "可以直接播放文件，也可以前往审核匹配作品。",
 		"noResults": "没有符合筛选条件的动画。请清除筛选或浏览文件。",
 		"unknownFormat": "未知类型",
 		"unknownYear": "未知年份",
@@ -539,7 +539,12 @@
 		"airingAwaitingConfirmation": "待确认",
 		"airingTimeZone": "以下时间使用本地时区（{{timeZone}}）。",
 		"nextUp": "下一话",
-		"scheduleInfo": "放送与简介"
+		"scheduleInfo": "放送与简介",
+		"addFolder": "添加文件夹",
+		"localSetup": "选择本机文件夹开始扫描，或前往发现添加想看的作品。",
+		"serverSetup": "请使用服务器上的路径添加文件夹，也可以前往发现添加想看的作品。",
+		"scanning": "正在扫描文件夹…",
+		"checkFolders": "请检查目录访问权限、视频文件和服务器挂载"
 	},
 	"review": {
 		"title": "审核",

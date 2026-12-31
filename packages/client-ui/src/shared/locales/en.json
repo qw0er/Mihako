@@ -589,7 +589,7 @@
 		"cached": "Cached metadata",
 		"additionalAvailable_one": "{{count}} additional episode available",
 		"additionalAvailable_other": "{{count}} additional episodes available",
-		"setup": "Choose a resource directory to get started.",
+		"setup": "Your library is empty",
 		"scanFirst": "Scan your resource directory before browsing anime.",
 		"search": "Search titles",
 		"format": "Format",
@@ -615,7 +615,7 @@
 		"apply": "Apply filters",
 		"clear": "Clear filters",
 		"loading": "Loading anime…",
-		"empty": "No associated anime yet. Scan Files for automatic identification, or open Review to resolve unmatched resources.",
+		"empty": "Play files directly or review unmatched files.",
 		"noResults": "No anime match these filters. Clear the filters or browse Files.",
 		"unknownFormat": "Unknown format",
 		"unknownYear": "Unknown year",
@@ -757,7 +757,12 @@
 		"airingAwaitingConfirmation": "Pending",
 		"airingTimeZone": "Times shown in your local time zone ({{timeZone}}).",
 		"nextUp": "Next up",
-		"scheduleInfo": "Schedule & info"
+		"scheduleInfo": "Schedule & info",
+		"addFolder": "Add folder",
+		"localSetup": "Choose a folder to scan, or discover shows to track without files.",
+		"serverSetup": "Add a folder on the server using its filesystem path, or discover shows to track without files.",
+		"scanning": "Scanning your folders…",
+		"checkFolders": "Check folder access, video files and server mounts"
 	},
 	"review": {
 		"title": "Review",

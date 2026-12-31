@@ -1,3 +1,5 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import type { DesktopBridge } from "../../src/ipc/desktop.js";
 import { backgroundTestWindows, launchDesktop } from "./launch-desktop.mjs";
@@ -148,6 +150,42 @@ test("quits when closing the window with the tray enabled and background operati
 			desktop.waitForEvent("close"),
 			window.evaluate((nativeWindow) => nativeWindow.close()),
 		]);
+	} finally {
+		await close();
+	}
+});
+
+test("cancels then adds a folder from the empty library and scans it", async () => {
+	const folder = test.info().outputPath("Media folder");
+	await mkdir(folder, { recursive: true });
+	await writeFile(join(folder, "sample.mp4"), "fixture");
+	const { desktop, close } = await launchWindowTest(
+		test.info().outputPath("profile"),
+	);
+	try {
+		const page = await desktop.firstWindow();
+		await desktop.evaluate(({ dialog }, folder) => {
+			let first = true;
+			dialog.showOpenDialog = async () => {
+				const canceled = first;
+				first = false;
+				return { canceled, filePaths: canceled ? [] : [folder] };
+			};
+		}, folder);
+		const add = page.getByRole("button", { name: "Add folder" });
+		await add.click();
+		await expect(add).toBeEnabled();
+		await add.click();
+		await expect(
+			page.getByRole("link", { name: "sample.mp4", exact: true }),
+		).toBeVisible();
+		await page.getByRole("link", { name: "Library", exact: true }).click();
+		await expect(
+			page.getByRole("heading", {
+				name: "Play files directly or review unmatched files.",
+			}),
+		).toBeVisible();
+		await expect(add).toHaveCount(0);
 	} finally {
 		await close();
 	}

@@ -1,8 +1,13 @@
-import { trackingScopeId } from "@mihako/contracts/tracking";
-import { FolderPlus, Library, ScanLine, SearchX } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { SearchX } from "lucide-react";
+import {
+	type ReactNode,
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation, useSearchParams } from "react-router";
+import { useLocation, useSearchParams } from "react-router";
 import { getClientRuntime } from "../../../../shared/api/connection.js";
 import { EmptyState } from "../../../../shared/components/empty-state.js";
 import {
@@ -15,7 +20,7 @@ import { calculateTotalPages } from "../../../../shared/components/ui/pagination
 import { Skeleton } from "../../../../shared/components/ui/skeleton.js";
 import { clientStorageKeys } from "../../../../shared/storage-keys.js";
 import { TrackingFeedback } from "../../tracking/public.js";
-import { activeLibraryFilters, libraryFilters, librarySearch } from "../api.js";
+import { libraryFilters, librarySearch } from "../api.js";
 import { useLibraryData } from "../use-library-data.js";
 import { LibraryFiltersForm } from "./library-filters-form.js";
 import { LibraryPagination } from "./library-pagination.js";
@@ -52,10 +57,10 @@ function writeLibraryFilterSession(search: string) {
 }
 
 export function AnimeLibrary({
-	configured,
+	emptyState,
 	ready,
 }: {
-	configured: boolean;
+	emptyState: ReactNode;
 	ready: boolean;
 }) {
 	const { t } = useTranslation();
@@ -83,9 +88,7 @@ export function AnimeLibrary({
 		if (saved) setParams(saved, { replace: true });
 		else setFilterSessionReady(true);
 	}, [location.search, setParams]);
-	const canBrowse =
-		filterSessionReady &&
-		(Boolean(configured && ready) || filters.scope === "all");
+	const canBrowse = filterSessionReady && (ready || filters.scope === "all");
 	const query = useLibraryData(filters, canBrowse);
 	useEffect(() => {
 		const id = location.state?.focusWork;
@@ -98,9 +101,32 @@ export function AnimeLibrary({
 			document.getElementById(`work-${id}`)?.focus({ preventScroll: true });
 		}
 	}, [location.key, location.state, query.data]);
-	const viewingEnabled = Boolean(trackingScopeId(query.account));
-	const activeFilters = activeLibraryFilters(filters, viewingEnabled);
-	const filtered = activeFilters.length > 0;
+	const { viewingEnabled, activeFilters, filtered } = query;
+	const noResults = filtered ? (
+		<EmptyState
+			icon={<SearchX size={24} />}
+			title={t("anime.noResults")}
+			actions={
+				<Button
+					variant="outline"
+					onClick={() =>
+						setLibrarySearch(
+							librarySearch({
+								sort: "unwatched",
+								page: 1,
+								viewingStatus: "all",
+								scope: filters.scope ?? "all",
+							}),
+						)
+					}
+				>
+					{t("anime.clear")}
+				</Button>
+			}
+		/>
+	) : (
+		emptyState
+	);
 	const failure = !query.data && queryLoadFailure(query);
 	return (
 		<section
@@ -133,32 +159,14 @@ export function AnimeLibrary({
 			{query.data?.tracking && (
 				<TrackingFeedback snapshot={query.data.tracking} />
 			)}
-			{!configured && filters.scope !== "all" ? (
-				<EmptyState
-					icon={<FolderPlus size={24} />}
-					title={t("anime.setup")}
-					actions={
-						<Link to="/settings" className="underline">
-							{t("app.settings")}
-						</Link>
-					}
-				/>
-			) : !ready && filters.scope !== "all" ? (
-				<EmptyState
-					icon={<ScanLine size={24} />}
-					title={t("anime.scanFirst")}
-					actions={
-						<Link to="/directories/root" className="underline">
-							{t("app.files")}
-						</Link>
-					}
-				/>
+			{filterSessionReady && !canBrowse ? (
+				noResults
 			) : (
 				<>
 					{failure && (
 						<LoadFailure message={t("errors.animeLibraryLoad")} {...failure} />
 					)}
-					{query.isPending && !failure && (
+					{(query.isPending || query.checkingStatuses) && !failure && (
 						<div
 							role="status"
 							aria-label={t("anime.loading")}
@@ -169,48 +177,10 @@ export function AnimeLibrary({
 							))}
 						</div>
 					)}
-					{query.data && (
+					{query.data && !query.checkingStatuses && (
 						<>
 							{query.data.items.length === 0 ? (
-								<EmptyState
-									icon={
-										filtered || filters.page > 1 ? (
-											<SearchX size={24} />
-										) : (
-											<Library size={24} />
-										)
-									}
-									title={t(
-										filtered || filters.page > 1
-											? "anime.noResults"
-											: "anime.empty",
-									)}
-									actions={
-										filtered || filters.page > 1 ? (
-											<Button
-												variant="outline"
-												onClick={() =>
-													setLibrarySearch(
-														librarySearch({
-															sort: "unwatched",
-															page: 1,
-															viewingStatus: "all",
-															...(filters.scope
-																? { scope: filters.scope }
-																: {}),
-														}),
-													)
-												}
-											>
-												{t("anime.clear")}
-											</Button>
-										) : (
-											<Link to="/directories/root" className="underline">
-												{t("app.files")}
-											</Link>
-										)
-									}
-								/>
+								noResults
 							) : (
 								<LibraryResults
 									items={query.data.items}
