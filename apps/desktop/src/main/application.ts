@@ -159,6 +159,7 @@ export class DesktopApplication {
 			deviceToken: string;
 		}>,
 		stopLocalBackend: () => Promise<void>,
+		private readonly backgroundTestWindows: boolean,
 	) {
 		this.connection = new ActiveServerConnection({
 			openTokens: (origin) =>
@@ -428,8 +429,12 @@ export class DesktopApplication {
 			this.hiddenWindowMode = undefined;
 			if (mode?.maximized) window.maximize();
 			if (mode?.fullscreen) window.setFullScreen(true);
-			window.show();
-			window.focus();
+			if (this.backgroundTestWindows) {
+				window.showInactive();
+			} else {
+				window.show();
+				window.focus();
+			}
 			return;
 		}
 		if (this.openingWindow) return;
@@ -559,7 +564,16 @@ export class DesktopApplication {
 		const initialDark = nativeTheme.shouldUseDarkColors;
 		const window = new BrowserWindow({
 			...windowState.windowOptions(savedState),
-			show: !startHidden,
+			show: !startHidden && !this.backgroundTestWindows,
+			...(this.backgroundTestWindows
+				? {
+						opacity: 0,
+						focusable: false,
+						hasShadow: false,
+						// macOS reports occlusion by other windows as a hide event.
+						alwaysOnTop: process.platform === "darwin",
+					}
+				: {}),
 			backgroundColor: initialDark ? "#0e0e10" : "#f5f5f7",
 			titleBarStyle: "hidden",
 			titleBarOverlay: {
@@ -576,6 +590,7 @@ export class DesktopApplication {
 				contextIsolation: true,
 				nodeIntegration: false,
 				sandbox: true,
+				backgroundThrottling: !this.backgroundTestWindows,
 			},
 		});
 		windowState.manage(window, savedState, { applyMode: !startHidden });
@@ -636,6 +651,16 @@ export class DesktopApplication {
 			if (url.split("#", 1)[0] !== rendererUrl) event.preventDefault();
 		});
 		contents.setWindowOpenHandler(() => ({ action: "deny" }));
+		if (this.backgroundTestWindows) {
+			// Keep native visibility events without capturing the user's input.
+			window.setIgnoreMouseEvents(true);
+			if (process.platform === "darwin")
+				window.setVisibleOnAllWorkspaces(true, {
+					visibleOnFullScreen: true,
+					skipTransformProcessType: true,
+				});
+			if (!startHidden) window.showInactive();
+		}
 		try {
 			await window.loadURL(rendererUrl);
 		} catch (error) {

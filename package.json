@@ -42,7 +42,7 @@
 		"pretest:e2e:web": "npm run build --workspace @mihako/backend --workspace @mihako/web",
 		"test:e2e:web": "playwright test --config tests/e2e/playwright.config.ts",
 		"pretest:e2e:desktop": "npm run build --workspace @mihako/backend --workspace @mihako/desktop",
-		"test:e2e:desktop": "playwright test --config tests/e2e/playwright.desktop.config.ts",
+		"test:e2e:desktop": "node tests/e2e/run-desktop.mjs",
 		"build": "npm run build --workspaces --if-present",
 		"dev": "npm run dev:web",
 		"dev:website": "npm run dev --workspace @mihako/website",

@@ -4,7 +4,8 @@
 		".": {
 			"entry": [
 				"scripts/collect-title-enrichment.mjs",
-				"scripts/manual-tests/*"
+				"scripts/manual-tests/*",
+				"tests/e2e/playwright.desktop.config.ts"
 			]
 		},
 		"apps/web": { "entry": ["public/mal-callback.js"] },

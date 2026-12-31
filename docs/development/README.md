@@ -258,15 +258,18 @@ the bundled player omits the active cue. Rendering during playback is covered
 by a separate passing test.
 
 Run `npm run test:e2e:desktop` to build and launch Electron with a temporary
-profile. On Linux without a display, run
-`xvfb-run -a npm run test:e2e:desktop`. The test stops the source server after
+profile. On macOS and Windows, test windows are transparent and do not take
+focus. On Linux, the suite uses a virtual display and requires `xvfb-run` and
+`xauth`. To show test windows for debugging, run
+`MIHAKO_DESKTOP_E2E_SHOW=1 npm run test:e2e:desktop` on macOS or Linux. In
+PowerShell, set `$env:MIHAKO_DESKTOP_E2E_SHOW = "1"` before running the
+command. The offline playback test stops the source server after
 caching a video and checks playback, sidecar subtitles, and local resume across
 Electron restarts. If Electron is missing, install it with
 `npm run install:electron --workspace @mihako/desktop`.
 
 Once Chromium and Electron are available, run `npm run test:e2e` for both
-suites or `npm run test:all` to run the regular tests first. On headless Linux,
-wrap either command in `xvfb-run -a` to provide a display for Electron.
+suites or `npm run test:all` to run the regular tests first.
 
 The CI `check` job runs both suites against its existing production builds.
 Once the build succeeds, the Desktop suite can run even if Web E2E setup or

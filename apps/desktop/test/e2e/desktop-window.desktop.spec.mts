@@ -1,22 +1,9 @@
-import { join } from "node:path";
-import {
-	_electron as electron,
-	expect,
-	type Page,
-	test,
-} from "@playwright/test";
-import { repository } from "../../../../tests/e2e/fixtures.mts";
+import { expect, type Page, test } from "@playwright/test";
 import type { DesktopBridge } from "../../src/ipc/desktop.js";
+import { backgroundTestWindows, launchDesktop } from "./launch-desktop.mjs";
 
-async function launchDesktop(profile: string) {
-	const desktop = await electron.launch({
-		args: [
-			join(repository, "apps/desktop"),
-			`--user-data-dir=${profile}`,
-			"--lang=en-US",
-		],
-		env: { ...process.env, MIHAKO_DESKTOP_DEV: "0" },
-	});
+async function launchWindowTest(profile: string) {
+	const desktop = await launchDesktop(profile);
 	let closed = false;
 	desktop.once("close", () => {
 		closed = true;
@@ -44,11 +31,25 @@ function windowPreferences(page: Page) {
 }
 
 test("keeps the tray visible in background mode and can reopen or quit from it", async () => {
-	const { desktop, close } = await launchDesktop(
+	const { desktop, close } = await launchWindowTest(
 		test.info().outputPath("profile"),
 	);
 	try {
 		const page = await desktop.firstWindow();
+		const window = await desktop.browserWindow(page);
+		const expectBackgroundWindow = async () => {
+			if (!backgroundTestWindows) return;
+			expect(
+				await window.evaluate((nativeWindow) => ({
+					focused: nativeWindow.isFocused(),
+					opacity: nativeWindow.getOpacity(),
+				})),
+			).toEqual({ focused: false, opacity: 0 });
+			if (process.platform === "darwin") {
+				expect(await desktop.evaluate(({ app }) => app.isActive())).toBe(false);
+			}
+		};
+		await expectBackgroundWindow();
 		await openDesktopSettings(page);
 		const { tray, background } = windowPreferences(page);
 		if (await background.isChecked()) await background.click();
@@ -95,7 +96,6 @@ test("keeps the tray visible in background mode and can reopen or quit from it",
 			).desktop.getServerConnection();
 			return `${origin}/api/health`;
 		});
-		const window = await desktop.browserWindow(page);
 		await window.evaluate((nativeWindow) => nativeWindow.close());
 		await expect
 			.poll(() => window.evaluate((nativeWindow) => nativeWindow.isVisible()))
@@ -106,6 +106,7 @@ test("keeps the tray visible in background mode and can reopen or quit from it",
 		await expect
 			.poll(() => window.evaluate((nativeWindow) => nativeWindow.isVisible()))
 			.toBe(true);
+		await expectBackgroundWindow();
 
 		await Promise.all([
 			desktop.waitForEvent("close"),
@@ -125,7 +126,7 @@ test("keeps the tray visible in background mode and can reopen or quit from it",
 });
 
 test("quits when closing the window with the tray enabled and background operation disabled", async () => {
-	const { desktop, close } = await launchDesktop(
+	const { desktop, close } = await launchWindowTest(
 		test.info().outputPath("profile"),
 	);
 	try {

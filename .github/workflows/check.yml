@@ -87,7 +87,7 @@ jobs:
 
       - name: Run Desktop end-to-end tests
         id: desktop-e2e
-        run: xvfb-run -a npm run --ignore-scripts test:e2e:desktop
+        run: npm run --ignore-scripts test:e2e:desktop
 
       - name: Upload Playwright failure traces
         if: failure() && (steps.browser-e2e.outcome == 'failure' || steps.desktop-e2e.outcome == 'failure')

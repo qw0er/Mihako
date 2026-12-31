@@ -1,11 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import {
-	type ElectronApplication,
-	_electron as electron,
-	expect,
-	type Page,
-} from "@playwright/test";
+import { type ElectronApplication, expect, type Page } from "@playwright/test";
 import {
 	animeDetailFixture,
 	animeFixture,
@@ -22,6 +17,7 @@ import {
 	startPlayback,
 	waitForPlayer,
 } from "../../../../tests/e2e/playback-helpers.mts";
+import { backgroundTestWindows, launchDesktop } from "./launch-desktop.mjs";
 
 test.use({ media: "offline", hostWeb: false });
 
@@ -174,16 +170,7 @@ test("plays a cached video and sidecar after a restart with the server stopped",
 	const profile = join(backend.directory, "desktop");
 	await mkdir(profile);
 	await writeFile(join(profile, "server-origin"), backend.origin);
-	const launch = () =>
-		electron.launch({
-			args: [
-				join(repository, "apps/desktop"),
-				`--user-data-dir=${profile}`,
-				"--lang=en-US",
-			],
-			// Use the source build even when the caller has a desktop dev session.
-			env: { ...process.env, MIHAKO_DESKTOP_DEV: "0" },
-		});
+	const launch = () => launchDesktop(profile);
 
 	const online = await launch();
 	try {
@@ -330,7 +317,10 @@ test("plays a cached video and sidecar after a restart with the server stopped",
 		await expect(transport).toBeEnabled();
 		await sendMediaAction(window, { action: "play" });
 		await expectMediaSession(window, "playing", sampleName);
-		await nativeWindow.evaluate((window) => window.show());
+		await nativeWindow.evaluate((window, background) => {
+			if (background) window.showInactive();
+			else window.show();
+		}, backgroundTestWindows);
 		await expectDisplayBlocker(true);
 		await emitPowerEvent(offline, "lock-screen");
 		await expectMediaSession(window, "paused", sampleName);

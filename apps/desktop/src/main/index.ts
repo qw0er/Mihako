@@ -12,6 +12,11 @@ import { LocalBackend } from "./server/local-backend.js";
 import { readServerOrigin } from "./server-connection.js";
 
 const profileOverride = app.commandLine.getSwitchValue("user-data-dir");
+const backgroundTestWindows =
+	(process.platform === "darwin" || process.platform === "win32") &&
+	!app.isPackaged &&
+	!!profileOverride &&
+	process.env.MIHAKO_DESKTOP_E2E_BACKGROUND === "1";
 const profileDir = profileOverride
 	? resolve(profileOverride)
 	: join(userDataDir("mihako", false), "desktop");
@@ -68,6 +73,10 @@ function configureNvidiaVaapi() {
 }
 
 function startApplication() {
+	if (backgroundTestWindows) {
+		if (process.platform === "darwin") app.setActivationPolicy("accessory");
+		console.info("desktop.e2e_background_windows_enabled");
+	}
 	configureNvidiaVaapi();
 	registerRendererScheme();
 	let desktop: DesktopApplication | undefined;
@@ -138,6 +147,10 @@ ${logPath}`;
 			console.warn("desktop.diagnostic_log_failed", { error });
 		}
 		if (quitting) return;
+		if (backgroundTestWindows) {
+			stop();
+			return;
+		}
 		const { response } = await dialog
 			.showMessageBox({
 				type: "error",
@@ -179,6 +192,7 @@ ${logPath}`;
 			(error) => void recover(error),
 			startLocalBackend,
 			stopLocalBackend,
+			backgroundTestWindows,
 		);
 		await desktop.start(connection, { launchedAtLogin: launchedAtLogin() });
 	});
