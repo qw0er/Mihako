@@ -28,6 +28,7 @@ export async function registerAuthentication(
 		secret: string;
 		store: AuthenticationStore;
 		sources: MediaLinkSources;
+		allowDeviceHttp?: boolean;
 		localDeviceToken?: string | undefined;
 	},
 ) {
@@ -45,7 +46,15 @@ export async function registerAuthentication(
 	await registerWebSessionStore(app, options);
 	const loginLimits = await createLoginLimits(app);
 	const devices = createDeviceSessions(service, store, logger);
-	const getDevice = registerAuthorization(app, service, devices, mediaLinks);
+	const allowDeviceHttp = options.allowDeviceHttp === true;
+	if (allowDeviceHttp)
+		logger.warn(
+			{ event: "auth.device_http_enabled" },
+			"Remote device HTTP enabled. Passwords and tokens can traverse the network unencrypted.",
+		);
+	const getDevice = registerAuthorization(app, service, devices, mediaLinks, {
+		allowDeviceHttp,
+	});
 	registerDeviceRoutes(app, service, devices, getDevice, loginLimits);
 	registerWebSessionRoutes(app, service, loginLimits);
 	registerPasswordRoute(app, service, store, getDevice, loginLimits);

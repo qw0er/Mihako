@@ -26,6 +26,7 @@ class Settings:
     public_origin: str
     qbit: bool
     jackett: bool
+    allow_device_http: bool = False
     web: bool = True
     log_level: str = "info"
     log_path: str = ""
@@ -75,6 +76,8 @@ class Settings:
             f"image={self.image_tag}; bind={self.bind_address}:{self.app_port}; "
             f"origin={self.public_origin or 'automatic'}; log level={self.log_level}"
         )
+        if self.allow_device_http:
+            log("Warning: remote device HTTP enabled. Restrict access to trusted networks.")
         log(f"External proxy trust: {self.web_trusted_proxies}")
         log(f"Backend log destination: {self.log_destination}")
         if self.log_destination != "stdout":
@@ -104,6 +107,7 @@ def parse_profile(path: Path) -> str | None:
 
 # CLI option -> validated installation setting. Only user choices are persisted.
 _SAVED_OPTIONS = {
+    "allow_device_http": "allow_device_http",
     "image_tag": "image_tag", "log_level": "log_level", "log_path": "log_path",
     "log_destination": "log_destination", "bind": "bind_address",
     "port": "app_port", "public_origin": "public_origin", "qbit": "qbit",
@@ -130,6 +134,9 @@ def inherit_configuration(args, values: dict) -> None:
         types = {"str": str, "int": int, "bool": bool, "list[str]": list}
         for option, name in _SAVED_OPTIONS.items():
             if getattr(args, option) is not None:
+                continue
+            # LEGACY_COMPAT(installer-device-http): Older deployments never opted in.
+            if name == "allow_device_http" and name not in values:
                 continue
             value = values[name]
             annotation = annotations[name]

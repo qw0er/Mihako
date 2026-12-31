@@ -15,6 +15,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { DesktopBridge, ServerSignInResult } from "../../ipc/desktop.js";
 
+import { isRemoteHttp } from "../../shared/server-origin.js";
 import { connectionError } from "../server/connection-error.js";
 
 type ConnectionKind = Awaited<
@@ -126,7 +127,11 @@ export function ServerConnectionSettings({
 								/>
 							</label>
 							<p id="settings-server-address-help" className="supporting-text">
-								{t("serverConnection.addressHelp")}
+								{t(
+									isRemoteHttp(address)
+										? "serverConnection.httpWarning"
+										: "serverConnection.addressHelp",
+								)}
 							</p>
 							<PasswordField
 								id="settings-server-password"

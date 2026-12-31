@@ -20,6 +20,7 @@ import {
 } from "react-router";
 import type { ServerSignInResult } from "../../ipc/desktop.js";
 
+import { isRemoteHttp } from "../../shared/server-origin.js";
 import { connectionError } from "../server/connection-error.js";
 
 export function DesktopLoginPage({
@@ -96,7 +97,11 @@ export function DesktopLoginPage({
 					/>
 				</label>
 				<p id="server-origin-help" className="text-sm text-muted-foreground">
-					{t("serverConnection.addressHelp")}
+					{t(
+						isRemoteHttp(address)
+							? "serverConnection.httpWarning"
+							: "serverConnection.addressHelp",
+					)}
 				</p>
 				<PasswordField
 					id="login-password"

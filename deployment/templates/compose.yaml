@@ -5,6 +5,7 @@ services:
     restart: unless-stopped
     stop_grace_period: 15s
     environment:
+      MIHAKO_ALLOW_DEVICE_HTTP: ${MIHAKO_ALLOW_DEVICE_HTTP:-false}
       MIHAKO_PUBLIC_ORIGIN: ${MIHAKO_PUBLIC_ORIGIN:-}
       MIHAKO_ALLOWED_HOSTS: ${MIHAKO_ALLOWED_HOSTS:-}
       # Trust only proxies on this private container network; keep Backend unpublished.

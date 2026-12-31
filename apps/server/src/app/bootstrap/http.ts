@@ -21,7 +21,12 @@ import { registerFrontend } from "../../transport/static.js";
 export function createHttpApp(options: {
 	config: Pick<
 		DeploymentConfig,
-		"host" | "port" | "publicOrigin" | "trustedProxies" | "allowedHosts"
+		| "host"
+		| "port"
+		| "publicOrigin"
+		| "trustedProxies"
+		| "allowedHosts"
+		| "allowDeviceHttp"
 	>;
 	logger: Logger;
 	bodyLimit?: number;
@@ -162,7 +167,11 @@ export function createHttpApp(options: {
 		http.get(
 			"/api/health",
 			{ schema: { response: { 200: HealthResponseSchema } } },
-			async () => ({ status: "ok" as const }),
+			async (_request, reply) => {
+				if (options.config.allowDeviceHttp)
+					reply.header("X-Mihako-Device-HTTP", "enabled");
+				return { status: "ok" as const };
+			},
 		);
 		// A response to an asset request carrying a pre-login cookie must not
 		// clear the new cookie issued by the API during sign-in.

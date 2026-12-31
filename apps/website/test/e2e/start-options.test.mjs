@@ -215,6 +215,7 @@ test("previews local, NAS, and proxy installations and rejects invalid configura
 		/\/data\/extra\/1/,
 	);
 	const nas = await command();
+	assert.match(nas, /--allow-device-http/);
 	assert.match(nas, /--qbit-port 8081/);
 	assert.match(nas, /--jackett-port 9118/);
 	await page.locator(".copy-btn").click();
@@ -238,7 +239,10 @@ test("previews local, NAS, and proxy installations and rejects invalid configura
 	await invalid();
 	await control("port").fill("3000");
 	assert.match(await command(), /--engine podman/);
-	assert.doesNotMatch(await command(), /--media|--qbit|--jackett|--bind/);
+	assert.doesNotMatch(
+		await command(),
+		/--media|--qbit|--jackett|--bind|--allow-device-http/,
+	);
 	assert.ok(await page.locator("#web-next").isHidden());
 	if (process.getuid?.() !== 0)
 		assert.match(generate(await command(), home), /Web service: no/);

@@ -35,7 +35,8 @@ the library filters and check Review.
 
 To connect to a self-hosted server, open **Settings → Desktop → Server connection**, choose **External server**, and enter the server address and password:
 
-- Use **HTTPS** for remote servers. HTTP is supported for `localhost`, `127.0.0.1`, and `[::1]`.
+- Prefer **HTTPS**. Direct loopback HTTP works with `localhost`, `127.0.0.1` and `[::1]`. Other HTTP addresses require [server permission](deployment.md#device-access-over-http).
+- Desktop warns about unencrypted credentials. Private IPv4 and IPv6 unique-local addresses need no additional confirmation. For other addresses, including hostnames and shared VPN addresses, verify the address before accepting the warning. Desktop remembers approval for the exact origin (scheme, host and port) after a successful sign-in.
 - Enter an origin only—without a path, query string, fragment, or embedded credentials.
 - External servers use a text field for resource directories because those paths refer to the server machine.
 

@@ -11,8 +11,8 @@ development command after changing server code to rebuild the backend. Run
 
 The app starts the bundled backend by default and signs in automatically. In
 **Settings → Desktop → Server connection**, choose **External server** to enter another
-Mihako server's address and password. Use HTTPS for remote servers. HTTP is
-supported for `localhost`, `127.0.0.1`, and `[::1]`. Enter an origin without a
+Mihako server's address and password. Use HTTPS for remote servers. Direct loopback HTTP is supported by default.
+On trusted networks, [enable HTTP device access](../../docs/guide/deployment.md#device-access-over-http) on the server first. Enter an origin without a
 path, query, fragment, or credentials. The sign-in screen can also switch back to
 the local backend when an external server is unavailable.
 

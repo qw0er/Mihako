@@ -263,6 +263,9 @@ export function parseDeploymentConfig(
 	} else {
 		invalid("MIHAKO_LOG_DESTINATION must be 'stdout', 'file', or 'both'.");
 	}
+	const deviceHttp = env.MIHAKO_ALLOW_DEVICE_HTTP ?? "false";
+	if (deviceHttp !== "true" && deviceHttp !== "false")
+		invalid("MIHAKO_ALLOW_DEVICE_HTTP must be true or false.");
 	const resourceInitializers = initialRoots(env);
 	const apiUrl = serviceUrl(env, "MIHAKO_QBITTORRENT_API_URL");
 	const jikanBaseUrl = serviceUrl(env, "MIHAKO_JIKAN_BASE_URL")?.slice(0, -1);
@@ -279,6 +282,7 @@ export function parseDeploymentConfig(
 	return {
 		host,
 		port,
+		allowDeviceHttp: deviceHttp === "true",
 		...(!env.MIHAKO_PUBLIC_ORIGIN
 			? {}
 			: {

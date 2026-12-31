@@ -40,7 +40,10 @@ export function registerAuthorization(
 	service: AuthenticationService,
 	sessions: Pick<ReturnType<typeof createDeviceSessions>, "authenticate">,
 	mediaLinks: ReturnType<typeof createMediaLinks>,
-	{ localOnly = false }: { localOnly?: boolean } = {},
+	{
+		localOnly = false,
+		allowDeviceHttp = false,
+	}: { localOnly?: boolean; allowDeviceHttp?: boolean } = {},
 ) {
 	const devices = new WeakMap<FastifyRequest, DeviceSession>();
 	const anonymousRoutes = new Set(["/api/auth/session", "/api/auth/login"]);
@@ -52,9 +55,11 @@ export function registerAuthorization(
 		const route = request.routeOptions.url;
 		if (route === "/api/health") return;
 		const authorization = request.headers.authorization;
+		const deviceLogin = request.method === "POST" && route === deviceLoginPath;
 		if (localOnly) requireDeviceTransport(request, true);
-		if (!localOnly && request.method === "POST" && route === deviceLoginPath) {
+		else if (!allowDeviceHttp && (deviceLogin || authorization !== undefined))
 			requireDeviceTransport(request, false);
+		if (!localOnly && deviceLogin) {
 			if (
 				authorization !== undefined ||
 				request.cookies[sessionCookieName] !== undefined
@@ -66,7 +71,6 @@ export function registerAuthorization(
 			return;
 		}
 		if (authorization !== undefined) {
-			if (!localOnly) requireDeviceTransport(request, false);
 			const device = sessions.authenticate(authorization);
 			if (!device) {
 				reply.header("WWW-Authenticate", 'Bearer realm="Mihako"');

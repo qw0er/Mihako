@@ -117,7 +117,7 @@ export function planInstall(data: FormData, zh: boolean) {
 					"请输入服务器的私有 IPv4 地址（10.x、172.16–31.x 或 192.168.x）。",
 				),
 			};
-		args.push(`--bind ${bind}`);
+		args.push(`--bind ${bind}`, "--allow-device-http");
 	} else if (value("access") === "proxy") {
 		origin = value("origin").replace(/\/$/, "");
 		if (!origin.startsWith("https://") || !httpsOrigin(origin))

@@ -28,11 +28,14 @@ export async function createServer(
 	}: { localDeviceToken: string | undefined; cacheReady: boolean },
 ) {
 	const localOnly = localDeviceToken !== undefined;
+	const allowDeviceHttp =
+		!localOnly && system.deployment.allowDeviceHttp === true;
 	const owners: Parameters<typeof closeModules>[0] = { database };
 	try {
 		const authentication = await createAuthenticationModule({
 			logger,
 			dataDir: system.deployment.dataDir,
+			allowDeviceHttp,
 			store: database.authentication,
 			localDeviceToken,
 			sources: {
@@ -132,7 +135,7 @@ export async function createServer(
 		const app = createHttpApp({
 			configure: authentication.registerHttp,
 			config: localOnly
-				? { ...system.deployment, trustedProxies: [] }
+				? { ...system.deployment, allowDeviceHttp, trustedProxies: [] }
 				: system.deployment,
 			logger,
 			development: system.environment.development,

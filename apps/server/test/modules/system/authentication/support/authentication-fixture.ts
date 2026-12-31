@@ -25,8 +25,13 @@ export async function application(
 	logger = pino({ enabled: false }),
 	{
 		trustedProxies,
+		allowDeviceHttp = false,
 		frontendRoot,
-	}: { trustedProxies?: string[]; frontendRoot?: string } = {},
+	}: {
+		allowDeviceHttp?: boolean;
+		trustedProxies?: string[];
+		frontendRoot?: string;
+	} = {},
 ) {
 	dataDir ||= await directory();
 	const database = ApplicationDatabase.open(dataDir);
@@ -35,11 +40,13 @@ export async function application(
 		logger,
 		dataDir,
 
+		allowDeviceHttp,
 		store: database.authentication,
 		sources: { version: async () => version },
 	});
 	const app = createHttpApp({
 		config: {
+			allowDeviceHttp,
 			host: "127.0.0.1",
 			port: 3000,
 			...(secure ? { publicOrigin: "https://example.com" } : {}),

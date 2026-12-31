@@ -29,8 +29,7 @@ origin. A host proxy provides HTTPS for Web or direct API access.
 The Electron desktop app (`apps/desktop/`) runs the same shared React UI
 locally under `mihako://desktop`. By default it starts a bundled Backend
 process on loopback and signs in automatically with an in-memory device
-session; it can also connect directly to an external server over HTTPS (or
-loopback HTTP) using persisted device credentials.
+session; it can also connect directly to an external server over HTTPS or permitted HTTP using persisted device credentials.
 
 The Web service worker fetches SPA navigations from the network first and uses
 cached pages or the precached entry only when offline. It checks for a new worker
@@ -196,7 +195,7 @@ window.
   bundled Backend on `127.0.0.1` with data under the desktop profile's
   `backend/` directory (`.temp/mihako/desktop/backend/` in development) and
   authenticates via an in-memory local device session. External server mode
-  connects over HTTPS (or loopback HTTP) and stores per-origin device tokens
+  connects over HTTPS or permitted HTTP and stores per-origin device tokens
   encrypted on disk when OS secure storage is available.
 - **Offline video cache:** `main/offline-cache/` caches original video files
   and supported external subtitles into the desktop profile's `offline-cache/`
@@ -646,7 +645,7 @@ application through its persistence port.
 | --- | --- |
 | Business APIs | Single-user login with a browser session or a device bearer credential |
 | Browser sessions | Cookie authentication with CSRF on mutations |
-| Device sessions | Expiring, individually revocable tokens over HTTPS or direct loopback HTTP; only token hashes are stored |
+| Device sessions | Expiring, individually revocable tokens over HTTPS or permitted HTTP; only token hashes are stored |
 | Electron renderer | Fixed `mihako://desktop` CORS origin for the API with device credentials |
 | HTTP access | Valid domain/IP Hosts at any published port; an optional exact hostname allowlist is independent of the public URL |
 | HTTPS proxy | A configured external origin declares its scheme to Web; automatic deployments use trusted proxy headers; Backend trusts the private Web hop |
@@ -669,9 +668,12 @@ back to a cookie session. Default deployments do
 not claim DNS rebinding protection through a hostname allowlist; explicit Host
 restriction is available when required.
 
-Direct HTTP device requests require a loopback socket peer and a Host of
+By default, direct HTTP device requests require a loopback socket peer and a Host of
 `localhost`, `127.0.0.1` or `[::1]`, without proxy forwarding headers. Remote
-device requests use HTTPS, including through a trusted TLS proxy. Password
+device requests use HTTPS, including through a trusted TLS proxy. A self-hosted
+operator can opt into HTTP device authentication with
+`MIHAKO_ALLOW_DEVICE_HTTP=true`. This never relaxes the embedded backend's
+loopback requirement. Password
 changes accept either authenticated session type and revoke all sessions and
 media links.
 

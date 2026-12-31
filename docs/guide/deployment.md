@@ -24,10 +24,10 @@ to change mounts or services. Switching mounts does not move your files.
    `--media "/volume1/Anime Collection"`. Check [folder permissions](#permissions-and-selinux)
    first. Mihako sees this folder as `/data/media` inside the container.
 2. Choose how clients will connect. The default `127.0.0.1:3000` is local to
-   the NAS. For Desktop or a mobile home-screen app, use an
-   [HTTPS reverse proxy](#https-reverse-proxy). For a browser on a trusted LAN,
+   the NAS. For public access or a mobile home-screen app, use an
+   [HTTPS reverse proxy](#https-reverse-proxy). On a trusted LAN,
    you can bind to the NAS's LAN address with `--bind <NAS_LAN_IP>` during
-   installation. Restrict access to trusted devices and use HTTPS for sign-in.
+   installation. For Desktop over HTTP, also [enable device access](#device-access-over-http).
 3. Run the installation. For Docker Compose, open the deployment directory
    (`cd "$HOME/mihako"` with the example below) and run
    `docker compose logs backend` to read the initial password.
@@ -82,7 +82,7 @@ python3 scripts/install.pyz install \
 
 Pass `--no-web` to omit the Web container and publish Backend directly on the configured bind address and port. This exposes the API only (no browser UI). Use `--web` during reconfiguration to restore Web.
 
-- Remote desktop clients require HTTPS (loopback HTTP is supported). Place a TLS reverse proxy in front of Backend—or use SSH port forwarding—and set `MIHAKO_TRUSTED_PROXIES` (in `.env` for Docker, or in the Backend unit for Quadlet) to the proxy's actual source address.
+- Use HTTPS for remote desktop clients unless you explicitly [allow HTTP](#device-access-over-http) on a trusted network. Place a TLS reverse proxy in front of Backend—or use SSH port forwarding—and set `MIHAKO_TRUSTED_PROXIES` (in `.env` for Docker, or in the Backend unit for Quadlet) to the proxy's actual source address.
 - Configure the proxy to preserve `Host` and set `X-Forwarded-Proto` from the client connection.
 - When Web is disabled, omit `web` and `mihako-web.service` from management commands.
 
@@ -141,6 +141,7 @@ Uses the `testing` tag, `mihako-test` namespace, app port `3001`, qBittorrent po
 | `--selinux-relabel` / `--no-selinux-relabel` | Override automatic `:z` labeling |
 | `--bind IPV4` | Application bind address (default: `127.0.0.1`) |
 | `--port PORT` | Application host port (default: `3000`) |
+| `--allow-device-http` / `--no-allow-device-http` | Enable or disable [remote HTTP device authentication](#device-access-over-http). Off by default. |
 | `--public-origin ORIGIN` | Optional fixed HTTPS browser origin |
 | `--qbit` / `--jackett` | Include bundled qBittorrent or Jackett (`--no-qbit` / `--no-jackett` disables them) |
 | `--qbit-port PORT` | qBittorrent WebUI port (default: `8080`) |
@@ -256,6 +257,30 @@ Completed downloads use `/data/media` and incomplete files use `/data/incomplete
 ## Network and reverse proxy
 
 Domains, IPs, and custom ports work without registering an access address.
+
+### Device access over HTTP
+
+For an isolated LAN, choose **Local network** in the website installer or
+add `--bind 192.168.1.10 --allow-device-http` to the install command.
+Replace the example IP with the server's LAN address. Connect Desktop to
+`http://192.168.1.10:3000` using your chosen port.
+
+For an existing installer deployment, use the updated installer and Backend.
+Run `python3 scripts/install.pyz reconfigure "$HOME/mihako" --allow-device-http`
+from a checkout. To disable it again, use `--no-allow-device-http`.
+For manual deployments set `MIHAKO_ALLOW_DEVICE_HTTP=true` on Backend
+and recreate the container. Binding an address alone does not opt in.
+
+**This setting affects every client that can reach Backend.** HTTP exposes
+passwords and bearer tokens to anyone who can observe the connection.
+Restrict access to trusted devices. Keep the setting off for public deployments
+and use [HTTPS](#https-reverse-proxy). A private or VPN address does not
+guarantee encryption. The setting does not change Web login, PWA installation
+requirements or the built-in desktop server.
+
+If Desktop reports that HTTP device login is unavailable, check the server
+version and setting. The response from `/api/health` must include
+`X-Mihako-Device-HTTP: enabled`. Check any proxy in front of the server too.
 
 ### HTTPS reverse proxy
 

@@ -14,6 +14,7 @@ function fixture() {
 	};
 	const detach = vi.fn();
 	const options = {
+		confirmHttp: vi.fn(async () => false),
 		openTokens: vi.fn(async () => store),
 		attachCredentials: vi.fn(() => detach),
 		checkConnection: vi.fn(async () => "ok" as const),
@@ -97,4 +98,34 @@ test("disposal during sign-in prevents persistence and listener replacement", as
 	expect(store.set).not.toHaveBeenCalled();
 	expect(options.attachCredentials).toHaveBeenCalledOnce();
 	expect(detach).toHaveBeenCalledOnce();
+});
+
+test.each([
+	"http://192.168.1.1",
+	"http://10.2.3.4",
+	"http://172.31.0.1",
+	"http://[fd00::1]",
+	"http://localhost:3000",
+])("allows %s without an extra confirmation", async (origin) => {
+	const { owner, options } = fixture();
+	await owner.initialize(local);
+	expect((await owner.signIn(origin, "password")).status).toBe("ok");
+	expect(options.confirmHttp).not.toHaveBeenCalled();
+});
+
+test.each([
+	"http://nas.local",
+	"http://100.64.0.2",
+	"http://203.0.113.1",
+	"http://172.32.0.1",
+	"http://192.168.0.1.example.com",
+])("requires confirmation before contacting %s", async (origin) => {
+	const { owner, options } = fixture();
+	await owner.initialize(local);
+	expect((await owner.signIn(origin, "password")).status).toBe("httpDeclined");
+	expect(options.checkConnection).not.toHaveBeenCalled();
+	expect(options.signIn).not.toHaveBeenCalled();
+	expect(options.openTokens).not.toHaveBeenCalled();
+	options.confirmHttp.mockResolvedValueOnce(true);
+	expect((await owner.signIn(origin, "password")).status).toBe("ok");
 });

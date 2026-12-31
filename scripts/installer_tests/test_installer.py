@@ -412,6 +412,7 @@ class RenderTests(unittest.TestCase):
             stack="mihako-test",
             test_mode=True,
             qbit=True,
+            allow_device_http=True,
             public_origin="https://mihako-demo.example.org",
             image_tag="testing",
         )
@@ -421,6 +422,7 @@ class RenderTests(unittest.TestCase):
         rendered = render_quadlet("mihako-backend.container", backend, settings)
         self.assertIn("Image=ghcr.io/qw0er/mihako-backend:testing", rendered)
         self.assertIn("Environment=MIHAKO_PUBLIC_ORIGIN=https://mihako-demo.example.org", rendered)
+        self.assertIn("Environment=MIHAKO_ALLOW_DEVICE_HTTP=true", rendered)
         self.assertIn("Volume=mihako-test-qbittorrent-connection.volume:/run/mihako-qbittorrent:ro", rendered)
         self.assertIn("MIHAKO_BUNDLED_QBITTORRENT_CONNECTION_FILE=/run/mihako-qbittorrent/connection.json", rendered)
         self.assertIn("Network=mihako-test.network", rendered)
@@ -479,7 +481,7 @@ class InstallerTests(unittest.TestCase):
         port = self.health_server()
         generated = self.generate(
             fixture, "--engine", "docker", "--deploy-dir", str(fixture.target),
-            "--image-tag", "v1.4.1", "--port", str(port), "--bind", "0.0.0.0",
+            "--allow-device-http", "--image-tag", "v1.4.1", "--port", str(port), "--bind", "0.0.0.0",
             "--public-origin", "https://anime.example.com", "--log-level", "warn",
             "--log-path", str(log_dir / "backend.log"),
             "--log-destination", "both",
@@ -491,16 +493,19 @@ class InstallerTests(unittest.TestCase):
         result = fixture.run(["reconfigure", str(fixture.target)])
         self.assertEqual(result.returncode, 0, result.stderr)
         after = json.loads((fixture.target / "deployment.json").read_text())["settings"]
+        self.assertTrue(before["allow_device_http"])
+        self.assertIn("MIHAKO_ALLOW_DEVICE_HTTP='true'", (fixture.target / ".env").read_text())
         self.assertEqual(after, before)
         compose = (fixture.target / "compose.yaml").read_text()
         self.assertIn(f'{log_dir}:/var/log/mihako:rw', compose)
         self.assertIn('/var/log/mihako/backend.log', compose)
         reset = fixture.run([
             "reconfigure", str(fixture.target), "--managed-media", "--clear-extra-media",
-            "--no-qbit", "--no-jackett", "--public-origin", "", "--image-tag", "latest",
+            "--no-allow-device-http", "--no-qbit", "--no-jackett", "--public-origin", "", "--image-tag", "latest",
         ])
         self.assertEqual(reset.returncode, 0, reset.stderr)
         settings = json.loads((fixture.target / "deployment.json").read_text())["settings"]
+        self.assertFalse(settings["allow_device_http"])
         self.assertEqual(settings["media_path"], "")
         self.assertEqual(settings["extra_paths"], [])
         self.assertFalse(settings["qbit"])

@@ -26,6 +26,8 @@ export type ServerSignInResult =
 	| {
 			status:
 				| "invalidAddress"
+				| "httpDeclined"
+				| "httpDisabled"
 				| "invalidResponse"
 				| "slowResponse"
 				| "unreachable"

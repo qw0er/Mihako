@@ -34,6 +34,7 @@ templates for container wiring.
 | Variable | Backend default | Purpose |
 | --- | --- | --- |
 | `MIHAKO_HOST` / `MIHAKO_PORT` | `127.0.0.1` / `3000` | Listener; image uses `0.0.0.0` |
+| `MIHAKO_ALLOW_DEVICE_HTTP` | `false` | Allow [unencrypted device authentication](deployment.md#device-access-over-http) on a trusted network. Applies to every reachable client. |
 | `MIHAKO_PUBLIC_ORIGIN` | Unset | Optional fixed external HTTP(S) address; standard HTTPS proxy mode; passed to both Web and Backend |
 | `MIHAKO_ALLOWED_HOSTS` | Unset | Optional Backend exact hostname/IP allowlist, comma-separated, without ports or wildcards; blank accepts any valid Host |
 | `MIHAKO_WEB_TRUSTED_PROXIES` | `127.0.0.1/32 ::1/128` | Advanced automatic/multi-origin HTTPS or original client IP: Web external proxy IPs/CIDRs, space-separated; use the source address seen by Web |

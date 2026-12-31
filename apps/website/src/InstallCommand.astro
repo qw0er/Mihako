@@ -61,8 +61,8 @@ const portLabels = {
 			>
 			<a class="text-link" href={`${deployment}#share-a-nas-library`}
 				>{t(
-					"Use HTTP only on a trusted network →",
-					"仅在可信网络中使用 HTTP →",
+					"Enables unencrypted device login. Restrict access to trusted networks →",
+					"将允许设备通过明文 HTTP 登录，请限制在可信网络内使用 →",
 				)}</a
 			>
 		</div>
@@ -217,10 +217,7 @@ const portLabels = {
 		<span id="web-next">{t("Sign in at", "登录地址")}</span
 		><span id="api-next" hidden
 			><a class="text-link" href={`${deployment}#backend-only-mode---no-web`}
-				>{t(
-					"Connect a client (remote Desktop requires HTTPS)",
-					"连接客户端（桌面端远程连接需要 HTTPS）",
-				)}</a
+				>{t("Connect a client", "连接客户端")}</a
 			></span
 		> <code id="address">{initial.address}</code>
 	</p>

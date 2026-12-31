@@ -39,6 +39,7 @@ test("starts with defaults without application environment variables", () => {
 		false,
 	);
 	expect(parseDeploymentConfig({})).toEqual({
+		allowDeviceHttp: false,
 		host: "127.0.0.1",
 		port: 3000,
 		allowedHosts: [],
@@ -427,4 +428,13 @@ test("accepts a self-hosted Jikan v4 endpoint without embedded credentials", () 
 			MIHAKO_JIKAN_BASE_URL: "https://name:secret@example.org/",
 		}),
 	).toThrow("MIHAKO_JIKAN_BASE_URL");
+});
+
+test("requires an explicit remote device HTTP opt-in", () => {
+	expect(
+		parseDeploymentConfig({ MIHAKO_ALLOW_DEVICE_HTTP: "true" }).allowDeviceHttp,
+	).toBe(true);
+	expect(() =>
+		parseDeploymentConfig({ MIHAKO_ALLOW_DEVICE_HTTP: "yes" }),
+	).toThrow("MIHAKO_ALLOW_DEVICE_HTTP");
 });

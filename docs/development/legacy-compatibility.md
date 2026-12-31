@@ -22,8 +22,9 @@ This document tracks backwards-compatibility shims, one-off migrations, and pers
 
 ## Transitional compatibility shims
 
-There are no active transitional shims. Register future exceptions here with
-their ID, area, locations, supported behavior and removal condition.
+| ID | Area and location | Behavior | Removal condition |
+| --- | --- | --- | --- |
+| installer-device-http | Installer, `scripts/installer/mihako_install/config.py` | Missing remote HTTP consent in older installation settings defaults to disabled. | Remove when pre-option installation profiles are no longer supported. |
 
 ## Durable baseline
 

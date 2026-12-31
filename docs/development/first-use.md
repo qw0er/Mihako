@@ -124,7 +124,7 @@ to an existing server. Reuse existing settings and allow reopening the choices
 after dismissal. Explain when a choice applies to a shared server.
 
 **Acceptance.** Skip setup and browse Discover. Connect to an existing server
-without adding a local folder. Explain remote HTTPS and loopback HTTP before
+without adding a local folder. Explain HTTPS, loopback HTTP and opt-in LAN HTTP before
 submission, and preserve the option to return to the local server after failure.
 
 ### Explain metadata, tracking and subscriptions at the decision point

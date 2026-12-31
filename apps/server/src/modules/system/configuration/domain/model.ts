@@ -6,6 +6,7 @@ export interface DeploymentConfig extends StorageLayout {
 	host: string;
 	port: number;
 	publicOrigin?: string;
+	allowDeviceHttp?: boolean;
 	allowedHosts?: readonly string[];
 	trustedProxies?: readonly string[];
 	initialResourceRoots?: string[];

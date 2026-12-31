@@ -1,5 +1,5 @@
 import type { ServerSignInResult } from "../../ipc/desktop.js";
-import { parseServerOrigin } from "./address.js";
+import { needsHttpConfirmation, parseServerOrigin } from "./address.js";
 import { isDeviceToken } from "./device-token.js";
 
 type DeviceTokenStore = {
@@ -33,6 +33,7 @@ function logLocalShutdownFailure(error: unknown) {
 }
 
 interface ConnectionOptions {
+	confirmHttp(origin: string): Promise<boolean>;
 	openTokens(origin: string): Promise<DeviceTokenStore>;
 	attachCredentials(
 		origin: string,
@@ -40,7 +41,9 @@ interface ConnectionOptions {
 	): () => void;
 	checkConnection(
 		origin: string,
-	): Promise<"ok" | "invalidResponse" | "slowResponse" | "unreachable">;
+	): Promise<
+		"ok" | "httpDisabled" | "invalidResponse" | "slowResponse" | "unreachable"
+	>;
 	signIn(
 		origin: string,
 		password: unknown,
@@ -115,6 +118,12 @@ export class ActiveServerConnection {
 			return { status: "rejected", httpStatus: 403 };
 		this.switching = true;
 		try {
+			if (
+				needsHttpConfirmation(origin) &&
+				!(await this.options.confirmHttp(origin))
+			)
+				return { status: "httpDeclined" };
+			if (this.disposed) return { status: "busy" };
 			const health = await this.options.checkConnection(origin);
 			if (this.disposed) return { status: "busy" };
 			if (health !== "ok") return { status: health };

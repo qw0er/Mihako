@@ -316,6 +316,7 @@ class Installer:
             bind_address=bind_address,
             app_port=app_port,
             public_origin=public_origin,
+            allow_device_http=bool(args.allow_device_http),
             qbit=qbit,
             jackett=jackett,
             web=args.web if args.web is not None else True,

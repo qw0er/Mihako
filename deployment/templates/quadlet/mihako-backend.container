@@ -10,6 +10,7 @@ Network=mihako.network
 NetworkAlias=backend
 UserNS=keep-id:uid=1000,gid=1000
 # Optional fixed external address; it does not restrict hostnames.
+Environment=MIHAKO_ALLOW_DEVICE_HTTP=false
 Environment=MIHAKO_PUBLIC_ORIGIN=
 # Optional comma-separated exact hostnames/IPs, without ports.
 Environment=MIHAKO_ALLOWED_HOSTS=

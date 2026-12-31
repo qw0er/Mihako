@@ -373,3 +373,36 @@ test("a device can change the password and revoke existing credentials without a
 	}
 	await signIn(app, "replacement password", "Local desktop", headers);
 });
+
+test.each([false, true])(
+	"remote HTTP device auth follows deployment opt-in %s",
+	async (allowDeviceHttp) => {
+		const { app, password } = await application("", false, undefined, {
+			allowDeviceHttp,
+		});
+		const remote = {
+			headers: { host: "192.168.0.2:3000" },
+			remoteAddress: "192.168.0.3",
+		};
+		const health = await app.inject({ ...remote, url: "/api/health" });
+		expect(health.headers["x-mihako-device-http"]).toBe(
+			allowDeviceHttp ? "enabled" : undefined,
+		);
+		const login = await app.inject({
+			...remote,
+			method: "POST",
+			url: endpoint,
+			payload: { name: "Desktop", password },
+		});
+		expect(login.statusCode).toBe(allowDeviceHttp ? 201 : 403);
+		const token = allowDeviceHttp
+			? login.json().token
+			: (await signIn(app, password, "HTTPS")).token;
+		const current = await app.inject({
+			...remote,
+			url: `${endpoint}/current`,
+			headers: { ...remote.headers, authorization: `Bearer ${token}` },
+		});
+		expect(current.statusCode).toBe(allowDeviceHttp ? 200 : 403);
+	},
+);

@@ -39,7 +39,11 @@ registration and browser build configuration.
 ## Device session API
 
 Use a native HTTP transport with HTTPS for remote requests. Local clients can
-connect directly using HTTP at `127.0.0.1`, `localhost` or `[::1]`. Send only
+connect directly using HTTP at `127.0.0.1`, `localhost` or `[::1]`.
+Remote HTTP is an [explicit deployment opt-in](../guide/deployment.md#device-access-over-http).
+Before transmitting a password over remote HTTP, Desktop checks for
+`X-Mihako-Device-HTTP: enabled` on `GET /api/health`. This signals configuration
+only and cannot authenticate a server over an unencrypted connection. Send only
 the device credential on authenticated requests. Web uses its same-origin
 proxy for cookie login and CSRF.
 The server applies the same login limits across both entry points.
@@ -86,7 +90,7 @@ the shared interface in Electron and connect it to a server.
 The desktop client uses Electron with the shared React UI and player, including
 track and subtitle selection, resume and progress reporting. It starts a bundled
 backend by default and can instead connect to a separately running server over
-HTTPS or loopback HTTP. The [desktop guide](../../apps/desktop/README.md) covers
+HTTPS, direct loopback HTTP or explicitly enabled remote HTTP. The [desktop guide](../../apps/desktop/README.md) covers
 platform integration and packaging. The Linux Electron suite covers playback,
 offline cache and window workflows. See [C07](../implemented-requirements.md#desktop-application-and-web-fullscreen-c07-c16)
 for the delivered desktop scope.

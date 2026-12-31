@@ -55,6 +55,7 @@ import {
 import { openDeviceTokenStore } from "./server/device-tokens.js";
 import {
 	checkServerConnection,
+	confirmHttp,
 	writeServerOrigin,
 } from "./server-connection.js";
 import { WindowStateStore } from "./window-state.js";
@@ -171,6 +172,8 @@ export class DesktopApplication {
 					authorization,
 					this.windows,
 				),
+			confirmHttp: (origin) =>
+				confirmHttp(app.getPath("userData"), origin, this.desktopLanguage),
 			checkConnection: checkServerConnection,
 			signIn: signInDevice,
 			writeOrigin: (origin) =>

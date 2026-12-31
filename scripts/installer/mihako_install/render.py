@@ -15,6 +15,7 @@ def render_env(settings: Settings) -> str:
         ("MIHAKO_LOG_LEVEL", settings.log_level),
         ("MIHAKO_BIND_ADDRESS", settings.bind_address),
         ("MIHAKO_PORT", str(settings.app_port)),
+        ("MIHAKO_ALLOW_DEVICE_HTTP", str(settings.allow_device_http).lower()),
         ("MIHAKO_PUBLIC_ORIGIN", settings.public_origin),
         ("MIHAKO_MEDIA_PATH", settings.media_path),
         ("COMPOSE_PROJECT_NAME", settings.stack),
@@ -216,6 +217,8 @@ def _translate_unit_line(name: str, line: str, settings: Settings) -> str:
         and line.startswith("Environment=MIHAKO_INITIAL_RESOURCE_ROOTS=")
     ):
         return f"Environment=MIHAKO_INITIAL_RESOURCE_ROOTS={settings.initial_roots}"
+    if line.startswith("Environment=MIHAKO_ALLOW_DEVICE_HTTP="):
+        return f"Environment=MIHAKO_ALLOW_DEVICE_HTTP={str(settings.allow_device_http).lower()}"
     if line.startswith("Environment=MIHAKO_PUBLIC_ORIGIN="):
         return f"Environment=MIHAKO_PUBLIC_ORIGIN={settings.public_origin}"
     if (

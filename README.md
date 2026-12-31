@@ -155,7 +155,7 @@ and lets you review uncertain matches. For Docker, configure
 <summary>Can the desktop app connect to a self-hosted server?</summary>
 
 Yes. Open **Settings → Desktop → Server connection**, choose **External server**,
-and enter the server address and password. Remote connections require HTTPS.
+and enter the server address and password. Use HTTPS outside trusted networks. [LAN device access](docs/guide/deployment.md#device-access-over-http) requires explicit server opt-in.
 The desktop app and browser then share the same library and playback history.
 
 </details>

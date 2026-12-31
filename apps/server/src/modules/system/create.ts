@@ -72,6 +72,7 @@ export async function createAuthenticationModule(options: {
 	dataDir: string;
 	store: AuthenticationStore;
 	sources: MediaLinkSources;
+	allowDeviceHttp?: boolean;
 	localDeviceToken?: string | undefined;
 }) {
 	const logger = options.logger.child({ module: "system.authentication" });

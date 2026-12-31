@@ -85,6 +85,11 @@ def _add_settings_options(parser: argparse.ArgumentParser) -> None:
         help="optional fixed browser origin for HTTPS, for example https://anime.example.com",
     )
 
+    networking.add_argument(
+        "--allow-device-http", action=argparse.BooleanOptionalAction, default=None,
+        help="allow unencrypted remote device credentials on trusted networks only",
+    )
+
     storage = parser.add_argument_group("storage")
     storage.add_argument(
         "--media",

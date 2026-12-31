@@ -11,6 +11,7 @@ test("starts the desktop API on a dynamic loopback port and releases it on close
 	const cacheDir = join(directory, "cache");
 	vi.stubEnv("MIHAKO_HOST", "0.0.0.0");
 	vi.stubEnv("MIHAKO_PORT", "1");
+	vi.stubEnv("MIHAKO_ALLOW_DEVICE_HTTP", "true");
 	vi.stubEnv("MIHAKO_FRONTEND_DIR", join(dataDir, "missing-frontend"));
 	const stdout = vi.spyOn(process.stdout, "write");
 	try {
@@ -20,6 +21,7 @@ test("starts the desktop API on a dynamic loopback port and releases it on close
 			expect(address.hostname).toBe("127.0.0.1");
 			expect(Number(address.port)).toBeGreaterThan(1);
 			const health = await fetch(new URL("/api/health", address));
+			expect(health.headers.has("x-mihako-device-http")).toBe(false);
 			expect(await health.json()).toEqual({ status: "ok" });
 			const protectedRoute = await fetch(new URL("/api/settings", address));
 			expect(protectedRoute.status).toBe(401);

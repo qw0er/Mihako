@@ -24,6 +24,7 @@ export const test = base.extend<{
 	media: MediaFixture;
 	configured: boolean;
 	hostWeb: boolean;
+	allowDeviceHttp: boolean;
 	backend: {
 		origin: string;
 		password: string;
@@ -36,7 +37,12 @@ export const test = base.extend<{
 	media: ["single", { option: true }],
 	configured: [true, { option: true }],
 	hostWeb: [true, { option: true }],
-	backend: async ({ media, configured, hostWeb }, use, testInfo) => {
+	allowDeviceHttp: [false, { option: true }],
+	backend: async (
+		{ media, configured, hostWeb, allowDeviceHttp },
+		use,
+		testInfo,
+	) => {
 		const directory = await mkdtemp(join(tmpdir(), "mihako-e2e-"));
 		const mediaDirectory = join(directory, "media");
 		const logPath = join(directory, "backend.log");
@@ -47,6 +53,7 @@ export const test = base.extend<{
 			MIHAKO_DATA_DIR: join(directory, "data"),
 			MIHAKO_CACHE_DIR: join(directory, "cache"),
 			MIHAKO_HOST: "127.0.0.1",
+			MIHAKO_ALLOW_DEVICE_HTTP: String(allowDeviceHttp),
 			MIHAKO_LOG_DESTINATION: "file",
 			MIHAKO_LOG_LEVEL: "debug",
 			MIHAKO_LOG_PATH: logPath,
