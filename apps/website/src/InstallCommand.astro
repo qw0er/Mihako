@@ -1,0 +1,451 @@
+---
+import { defaultDirectory, planInstall, ports } from "./data/install";
+import { getDocHref } from "./data/site";
+
+interface Props {
+	lang: "en" | "zh-CN";
+}
+const { lang } = Astro.props;
+const zh = lang === "zh-CN";
+const t = (en: string, cn: string) => (zh ? cn : en);
+const initial = planInstall(new FormData(), zh);
+if (!initial.command) throw new Error("Invalid installer defaults");
+const base = import.meta.env.BASE_URL;
+const deployment = getDocHref(base, "deployment");
+const portLabels = {
+	port: t("Mihako port", "服务端口"),
+	"qbit-port": "qBittorrent WebUI",
+	"peer-port": t("Peer port", "BT 连接端口"),
+	"jackett-port": "Jackett WebUI",
+};
+---
+
+<p>
+	{t(
+		"For new installations with Python 3.9+ and Docker Compose v2 or rootless Podman.",
+		"全新安装需要 Python 3.9+，以及 Docker Compose v2 或无根 Podman。",
+	)}
+	<a class="text-link" href={`${deployment}#managing-installer-deployments`}
+		>{t("Change an existing installation →", "修改已有部署 →")}</a
+	>
+</p>
+<form id="installer" hidden autocomplete="off">
+	<fieldset>
+		<legend>{t("Access", "访问方式")}</legend>
+		<div class="choices">
+			<label
+				><input type="radio" name="access" value="local" checked>{t(
+					"This computer only",
+					"仅本机",
+				)}</label
+			>
+			<label
+				><input type="radio" name="access" value="lan">{t(
+					"Local network",
+					"局域网",
+				)}</label
+			>
+			<label
+				><input type="radio" name="access" value="proxy">{t(
+					"HTTPS reverse proxy",
+					"HTTPS 反向代理",
+				)}</label
+			>
+		</div>
+		<div data-show="lan">
+			<label
+				>{t("Server LAN address", "服务器局域网 IP")}<input
+					name="bind"
+					placeholder="192.168.1.10"
+				></label
+			>
+			<a class="text-link" href={`${deployment}#share-a-nas-library`}
+				>{t(
+					"Use HTTP only on a trusted network →",
+					"仅在可信网络中使用 HTTP →",
+				)}</a
+			>
+		</div>
+		<div data-show="proxy">
+			<label
+				>{t("Public address", "对外访问地址")}<input
+					name="origin"
+					placeholder="https://anime.example.com"
+				></label
+			>
+			<a class="text-link" href={`${deployment}#https-reverse-proxy`}
+				>{t(
+					"Configure HTTPS separately on the same host →",
+					"还需在同一主机上配置 HTTPS 代理 →",
+				)}</a
+			>
+		</div>
+	</fieldset>
+	<fieldset>
+		<legend>{t("Media storage", "媒体目录")}</legend>
+		<div class="choices">
+			<label
+				><input type="radio" name="storage" value="managed" checked>{t(
+					"Managed volume",
+					"托管媒体卷",
+				)}</label
+			>
+			<label
+				><input type="radio" name="storage" value="host">{t(
+					"Existing folders",
+					"已有文件夹",
+				)}</label
+			>
+		</div>
+		<div data-show="host">
+			<div id="folders">
+				<label
+					>{t("Primary folder on the server", "服务器主媒体目录")}<input
+						name="media"
+						placeholder="/volume1/anime"
+					></label
+				>
+			</div>
+			<template id="extra-folder"
+				><div class="extra">
+					<label
+						>{t("Additional folder", "附加目录")}<input
+							name="media"
+							placeholder="/srv/anime"
+						></label
+					><button type="button" data-remove>{t("Remove", "移除")}</button>
+				</div></template
+			>
+			<button type="button" id="add-folder">
+				+ {t("Add folder", "添加目录")}
+			</button>
+		</div>
+	</fieldset>
+	<fieldset>
+		<legend>{t("Optional services", "可选服务")}</legend>
+		<div class="choices">
+			<label
+				><input type="checkbox" name="qbit">{t(
+					"qBittorrent for downloads",
+					"qBittorrent 下载",
+				)}</label
+			>
+			<label
+				><input type="checkbox" name="jackett">{t(
+					"Jackett for site searches",
+					"Jackett 站点搜索",
+				)}</label
+			>
+		</div>
+	</fieldset>
+	<details>
+		<summary>{t("Advanced settings", "高级设置")}</summary>
+		<div class="fields">
+			<label
+				>{t("Deployment method", "部署方式")}<select name="engine">
+					<option value="docker">Docker Compose</option>
+					<option value="podman">Podman Quadlet</option>
+				</select></label
+			>
+			<label
+				>{t("New installation directory", "新安装目录")}<input
+					name="directory"
+					value={defaultDirectory}
+				></label
+			>
+			{Object.entries(ports).map(([key, number]) => (
+				<label
+					data-show={
+						key === "port"
+							? undefined
+							: key === "jackett-port"
+								? "jackett"
+								: "qbit"
+					}
+				>
+					{portLabels[key as keyof typeof portLabels]}
+					<input name={key} value={number} inputmode="numeric" />
+				</label>
+			))}
+		</div>
+		<label
+			><input type="checkbox" name="api">{t(
+				"Backend only (no Web interface)",
+				"仅部署后端（无网页端）",
+			)}</label
+		>
+	</details>
+</form>
+<p id="install-error" role="alert" hidden></p>
+<div id="install-plan">
+	<div class="code-box">
+		<div class="code-header">
+			<span>{t("Installation command", "安装命令")}</span>
+			<button
+				hidden
+				type="button"
+				class="copy-btn"
+				data-copy-command={initial.command}
+				data-label-default={t("Copy", "复制")}
+				data-label-copied={t("Copied", "已复制")}
+				data-label-manual={t("Select and copy below", "请手动选中下方命令复制")}
+			>
+				{t("Copy", "复制")}
+			</button>
+		</div>
+		<pre><code id="install-command">{initial.command}</code></pre>
+	</div>
+	<p>
+		<span id="services">Web + Backend</span> ·
+		<code id="listener">{initial.listener}</code>
+	</p>
+	<div id="mappings"></div>
+	<p id="peer-note" hidden>
+		{t(
+			"qBittorrent peer port on all interfaces (TCP/UDP)",
+			"qBittorrent 在所有网络接口开放的 BT 端口（TCP/UDP）",
+		)} <code id="peer-number"></code>
+	</p>
+	<p>
+		{t(
+			"Read the initial password after installation",
+			"安装完成后查看初始密码",
+		)}
+	</p>
+	<code id="logs">{initial.logs}</code>
+	<p>
+		<span id="web-next">{t("Sign in at", "登录地址")}</span
+		><span id="api-next" hidden
+			><a class="text-link" href={`${deployment}#backend-only-mode---no-web`}
+				>{t(
+					"Connect a client (remote Desktop requires HTTPS)",
+					"连接客户端（桌面端远程连接需要 HTTPS）",
+				)}</a
+			></span
+		> <code id="address">{initial.address}</code>
+	</p>
+	<a
+		hidden
+		id="service-guide"
+		class="text-link"
+		href={`${getDocHref(base, "watching-automation")}#connect-a-downloader`}
+		>{t(
+			"Check services and validate the download destination →",
+			"检查下载服务并验证下载目录 →",
+		)}</a
+	>
+</div>
+<script>
+import { planInstall } from "./data/install";
+
+function required<T extends HTMLElement = HTMLElement>(
+	selector: string,
+	root: ParentNode = document,
+): T {
+	const element = root.querySelector<T>(selector);
+	if (!element) throw new Error(`Missing installer element: ${selector}`);
+	return element;
+}
+const form = required<HTMLFormElement>("#installer");
+const copy = required<HTMLButtonElement>("[data-copy-command]");
+const folders = required("#folders");
+const add = required<HTMLButtonElement>("#add-folder");
+function update() {
+	const data = new FormData(form);
+	const result = planInstall(data, document.documentElement.lang === "zh-CN");
+	for (const field of form.querySelectorAll<HTMLElement>("[data-show]")) {
+		const key = field.dataset.show ?? "";
+		field.hidden = !(
+			data.has(key) ||
+			data.get("access") === key ||
+			data.get("storage") === key
+		);
+	}
+	add.disabled = data.getAll("media").length >= 64;
+	const error = required("#install-error");
+	error.hidden = !result.error;
+	error.textContent = result.error ?? "";
+	required("#install-plan").hidden = !result.command;
+	copy.dataset.copyCommand = result.command ?? "";
+	copy.textContent = copy.dataset.labelDefault ?? "Copy";
+	delete copy.dataset.copied;
+	required("#install-command").textContent = result.command ?? "";
+	if (!result.command) return;
+	required("#peer-number").textContent = String(result.peerPort);
+	required("#peer-note").hidden = !data.has("qbit");
+	required("#listener").textContent = result.listener;
+	required("#address").textContent = result.address;
+	required("#logs").textContent = result.logs;
+	required("#web-next").hidden = !result.web;
+	required("#api-next").hidden = result.web;
+	required("#service-guide").hidden = !data.has("qbit") && !data.has("jackett");
+	required("#services").textContent = [
+		result.web && "Web",
+		"Backend",
+		data.has("qbit") && "qBittorrent",
+		data.has("jackett") && "Jackett",
+	]
+		.filter(Boolean)
+		.join(" + ");
+	required("#mappings").textContent = result.mappings.join("\n");
+}
+add.addEventListener("click", () => {
+	const template = required<HTMLTemplateElement>("#extra-folder");
+	const row = required(".extra", template.content).cloneNode(
+		true,
+	) as HTMLElement;
+	required("button", row).addEventListener("click", () => {
+		row.remove();
+		update();
+		add.focus();
+	});
+	folders.append(row);
+	required("input", row).focus();
+	update();
+});
+form.addEventListener("submit", (event) => event.preventDefault());
+form.addEventListener("input", update);
+window.addEventListener("pageshow", update);
+update();
+form.hidden = false;
+copy.hidden = false;
+</script>
+<style>
+#installer {
+	margin: 24px 0;
+}
+#installer [hidden],
+#install-plan [hidden] {
+	display: none;
+}
+fieldset {
+	min-width: 0;
+	padding: 16px 0;
+	border: 0;
+	border-top: 1px solid var(--line);
+	display: flow-root;
+}
+legend {
+	float: left;
+	width: 24%;
+	font-weight: 650;
+	padding: 6px 0;
+}
+.choices,
+fieldset > div[data-show] {
+	margin-left: 24%;
+}
+.choices,
+.extra {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 26px;
+}
+label {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	min-height: 36px;
+	cursor: pointer;
+}
+input,
+select {
+	font: inherit;
+	color: inherit;
+	accent-color: var(--accent);
+	margin: 0;
+}
+input[type="radio"],
+input[type="checkbox"] {
+	width: 17px;
+	height: 17px;
+	cursor: pointer;
+}
+input:not([type]),
+select {
+	background: var(--bg-elevated);
+	border: 1px solid var(--line-strong);
+	border-radius: 8px;
+	min-width: 0;
+	width: 100%;
+	padding: 9px 12px;
+}
+.fields label,
+[data-show] label {
+	flex-direction: column;
+	align-items: stretch;
+	gap: 6px;
+	margin: 12px 0;
+	cursor: auto;
+}
+.fields {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0 24px;
+}
+.fields label {
+	min-width: 0;
+}
+.extra {
+	align-items: end;
+	gap: 12px;
+}
+.extra label {
+	flex: 1;
+	min-width: 0;
+}
+.extra button {
+	margin-bottom: 18px;
+}
+#installer button,
+summary {
+	border: 0;
+	background: none;
+	padding: 4px 0;
+	color: var(--accent);
+	font-weight: 600;
+	cursor: pointer;
+}
+summary {
+	padding: 14px 0;
+	border-top: 1px solid var(--line);
+}
+#install-error {
+	color: var(--accent);
+	font-weight: 600;
+}
+#install-plan {
+	overflow-wrap: anywhere;
+}
+#install-plan p,
+#service-guide {
+	margin: 14px 0 4px;
+}
+#mappings {
+	white-space: pre-wrap;
+	line-height: 1.65;
+}
+#install-plan pre {
+	white-space: pre-wrap;
+	font-size: 14px;
+}
+@media (max-width: 680px) {
+	legend {
+		float: none;
+		width: 100%;
+	}
+	.choices,
+	fieldset > div[data-show] {
+		margin-left: 0;
+	}
+	.fields {
+		grid-template-columns: 1fr;
+	}
+	fieldset {
+		padding: 6px 0 16px;
+	}
+	.choices {
+		gap: 4px 16px;
+	}
+}
+</style>

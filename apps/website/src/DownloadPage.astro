@@ -1,10 +1,6 @@
 ---
-import {
-	getBilingualPageUrls,
-	getDocHref,
-	INSTALL_COMMAND,
-	RELEASES_URL,
-} from "./data/site";
+import { getBilingualPageUrls, getDocHref, RELEASES_URL } from "./data/site";
+import InstallCommand from "./InstallCommand.astro";
 import BaseLayout from "./layouts/BaseLayout.astro";
 
 interface Props {
@@ -134,60 +130,7 @@ const comparisonRows = [
 	</section>
 	<section id="self-host" class="section">
 		<h2>{t("Deploy a server", "部署服务器")}</h2>
-		<p>
-			{t(
-				"For Docker Compose v2 and Python 3.9+. The default command uses a managed volume and only accepts connections from this computer.",
-				"需要 Docker Compose v2 和 Python 3.9+。默认命令使用托管媒体卷，仅允许本机访问。",
-			)}
-		</p>
-		<ol class="setup-list">
-			<li>
-				<a href={`${getDocHref(base, "deployment")}#share-a-nas-library`}
-					>{t("Share a NAS library", "跨设备共享 NAS 媒体库")}</a
-				>{t(
-					" — choose the media folder and network address before installing.",
-					"，安装前先指定媒体目录和访问地址。",
-				)}
-			</li>
-			<li>
-				<a href={`${getDocHref(base, "deployment")}#optional-services`}
-					>{t("Automatic downloads", "自动下载")}</a
-				>{t(
-					" — configure a source and qBittorrent. Add ",
-					"需要资源来源和 qBittorrent。安装命令末尾加上 ",
-				)}<code>--qbit --jackett</code>{t(
-					" to install both services.",
-					" 可一并安装 qBittorrent 和 Jackett。",
-				)}
-			</li>
-		</ol>
-		<div class="code-box">
-			<div class="code-header">
-				<span>
-					{t(
-						"Docker Compose (Python 3.9+)",
-						"Docker Compose（需 Python 3.9+）",
-					)}
-				</span>
-				<button
-					type="button"
-					class="copy-btn"
-					data-copy-command={INSTALL_COMMAND}
-					data-label-default={t("Copy", "复制")}
-					data-label-copied={t("Copied", "已复制")}
-				>
-					{t("Copy", "复制")}
-				</button>
-			</div>
-			<pre><code>{INSTALL_COMMAND}</code></pre>
-		</div>
-
-		<p>
-			{t(
-				"Open the address printed by the installer and sign in with the initial password from the Backend logs.",
-				"打开安装程序输出的地址，使用后端日志中的初始密码登录。",
-			)}
-		</p>
+		<InstallCommand lang={lang} />
 		<div class="deploy-actions">
 			<a class="text-link" href={getDocHref(base, "deployment")}
 				>{t("Deployment guide →", "部署指南 →")}</a

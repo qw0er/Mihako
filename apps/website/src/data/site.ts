@@ -7,11 +7,6 @@ export const RELEASES_URL = `${REPO_URL}/releases/latest`;
 export const CHANGELOG_URL = `${REPO_URL}/blob/main/CHANGELOG.md`;
 export const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`;
 
-export const INSTALL_COMMAND = [
-	"curl -fsSL https://raw.githubusercontent.com/qw0er/Mihako/main/scripts/install.pyz -o /tmp/mihako-install.pyz",
-	'python3 /tmp/mihako-install.pyz install --engine docker --deploy-dir "$HOME/mihako"',
-].join("\n");
-
 export interface DocNavItem {
 	id: string;
 	slug: string;

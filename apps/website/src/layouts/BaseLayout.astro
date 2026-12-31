@@ -290,9 +290,10 @@ const ogLocale = zh ? "zh_CN" : "en_US";
 		for (const button of copyButtons) {
 			button.addEventListener("click", async () => {
 				const command = button.dataset.copyCommand;
-				if (!command || !navigator.clipboard) return;
+				if (!command) return;
 				try {
 					await navigator.clipboard.writeText(command);
+					if (button.dataset.copyCommand !== command) return;
 					const defaultLabel = button.dataset.labelDefault ?? "Copy";
 					const copiedLabel = button.dataset.labelCopied ?? "Copied";
 					button.textContent = copiedLabel;
@@ -302,7 +303,9 @@ const ogLocale = zh ? "zh_CN" : "en_US";
 						delete button.dataset.copied;
 					}, 2000);
 				} catch {
-					// Clipboard permission denied; user can still select text manually.
+					if (button.dataset.copyCommand === command)
+						button.textContent = button.dataset.labelManual ?? "Copy manually";
+					console.warn("[Installer] Clipboard access unavailable.");
 				}
 			});
 		}
