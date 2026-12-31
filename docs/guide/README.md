@@ -1,38 +1,28 @@
 # Using Mihako
 
-Mihako is a self-hosted anime library and watch tracker. Run it as a standalone desktop app with its own built-in server, or deploy a shared server with Docker Compose or rootless Podman Quadlet.
-
-| Task | Guide |
-| --- | --- |
-| Install and configure the desktop app (offline cache, tray, external server) | [Desktop app](desktop.md) |
-| Deploy, maintain, update or uninstall | [Deployment](deployment.md) |
-| Configure paths, preparation, logs and startup options | [Configuration](operations.md) |
-| Connect Jackett and order sites | [Jackett setup](jackett-setup.md) |
-| Subscribe, enable Watching or recover downloads | [Subscriptions and Watching](watching-automation.md) |
-| Set release preferences | [Acquisition profiles](acquisition-profiles.md) |
-| Customize preparation output | [Transcode profiles](transcode-profiles.md) |
-| Play files and select subtitles | [Playback](#playback) |
-| Install Mihako on a phone or tablet (PWA) | [Mobile and PWA](#mobile-and-pwa) |
-| Browse anime beyond your library | [Discover](#discover) |
-| Browse upcoming broadcasts | [Airing schedule](#airing-schedule) |
-| Configure Web URL templates and desktop command players | [External players](external-players.md) |
-
 ## First use
 
-| Step | Action |
-| --- | --- |
-| 1. Sign in | **Desktop:** signs you in automatically. **Self-hosted:** read the initial password from Backend logs |
-| 2. Add media | Configure resource directories in **Settings → Library**. Desktop offers a system folder picker; containers initially use `/data/media` |
-| 3. Review Library | Browse posters/files and resolve uncertain matches in Review |
-| 4. Set up tracking (optional) | In Account settings, choose Local or connect a cloud tracking account. See [Tracking](#tracking). |
-| 5. Add downloads | Configure Sources, qBittorrent and a validated destination; Subscribe on a work |
-| 6. Follow progress | Use Activity/Diagnostics; manage transfers in qBittorrent WebUI |
+- **Watch on this computer.** [Install Desktop](desktop.md#installing), [add a folder and play a file](desktop.md#watch-local-files). You can watch without a tracking account.
+- **Share a collection across devices.** [Set up a NAS or server](deployment.md#share-a-nas-library), then sign in from a second device.
+- **Join an existing server.** Open its address in a browser, [connect Desktop](desktop.md#local-vs-external-server) or [install the mobile web app](#mobile-and-pwa). Your server already holds the library.
 
-You can browse local library works without setting up tracking. Watching automation is
-optional and off by default. Viewing progress and download state are independent.
-See [Development](../development/README.md) for contributor
-work, [Requirements](../requirements.md) for scope and [History](../history.md) for
-completed iterations.
+### Find and watch episodes
+
+- [Fix unmatched files](#review) or [manage titles in your library](#library-actions).
+- [Change audio and subtitles](#playback), [use an external player](external-players.md) or [cache videos for offline playback](desktop.md#offline-cache-and-downloads).
+- [Discover shows](#discover), [check broadcast dates](#airing-schedule) and [track progress locally or with a cloud account](#tracking).
+
+### Set up downloads
+
+- [Connect qBittorrent and check the destination](watching-automation.md#connect-a-downloader). For site searches, [connect Jackett](jackett-setup.md).
+- [Subscribe to one show](watching-automation.md#setup) or [automate a Watching list](watching-automation.md#watching-automation).
+- [Choose release preferences](acquisition-profiles.md) or [recover a failed download](watching-automation.md#recovery-and-upgrade).
+
+### Manage a server
+
+- [Deploy or change an installation](deployment.md), [back up data](deployment.md#backup-and-recovery) or [update Mihako](deployment.md#updates).
+- [Configure media tools and logs](operations.md), [prepare a video manually](manual-preparation.md) or [customize transcoding](transcode-profiles.md).
+- [Troubleshoot server and playback issues](operations.md#troubleshooting).
 
 ## Library actions
 

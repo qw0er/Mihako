@@ -5,7 +5,7 @@ connect your own, then select sites in Mihako.
 
 ## External connection
 
-1. Open **Settings → Jackett sources** and enter the Backend-reachable API URL and key.
+1. Open **Settings → Downloads → Jackett sources** and enter the Backend-reachable API URL and key.
 2. Save, then choose **Test connection and load sites**.
 3. Select sites, order them with the arrows and save.
 4. Use **Search diagnostics** to check support and run a title search.

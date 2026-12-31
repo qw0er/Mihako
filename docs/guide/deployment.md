@@ -14,6 +14,28 @@ Choose a deployment method:
 - **[Rootless Podman Quadlet](#rootless-podman-quadlet):** Manually install systemd Quadlet units under a dedicated non-root user.
 - **[Source installation](#source-installation):** Build and run directly with Node.js.
 
+## Share a NAS library
+
+Already running Mihako? [Reconfigure the existing deployment](#managing-installer-deployments)
+to change mounts or services. Switching mounts does not move your files.
+
+1. Use the [CLI installer](#cli-installer) on the NAS. Replace the example
+   `--media` path with your existing host folder, for example
+   `--media "/volume1/Anime Collection"`. Check [folder permissions](#permissions-and-selinux)
+   first. Mihako sees this folder as `/data/media` inside the container.
+2. Choose how clients will connect. The default `127.0.0.1:3000` is local to
+   the NAS. For Desktop or a mobile home-screen app, use an
+   [HTTPS reverse proxy](#https-reverse-proxy). For a browser on a trusted LAN,
+   you can bind to the NAS's LAN address with `--bind <NAS_LAN_IP>` during
+   installation. Restrict access to trusted devices and use HTTPS for sign-in.
+3. Run the installation. For Docker Compose, open the deployment directory
+   (`cd "$HOME/mihako"` with the example below) and run
+   `docker compose logs backend` to read the initial password.
+4. From a second device, open the server address and sign in. Check **Files**
+   for a known video and play it. If the page loads but files are missing,
+   check [media mounts](#media-directories) and use the container path in
+   **Settings → Library**. Adding a host path in Settings cannot create a mount.
+
 ## CLI installer
 
 Install Docker with Compose v2, or complete the [dedicated user setup](#dedicated-user) for rootless Podman, then run:
@@ -221,7 +243,7 @@ Backend mounts `/data/media` read-write (`:rw`) in Docker Compose and rootless P
 
 | Service | Setup |
 | --- | --- |
-| Bundled qBittorrent | New installations connect automatically; view WebUI credentials in **Settings → qBittorrent** |
+| Bundled qBittorrent | New installations connect automatically; view WebUI credentials in **Settings → Downloads → qBittorrent** |
 | External qBittorrent | Save credentials, test connection, then save and validate the destination |
 | Bundled Jackett | Connects from shared configuration; [select sites](jackett-setup.md) |
 

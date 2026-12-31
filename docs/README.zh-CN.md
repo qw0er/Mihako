@@ -8,14 +8,15 @@
 
 **你的私人动画库，从订阅到播放，一站式追番。**
 
-把想看的番标为「在看」，让 Mihako 按偏好下载新集、自动入库，播放后同步进度到 AniList、Bangumi 或 MyAnimeList。
+播放本地动画，记录追番进度，或在多台设备上共享媒体库。配置下载服务并开启自动订阅后，Mihako 还能为「在看」作品下载新集。
 
 [![Latest release](https://img.shields.io/github/v/release/qw0er/Mihako?style=flat-square&color=22283F)](https://github.com/qw0er/Mihako/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/qw0er/Mihako/total?style=flat-square&color=BA5720)](https://github.com/qw0er/Mihako/releases)
 [![CI](https://img.shields.io/github/actions/workflow/status/qw0er/Mihako/check.yml?branch=main&style=flat-square&label=CI)](https://github.com/qw0er/Mihako/actions/workflows/check.yml)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-22283F?style=flat-square)](../LICENSE)
 
-[**下载桌面端**](https://github.com/qw0er/Mihako/releases/latest) ·
+[**快速开始**](#快速开始) ·
+[下载桌面端](https://github.com/qw0er/Mihako/releases/latest) ·
 [自托管部署](#自托管服务器) ·
 [使用指南](guide/README.md) ·
 [常见问题](#常见问题) ·
@@ -51,7 +52,12 @@ Windows · macOS · Linux · Web · Docker
 
 ## 快速开始
 
-在[最新发行版](https://github.com/qw0er/Mihako/releases/latest)的 **Assets** 中选择对应的安装包。想在多台设备间共享媒体库，也可以自行部署服务器。
+- **在这台电脑上观看**　[下载桌面端](#桌面端)，添加存放动画的文件夹即可观看，无需安装 Docker。
+- **在多台设备上观看**　在 NAS 或服务器上[部署 Mihako](#自托管服务器)，在电脑、手机和平板上共享媒体库和播放进度。
+
+已有 Mihako 服务器？用浏览器打开服务器地址，或[连接桌面端](guide/desktop.md#local-vs-external-server)。
+
+自动下载需要配置资源来源和 qBittorrent。部署服务器时可[一并安装 qBittorrent 和 Jackett](guide/deployment.md#optional-services)。
 
 | 平台 | 架构 | 安装包或部署方式 |
 | --- | --- | --- |
@@ -62,24 +68,26 @@ Windows · macOS · Linux · Web · Docker
 
 ### 桌面端
 
+从[最新发行版](https://github.com/qw0er/Mihako/releases/latest)的 **Assets** 下载对应平台的安装包。
+
 安装包未经签名，macOS 版本也未经 Apple 公证。
 
 1. 打开 Mihako，应用会自动启动内置服务器并在本机登录。
-2. 前往 **设置 → 媒体库 → 资源目录**，添加存放动画的文件夹。
+2. 在空媒体库点击 **添加文件夹** 开始扫描。也可在 **设置 → 媒体库 → 资源目录** 添加目录。
 3. 打开媒体库即可观看。在账户设置中启用本地追踪，或关联追番平台账号。
 
-Windows、macOS 和 AppImage 版本内置 FFmpeg 和 FFprobe，DEB 和 RPM 包通过系统依赖安装这两个工具。连接已有服务器的步骤见[桌面端指南](../apps/desktop/README.md)。
+Windows、macOS 和 AppImage 版本内置 FFmpeg 和 FFprobe，DEB 和 RPM 包通过系统依赖安装这两个工具。连接已有服务器的步骤见[桌面端指南](guide/desktop.md#local-vs-external-server)。
 
 ### 自托管服务器
 
-安装 Docker、Compose v2 和 Python 3.9 或更高版本后，运行以下命令。
+以下命令仅启动网页端和后端，监听 `127.0.0.1:3000`，使用托管媒体卷。在 NAS 上部署时，请先配置[网络访问](guide/deployment.md#network-and-reverse-proxy)，并用 `--media` [挂载已有目录](guide/deployment.md#media-directories)。需要 Docker、Compose v2 和 Python 3.9 或更高版本。
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/qw0er/Mihako/main/scripts/install.pyz -o /tmp/mihako-install.pyz
 python3 /tmp/mihako-install.pyz install --engine docker --deploy-dir "$HOME/mihako"
 ```
 
-安装程序默认使用托管媒体卷，完成后会显示访问地址和管理命令。从后端日志中获取初始密码，登录后在设置中添加媒体并配置服务。
+安装完成后会显示访问地址和管理命令。从后端日志中获取初始密码，登录后在设置中添加媒体并配置服务。
 
 如需挂载宿主机目录、使用无根模式的 Podman Quadlet、启用 qBittorrent 和 Jackett，或仅部署后端，请参阅[部署指南](guide/deployment.md)。从源码安装也可以直接运行 `python3 scripts/install.pyz install`。
 

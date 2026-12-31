@@ -18,9 +18,20 @@ Start with a fresh profile and server data directory. Earlier database formats c
 
 Windows, macOS and AppImage builds include **FFmpeg** and **FFprobe**. Install DEB and RPM packages using a package manager to resolve the required system tools. To override either executable, set `MIHAKO_FFMPEG_PATH` and `MIHAKO_FFPROBE_PATH` to their absolute paths in the desktop application's environment and restart Mihako.
 
-## Local vs external server
+## Watch local files
 
-By default, the desktop app starts its bundled backend and uses the system folder dialog (**Choose directory**) under **Settings → Library → Resource directories**.
+1. Open Mihako. Desktop signs you in automatically.
+2. Choose **Add folder** in the empty Library. Selecting a folder saves it and
+   starts a scan. To add more folders, go to **Settings → Library → Resource
+   directories**, choose directories and save.
+3. Open **Files** and select a video to play. You can do this before Mihako
+   identifies the show. Use [Review](README.md#review) to fix uncertain matches.
+
+If Files is empty, check that the selected folder contains videos and that
+Mihako can read it. If Files shows videos but Library looks empty, clear
+the library filters and check Review.
+
+## Local vs external server
 
 To connect to a self-hosted server, open **Settings → Desktop → Server connection**, choose **External server**, and enter the server address and password:
 

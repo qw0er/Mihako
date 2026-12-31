@@ -3,16 +3,44 @@
 Subscribe manually from a work's details, or opt into automatic creation from
 the connected account’s Watching entries, including Rewatching where supported. Manual subscriptions are independent; Watching subscriptions belong to an automatic group. Both share source selection, download and import processing.
 
+## Connect a downloader
+
+Open **Settings → Downloads**. For a new deployment, you can
+[include qBittorrent and Jackett](deployment.md#optional-services) with
+`--qbit --jackett`. Check that setup has finished before creating a subscription.
+
+1. **Downloader.** Check the bundled qBittorrent connection or enter your
+   existing WebUI address and credentials, save and test the connection.
+   The address must be reachable from Mihako. Inside a container, `localhost`
+   refers to that container.
+2. **Download destination.** For an external client, enable a separate
+   incomplete directory in qBittorrent. Select the resource directory and
+   enter the completed path as qBittorrent sees it. Save and validate.
+   For example, `/downloads/anime` in qBittorrent and `/data/media` in Mihako
+   must point to the same host folder. A successful API test alone cannot
+   verify this. Check that the first completed transfer appears in **Files**.
+
 ## Setup
 
-1. In **Settings → Downloads**, configure [Sources](jackett-setup.md), their order,
-   the downloader, a validated destination and subscription defaults.
-2. On a work, choose **Subscribe**, review the starting episode and save.
-3. For Watching automation, choose progress plus one or episode 1 and select
-   **Enable**. Review the work count, starting policy and
-   download destination in the confirmation dialog. Expand **Work details** to see
-   the starting episode and status of each work. Confirm within five minutes in
-   the same login session.
+Open a work and choose **Subscribe**. Choose a source for this show.
+
+- **RSS URL** lets you paste a feed directly without Jackett. A feed may
+  only contain recent episodes.
+- **Automatic source** uses your configured sites. First
+  [connect Jackett](jackett-setup.md), select sites and save their order.
+  Run a diagnostic search to check that a site can return releases.
+
+Review the starting episode and [release preferences](acquisition-profiles.md)
+before saving. Saving enables downloads to the configured destination.
+No cloud account is required. Open **Subscriptions** to check the result.
+If a transfer stalls, see [recovery](#recovery-and-upgrade).
+
+### Watching automation
+
+To create subscriptions automatically, [connect a cloud tracking account](README.md#tracking)
+and open **Settings → Downloads**. Choose progress plus one or episode 1 and
+select **Enable**. Review the destination and expand **Work details** to check
+each show and starting episode. Confirm within five minutes in the same session.
 
 Watching automation appears first in Downloads. Select **Save** to review and
 confirm changes to an enabled setup.

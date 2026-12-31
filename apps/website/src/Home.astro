@@ -15,11 +15,8 @@ import mobileScheduleZh from "../../../docs/screenshots/zh-cn/mobile-schedule.we
 import playerZh from "../../../docs/screenshots/zh-cn/player.webp?url";
 import {
 	APP_VERSION,
-	CHANGELOG_URL,
-	DOCS_NAV_ITEMS,
 	getBilingualPageUrls,
 	getDocHref,
-	INSTALL_COMMAND,
 	LICENSE_URL,
 	RELEASES_URL,
 } from "./data/site";
@@ -101,199 +98,67 @@ const slides = [
 	],
 ] as const;
 
-const platforms = [
-	t("macOS · Apple Silicon", "macOS · Apple 芯片"),
-	t("Windows · x64", "Windows · x64"),
-	t("Linux · x64", "Linux · x64"),
-	t("Docker · Web", "Docker · 网页端"),
-	t("iOS & Android · PWA", "iOS / Android · PWA"),
-];
-
-const workflowSteps = [
+const guides = [
 	{
-		step: "01",
-		title: t("Add folders or mark Watching", "添加目录或标记在看"),
-		body: t(
-			"Scan your existing anime folders in place, or start from your Watching list.",
-			"原地扫描已有的动画收藏目录，或直接从在看列表开始。",
-		),
+		title: t("Set up your library", "开始使用"),
+		links: [
+			[
+				t("Add a folder and play a video", "添加文件夹并播放"),
+				"desktop",
+				"watch-local-files",
+			],
+			[
+				t("Share files from a NAS", "共享 NAS 上的动画"),
+				"deployment",
+				"share-a-nas-library",
+			],
+			[
+				t("Connect to an existing server", "连接已有服务器"),
+				"desktop",
+				"local-vs-external-server",
+			],
+			[
+				t("Watch on a phone or tablet", "在手机或平板上观看"),
+				"",
+				"mobile-and-pwa",
+			],
+		],
 	},
 	{
-		step: "02",
-		title: t("Match & subscribe", "按偏好匹配与订阅"),
-		body: t(
-			"Search configured indexers via Jackett using your resolution and subgroup rules.",
-			"结合分辨率与字幕组偏好规则，通过 Jackett 检索单集或季度合集。",
-		),
+		title: t("Watch and track", "播放与追踪"),
+		links: [
+			[t("Fix unmatched episodes", "处理未匹配的剧集"), "", "review"],
+			[t("Choose audio and subtitles", "切换音轨与字幕"), "", "playback"],
+			[t("Sync viewing progress", "记录与同步进度"), "", "tracking"],
+			[t("Check the airing schedule", "查看放送日历"), "", "airing-schedule"],
+		],
 	},
 	{
-		step: "03",
-		title: t("Download, verify & review", "自动下载与校验入库"),
-		body: t(
-			"Send releases to qBittorrent, import finished files, and review uncertain matches.",
-			"交给 qBittorrent 下载完成后自动校验归档，不确定匹配进入 Review 人工复核。",
-		),
-	},
-	{
-		step: "04",
-		title: t("Watch & sync progress", "观看并同步追番进度"),
-		body: t(
-			"Play with styled ASS/SSA or external players and sync progress across devices.",
-			"用内置 ASS/SSA 字幕播放器或外部播放器观看，并同步到追踪账号或本地。",
-		),
-	},
-];
-
-const whyItems = [
-	{
-		title: t("Built for fansub naming & Review", "原生理解字幕组命名与复核"),
-		body: t(
-			"Handles regular episodes, specials, and multiple versions cleanly. Anything ambiguous waits in the Review queue instead of getting mislabeled.",
-			"正确区分正片、SP 与多版本文件；遇到难以判断的命名会进入 Review 队列人工确认，避免误刮削。",
-		),
-	},
-	{
-		title: t(
-			"Styled ASS/SSA & external players",
-			"ASS/SSA 特效字幕与外部播放器",
-		),
-		body: t(
-			"Render styled subtitles directly in the built-in player, or hand playback off to mpv, IINA, VLC, or Infuse via desktop commands and URL templates.",
-			"内置播放器支持渲染特效字幕与章节跳转，也可通过命令行或 URL 模板直接唤起 mpv、IINA、VLC、Infuse 等播放器。",
-		),
-	},
-	{
-		title: t("Native anime trackers or local-only", "原生追番同步，也可纯本地"),
-		body: t(
-			"Choose AniList, Bangumi, or MyAnimeList for metadata and progress sync independently—or keep your entire watchlist stored locally.",
-			"元数据来源与追番服务可独立选择，支持 AniList、Bangumi 与 MyAnimeList，也能完全不绑账号纯本地使用。",
-		),
-	},
-	{
-		title: t("Prepared copies & offline cache", "预转码副本与离线缓存"),
-		body: t(
-			"Prepare browser-friendly copies on the server when needed, and cache episodes locally in the desktop app when connected to an external server.",
-			"在服务端按需准备兼容浏览器的预转码副本；桌面端连接外部服务器时支持将剧集缓存到本地离线观看。",
-		),
-	},
-];
-
-const features = [
-	{
-		id: "identify",
-		title: t("Automatic identification", "自动识别与整理"),
-		body: t(
-			"Scan multiple local folders, identify shows and episodes automatically, and review uncertain matches.",
-			"扫描多个本地目录，自动识别动画与剧集，并对不确定的匹配提供人工复核。",
-		),
-		docSlug: "",
-		docAnchor: "#library-actions",
-	},
-	{
-		id: "subscribe",
-		title: t("Hands-free subscriptions", "自动订阅与下载"),
-		body: t(
-			"Turn your Watching list into subscriptions, search indexers via Jackett, and pick episodes from season packs.",
-			"把在看列表转为订阅，通过 Jackett 检索资源并支持从整季合集中只勾选缺失剧集。",
-		),
-		docSlug: "watching-automation",
-		docAnchor: "",
-	},
-	{
-		id: "player",
-		title: t("Built-in anime player", "内置动画播放器"),
-		body: t(
-			"Switch audio tracks, render styled ASS/SSA subtitles, jump between chapters, and resume where you left off.",
-			"支持切换音轨、渲染 ASS/SSA 特效字幕、按章节跳转，并自动记忆播放进度。",
-		),
-		docSlug: "",
-		docAnchor: "#playback",
-	},
-	{
-		id: "schedule",
-		title: t("14-day airing schedule", "未来 14 天放送日历"),
-		body: t(
-			"View upcoming broadcasts in your local time zone so you always know when the next episode airs.",
-			"按你的本地时区展示即将播出的剧集，随时掌握下一集的更新动态。",
-		),
-		docSlug: "",
-		docAnchor: "#airing-schedule",
-	},
-	{
-		id: "sync",
-		title: t("Flexible progress sync", "进度同步或纯本地"),
-		body: t(
-			"Keep your watchlist locally, or sync viewing status and episodes with AniList, Bangumi, or MyAnimeList.",
-			"可完全保存在本地，也可关联 AniList、Bangumi 或 MyAnimeList 同步观看进度。",
-		),
-		docSlug: "",
-		docAnchor: "#tracking",
-	},
-	{
-		id: "shared",
-		title: t("Desktop & shared web", "桌面端与多端共享"),
-		body: t(
-			"Run standalone on desktop, or self-host to share your library across browsers, phones, and tablets (installable as a PWA).",
-			"桌面端自带本地服务开箱即用，也可自托管服务器，在浏览器与手机平板（支持安装为 PWA）间共享。",
-		),
-		docSlug: "deployment",
-		docAnchor: "",
+		title: t("Download episodes", "订阅与下载"),
+		links: [
+			[
+				t("Configure qBittorrent", "配置 qBittorrent"),
+				"watching-automation",
+				"connect-a-downloader",
+			],
+			[
+				t("Connect Jackett", "连接 Jackett"),
+				"jackett-setup",
+				"external-connection",
+			],
+			[
+				t("Subscribe to a show", "订阅一部动画"),
+				"watching-automation",
+				"setup",
+			],
+			[
+				t("Automate your Watching list", "自动订阅在看作品"),
+				"watching-automation",
+				"watching-automation",
+			],
+		],
 	},
 ] as const;
-
-const integrations = [
-	"AniList",
-	"Bangumi",
-	"MyAnimeList",
-	"qBittorrent",
-	"Jackett",
-	"Docker",
-	"Podman",
-];
-
-const desktopInstallers = [
-	t("Windows x64 (.exe)", "Windows x64（.exe）"),
-	t("macOS Apple Silicon (.dmg)", "macOS Apple 芯片（.dmg）"),
-	t(
-		"Linux x64 (.AppImage / .deb / .rpm)",
-		"Linux x64（.AppImage / .deb / .rpm）",
-	),
-];
-
-const featuredDocs = DOCS_NAV_ITEMS.filter((item) =>
-	[
-		"readme",
-		"desktop",
-		"deployment",
-		"watching-automation",
-		"acquisition-profiles",
-		"external-players",
-	].includes(item.id),
-);
-
-const trustItems = [
-	{
-		title: t("No bundled media", "不提供片源"),
-		body: t(
-			"Bring folders you already own or sources you control.",
-			"仅管理你已有的文件或自行配置的来源。",
-		),
-	},
-	{
-		title: t("Your data stays yours", "数据完全归你所有"),
-		body: t(
-			"Stored locally or on your own server with backup docs.",
-			"全部数据保存在本机或自托管服务器上。",
-		),
-	},
-	{
-		title: t("Open-source AGPL-3.0", "AGPL-3.0 协议开源"),
-		body: t(
-			"Transparent codebase, releases, and changelog on GitHub.",
-			"代码、发布包与更新日志均在 GitHub 公开。",
-		),
-	},
-];
 
 const questions = [
 	[
@@ -379,15 +244,6 @@ const structuredData = [
 >
 	<section class="hero">
 		<div class="hero-glow" aria-hidden="true"></div>
-		<a class="eyebrow-badge" href={CHANGELOG_URL}>
-			<span class="eyebrow-dot" aria-hidden="true"></span>
-			<span>
-				{t(
-					`v${APP_VERSION} · Open-source · Self-hosted · AGPL-3.0`,
-					`v${APP_VERSION} · 开源 · 自托管 · AGPL-3.0`,
-				)}
-			</span>
-		</a>
 		<h1>
 			{t("Your anime library,", "私人动画库，")}
 			<br>
@@ -403,18 +259,15 @@ const structuredData = [
 				</svg>
 				<span>{t("Download & Deploy", "下载与部署")}</span>
 			</a>
-			<a class="btn btn-secondary" href={docsHref}>
+			<a class="btn btn-secondary" href="#features">
 				<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
 					<path
 						d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"
 					/>
 				</svg>
-				<span>{t("Read the Docs", "浏览文档")}</span>
+				<span>{t("Browse guides", "使用指南")}</span>
 			</a>
 		</div>
-		<ul class="platform-list" aria-label={t("Supported platforms", "支持平台")}>
-			{platforms.map((item) => <li>{item}</li>)}
-		</ul>
 	</section>
 
 	<section
@@ -472,18 +325,6 @@ const structuredData = [
 						</a>
 						<figcaption class="showcase-caption">
 							<span class="caption-text">{caption}</span>
-							<span class="caption-hint">
-								<svg
-									aria-hidden="true"
-									viewBox="0 0 24 24"
-									width="14"
-									height="14"
-								>
-									<circle cx="11" cy="11" r="7" />
-									<path d="m21 21-4.35-4.35M11 8v6M8 11h6" />
-								</svg>
-								{t("Click image to enlarge", "点击图片查看大图")}
-							</span>
 						</figcaption>
 					</figure>
 				))}
@@ -491,312 +332,55 @@ const structuredData = [
 		</fieldset>
 	</section>
 
-	<section id="workflow" class="section">
-		<div class="section-header">
-			<p class="section-eyebrow">{t("How it works", "工作流")}</p>
-			<h2>{t("From new episode to play in four steps", "四步完成追番闭环")}</h2>
-			<p class="section-lead">
-				{t(
-					"Set your preferences once, then let Mihako keep your library organized and up to date.",
-					"只需配置一次偏好，剩下的识别、下载与归档交给 Mihako。",
-				)}
-			</p>
-		</div>
-		<div class="workflow-grid">
-			{workflowSteps.map((item) => (
-				<article class="workflow-card">
-					<span class="step-number">{item.step}</span>
-					<h3>{item.title}</h3>
-					<p>{item.body}</p>
-				</article>
-			))}
-		</div>
-	</section>
-
-	<section id="why" class="section">
-		<div class="section-header">
-			<p class="section-eyebrow">{t("Why Mihako", "专为动画设计")}</p>
-			<h2>{t("Designed around how anime is watched", "贴合真实的追番习惯")}</h2>
-			<p class="section-lead">
-				{t(
-					"Instead of stretching a general media server with fragile plugins, Mihako focuses on anime libraries from the ground up.",
-					"无需在通用媒体服务器里反复折腾插件，从底层围绕动画收藏与追番体验构建。",
-				)}
-			</p>
-		</div>
-		<div class="why-grid">
-			{whyItems.map((item) => (
-				<article class="why-card">
-					<h3>{item.title}</h3>
-					<p>{item.body}</p>
-				</article>
-			))}
-		</div>
-	</section>
-
-	<section id="features" class="section">
-		<div class="section-header">
-			<p class="section-eyebrow">{t("Capabilities", "核心能力")}</p>
-			<h2>{t("Everything your collection needs", "围绕追番体验打造")}</h2>
-			<p class="section-lead">
-				{t(
-					"From scanning local folders to catching new episodes the moment they air, Mihako handles the routine work quietly.",
-					"从扫描本地目录到新集播出后的自动获取，让整理与追番回归轻松。",
-				)}
-			</p>
-		</div>
-		<div class="feature-grid">
-			{features.map((feature) => (
-				<article class="feature-card">
-					<div class="feature-icon" aria-hidden="true">
-						{feature.id === "identify" && (
-							<svg
-								aria-hidden="true"
-								viewBox="0 0 24 24"
-								width="20"
-								height="20"
-							>
-								<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
-								<path d="m9.5 13.5 1.8 1.8 3.7-3.7" />
-							</svg>
-						)}
-						{feature.id === "subscribe" && (
-							<svg
-								aria-hidden="true"
-								viewBox="0 0 24 24"
-								width="20"
-								height="20"
-							>
-								<path d="M4 11a9 9 0 0 1 9 9" />
-								<path d="M4 4a16 16 0 0 1 16 16" />
-								<circle cx="5" cy="19" r="1.2" />
-							</svg>
-						)}
-						{feature.id === "player" && (
-							<svg
-								aria-hidden="true"
-								viewBox="0 0 24 24"
-								width="20"
-								height="20"
-							>
-								<polygon points="6 4 20 12 6 20 6 4" />
-							</svg>
-						)}
-						{feature.id === "schedule" && (
-							<svg
-								aria-hidden="true"
-								viewBox="0 0 24 24"
-								width="20"
-								height="20"
-							>
-								<rect x="3" y="4" width="18" height="18" rx="2" />
-								<path d="M16 2v4M8 2v4M3 10h18" />
-							</svg>
-						)}
-						{feature.id === "sync" && (
-							<svg
-								aria-hidden="true"
-								viewBox="0 0 24 24"
-								width="20"
-								height="20"
-							>
-								<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-								<path d="M3 3v5h5" />
-								<path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-								<path d="M16 16h5v5" />
-							</svg>
-						)}
-						{feature.id === "shared" && (
-							<svg
-								aria-hidden="true"
-								viewBox="0 0 24 24"
-								width="20"
-								height="20"
-							>
-								<rect x="2" y="4" width="14" height="10" rx="2" />
-								<path d="M6 18h6M9 14v4" />
-								<rect x="16" y="9" width="6" height="11" rx="1.5" />
-							</svg>
-						)}
-					</div>
-					<h3>{feature.title}</h3>
-					<p>{feature.body}</p>
-					<a
-						class="feature-doc-link"
-						href={getDocHref(base, feature.docSlug) + feature.docAnchor}
-					>
-						{t("Learn more →", "查看文档 →")}
-					</a>
-				</article>
-			))}
-		</div>
-	</section>
-
-	<section class="integrations" aria-label={t("Integrations", "支持对接")}>
-		<div class="integrations-inner">
-			<span class="integrations-label">{t("Works with", "支持对接")}</span>
-			<ul class="integrations-list">
-				{integrations.map((name) => <li>{name}</li>)}
-			</ul>
-		</div>
-	</section>
-
 	<section id="deploy" class="section">
-		<div class="section-header">
-			<p class="section-eyebrow">{t("Get started", "快速开始")}</p>
-			<h2>{t("Two ways to run Mihako", "两种方式，按需使用")}</h2>
-			<p class="section-lead">
-				{t(
-					"Start on your computer in minutes, or deploy a shared server with Docker or Podman.",
-					"在个人电脑上直接运行，或用 Docker / Podman 部署共享服务器。",
-				)}
-			</p>
+		<h2>{t("Where would you like to watch?", "你想在哪里观看？")}</h2>
+		<div class="watch-options">
+			<article>
+				<h3>{t("On this computer", "在这台电脑上")}</h3>
+				<p>
+					{t(
+						"Install the app for Windows, macOS or Linux and choose a folder to scan.",
+						"安装 Windows、macOS 或 Linux 桌面端，选一个动画文件夹就能开始观看。",
+					)}
+				</p>
+				<a class="btn btn-primary" href={`${downloadPageHref}#desktop`}
+					>{t("Download Desktop", "下载桌面端")}</a
+				>
+			</article>
+			<article>
+				<h3>{t("On multiple devices", "在多台设备上")}</h3>
+				<p>
+					{t(
+						"Run Mihako on a NAS or server to share your library and playback progress across devices.",
+						"在 NAS 或服务器上部署 Mihako，让电脑、手机和平板共享媒体库和播放进度。",
+					)}
+				</p>
+				<a class="btn btn-secondary" href={`${downloadPageHref}#self-host`}
+					>{t("Deploy a server", "部署服务器")}</a
+				>
+			</article>
 		</div>
-		<div class="deploy-grid">
-			<article class="deploy-card">
-				<div class="deploy-card-top">
-					<div class="deploy-icon" aria-hidden="true">
-						<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
-							<rect x="2" y="3" width="20" height="14" rx="2" />
-							<path d="M8 21h8M12 17v4" />
-						</svg>
-					</div>
-					<h3>{t("Desktop App", "桌面客户端")}</h3>
-					<p class="deploy-desc">
-						{t(
-							"Includes a built-in local server so you can add folders and start watching immediately—no separate setup required.",
-							"自带本地服务器，安装后添加动画目录即可开始观看，无需额外配置。",
-						)}
-					</p>
-				</div>
-				<ul class="installer-list">
-					{desktopInstallers.map((item) => (
-						<li>
-							<svg
-								aria-hidden="true"
-								viewBox="0 0 24 24"
-								width="16"
-								height="16"
-							>
-								<path d="m5 12 4.5 4.5L19 7" />
-							</svg>
-							<span>{item}</span>
-						</li>
+	</section>
+	<section id="features" class="section">
+		<div class="guide-heading">
+			<h2>{t("How to use Mihako", "使用指南")}</h2>
+			<a class="text-link" href={docsHref}
+				>{t("All guides →", "全部文档（英文）→")}</a
+			>
+		</div>
+		<div class="guide-groups">
+			{guides.map((group) => (
+				<div>
+					<h3>{group.title}</h3>
+					{group.links.map(([label, slug, anchor]) => (
+						<a href={`${getDocHref(base, slug)}#${anchor}`}>{label}</a>
 					))}
-				</ul>
-				<p class="deploy-note">
-					{t(
-						"Builds are unsigned and the macOS app is not notarized. FFmpeg and FFprobe are installed separately for media probing and transcoding.",
-						"安装包未经签名，macOS 版本未经 Apple 公证。媒体探测与转码需另行安装 FFmpeg 和 FFprobe。",
-					)}
-				</p>
-				<div class="deploy-actions">
-					<a class="btn btn-primary" href={RELEASES_URL}>
-						{t("Download latest release", "前往 Releases 下载")}
-					</a>
-					<a class="text-link" href={getDocHref(base, "desktop")}>
-						{t("Desktop guide →", "桌面端说明 →")}
-					</a>
-				</div>
-			</article>
-
-			<article class="deploy-card">
-				<div class="deploy-card-top">
-					<div class="deploy-icon" aria-hidden="true">
-						<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
-							<polyline points="4 17 10 11 4 5" />
-							<line x1="12" y1="19" x2="20" y2="19" />
-						</svg>
-					</div>
-					<h3>{t("Self-Hosted Server", "自托管服务器")}</h3>
-					<p class="deploy-desc">
-						{t(
-							"Share one library and playback history across computers and browsers using Docker Compose or rootless Podman Quadlet.",
-							"通过 Docker Compose 或无根 Podman Quadlet 部署，在多台设备与浏览器间共享媒体库与历史。",
-						)}
-					</p>
-				</div>
-				<div class="code-box">
-					<div class="code-header">
-						<span>
-							{t(
-								"Docker Compose (Python 3.9+)",
-								"Docker Compose（需 Python 3.9+）",
-							)}
-						</span>
-						<button
-							type="button"
-							class="copy-btn"
-							data-copy-command={INSTALL_COMMAND}
-							data-label-default={t("Copy", "复制")}
-							data-label-copied={t("Copied", "已复制")}
-						>
-							{t("Copy", "复制")}
-						</button>
-					</div>
-					<pre><code>{INSTALL_COMMAND}</code></pre>
-				</div>
-				<p class="deploy-note">
-					{t(
-						"Uses a managed media volume by default. Check the Backend logs for the initial password after starting.",
-						"默认使用托管媒体卷。启动后可在 Backend 日志中查看初始登录密码。",
-					)}
-				</p>
-				<div class="deploy-actions">
-					<a class="btn btn-secondary" href={getDocHref(base, "deployment")}>
-						{t("Deployment guide", "部署文档")}
-					</a>
-					<a class="text-link" href={downloadPageHref}>
-						{t("Compare setup options →", "对比部署方式 →")}
-					</a>
-				</div>
-			</article>
-		</div>
-	</section>
-
-	<section class="section">
-		<div class="section-header">
-			<p class="section-eyebrow">{t("Documentation", "文档中心")}</p>
-			<h2>
-				{t("Everything you need to get started", "常见使用与配置指南")}
-			</h2>
-			<p class="section-lead">
-				{t(
-					"Step-by-step guides for installation, subscriptions, playback, and self-hosting.",
-					"涵盖桌面安装、自动订阅、播放器配置与自托管部署的完整说明（文档正文为英文）。",
-				)}
-			</p>
-		</div>
-		<div class="docs-index-grid">
-			{featuredDocs.map((doc) => (
-				<a class="docs-index-card" href={getDocHref(base, doc.slug)}>
-					<h3>{doc.title}</h3>
-					<p>{doc.description}</p>
-					<span class="docs-index-path">docs/guide/{doc.file}</span>
-				</a>
-			))}
-		</div>
-	</section>
-
-	<section
-		class="trust-strip"
-		aria-label={t("Open-source commitments", "开源与隐私说明")}
-	>
-		<div class="trust-grid">
-			{trustItems.map((item) => (
-				<div class="trust-item">
-					<h3>{item.title}</h3>
-					<p>{item.body}</p>
 				</div>
 			))}
 		</div>
 	</section>
-
-	<section id="faq" class="section faq-section">
-		<div class="section-header">
-			<p class="section-eyebrow">FAQ</p>
-			<h2>{t("Common questions", "常见问题")}</h2>
-		</div>
+	<section id="faq" class="section">
+		<h2>{t("Common questions", "常见问题")}</h2>
 		<div class="faq-list">
 			{questions.map(([q, a]) => (
 				<details class="faq-item">
@@ -815,33 +399,6 @@ const structuredData = [
 					<p>{a}</p>
 				</details>
 			))}
-		</div>
-	</section>
-
-	<section class="cta-section">
-		<div class="cta-banner">
-			<h2>
-				{t("Start organizing your anime library", "开始整理你的动画媒体库")}
-			</h2>
-			<p>
-				{t(
-					"Free, open-source under AGPL-3.0, and built to stay out of your way.",
-					"基于 AGPL-3.0 协议开源，专注安静可靠的本地追番体验。",
-				)}
-			</p>
-			<div class="cta-actions">
-				<a class="btn btn-primary" href={downloadPageHref}>
-					<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
-						<path
-							d="M12 3v12m-5-5 5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"
-						/>
-					</svg>
-					<span>{t("Download & Deploy", "下载与部署")}</span>
-				</a>
-				<a class="btn btn-secondary" href={docsHref}>
-					{t("Read the docs", "阅读文档")}
-				</a>
-			</div>
 		</div>
 	</section>
 

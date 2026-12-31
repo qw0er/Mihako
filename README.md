@@ -8,14 +8,15 @@
 
 **Your personal anime library, from watchlist to playback.**
 
-Mark a show as Watching and let Mihako download matching releases, add them to your library, and sync your progress with AniList, Bangumi, or MyAnimeList.
+Watch local files, track shows or share a library across devices. Set up downloads and enable Watching automation to fetch new episodes as they appear.
 
 [![Latest release](https://img.shields.io/github/v/release/qw0er/Mihako?style=flat-square&color=22283F)](https://github.com/qw0er/Mihako/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/qw0er/Mihako/total?style=flat-square&color=BA5720)](https://github.com/qw0er/Mihako/releases)
 [![CI](https://img.shields.io/github/actions/workflow/status/qw0er/Mihako/check.yml?branch=main&style=flat-square&label=CI)](https://github.com/qw0er/Mihako/actions/workflows/check.yml)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-22283F?style=flat-square)](LICENSE)
 
-[**Download desktop app**](https://github.com/qw0er/Mihako/releases/latest) ·
+[**Get started**](#getting-started) ·
+[Download desktop app](https://github.com/qw0er/Mihako/releases/latest) ·
 [Self-host](#self-hosted-server) ·
 [User guide](docs/guide/README.md) ·
 [FAQ](#faq) ·
@@ -56,8 +57,12 @@ Airing times and viewing progress are illustrative. Mihako does not supply anime
 
 ## Getting started
 
-Choose a package from the [latest release](https://github.com/qw0er/Mihako/releases/latest)
-or deploy a server to share a library across devices.
+- **Watch on this computer.** [Download Desktop](#desktop-app) and add a folder of videos. No Docker required.
+- **Watch on multiple devices.** [Deploy Mihako](#self-hosted-server) on a NAS or server to share your library and playback progress across computers, phones and tablets.
+
+Already have a Mihako server? Open its address in a browser or [connect the desktop app](docs/guide/desktop.md#local-vs-external-server).
+
+Automatic downloads require a release source and qBittorrent. You can [install qBittorrent and Jackett together](docs/guide/deployment.md#optional-services) when deploying your server.
 
 | Platform | Architecture | Package or setup |
 | --- | --- | --- |
@@ -68,27 +73,30 @@ or deploy a server to share a library across devices.
 
 ### Desktop app
 
+Download the package for your platform from the [latest release](https://github.com/qw0er/Mihako/releases/latest).
 
 Builds are unsigned, and the macOS build is not notarized.
 
 1. Open Mihako. The app starts its own local server and signs you in.
-2. Add your folders under **Settings → Library → Resource directories**.
+2. Choose **Add folder** in the empty library or add folders under **Settings → Library → Resource directories**.
 3. Open your library to start watching. In **Account** settings, enable local
    tracking or connect a tracking account.
 
 Windows, macOS and AppImage builds include FFmpeg and FFprobe. DEB and RPM packages require them as system dependencies.
-To connect to an existing server, see the [desktop guide](apps/desktop/README.md).
+To connect to an existing server, see the [desktop guide](docs/guide/desktop.md#local-vs-external-server).
 
 ### Self-hosted server
 
-Install Docker with Compose v2, then run the deployment CLI (Python 3.9+ required):
+This command starts only Web and Backend on `127.0.0.1:3000` with a managed media volume.
+For a NAS, configure [network access](docs/guide/deployment.md#network-and-reverse-proxy) and use `--media` to [mount existing files](docs/guide/deployment.md#media-directories) before installing.
+You need Docker with Compose v2 and Python 3.9+.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/qw0er/Mihako/main/scripts/install.pyz -o /tmp/mihako-install.pyz
 python3 /tmp/mihako-install.pyz install --engine docker --deploy-dir "$HOME/mihako"
 ```
 
-The installer uses a managed media volume by default. It prints the address and
+The installer prints the address and
 management commands for the deployment. Read the initial password from the Backend
 logs, then add your media and configure services in Settings.
 
