@@ -6,6 +6,7 @@ Start with [Architecture](architecture.md) for system and module boundaries and
 - [Client hosts and device sessions](clients.md), [UI design](design-system.md), and [Playback](playback.md)
 - [Acquisition](acquisition.md), [Database](database-design.md), and [Persistent data](persistent-data.md)
 - [Legacy compatibility](legacy-compatibility.md) and [Operations](../guide/operations.md)
+- [Installation and first-use audit and proposals](first-use.md)
 
 The npm workspaces live in `apps/desktop/` (Electron shell), `apps/server/` (Fastify backend), `apps/web/`
 (browser entry and PWA), `apps/website/` (static project site),

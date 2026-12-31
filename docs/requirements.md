@@ -78,10 +78,23 @@ Preserve each rule's source confirmations and applicable context, explain its ef
 
 | ID | Item | Delivery | Status | Details | First release |
 | --- | --- | --- | --- | --- | --- |
+| M08.1 | Show episode information from the More menu | Not started | Optional | [Episode information dialog](#episode-information-dialog-m081) | — |
 | M13 | Add supplemental metadata and media enrichment sources | Not started | Optional | [Supplemental metadata sources](#supplemental-metadata-sources-m13) | — |
-| M15 | Change the metadata source of an existing library work | Not started | Planned | [Per-work metadata source changes](#per-work-metadata-source-changes-m15) | — |
+| M15 | Change the metadata source of an existing library work | Not started | Optional | [Per-work metadata source changes](#per-work-metadata-source-changes-m15) | — |
 
 See the [implemented metadata and provider boundaries](implemented-requirements.md#external-metadata-and-local-catalog-m01m07), [per-episode metadata](implemented-requirements.md#per-episode-metadata-m08) and [upcoming airing schedule](implemented-requirements.md#upcoming-airing-schedule-m11).
+
+#### Episode Information Dialog (M08.1)
+
+On local and tracking-only anime detail pages, offer **Episode information**
+in the episode row’s **More** menu when matched [M08 metadata](implemented-requirements.md#per-episode-metadata-m08)
+is available. Keep the action available without a local file and show the same
+information for all file versions without asking users to choose a version.
+
+Open a dialog showing the episode number, preferred title, distinct original
+title, air date, duration, synopsis and metadata source. Omit missing fields.
+Keep the synopsis out of the episode list to avoid spoilers. Reuse existing
+providers. Episode stills can be added later through [M13](#supplemental-metadata-sources-m13).
 
 #### Supplemental Metadata Sources (M13)
 
