@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { app, type UtilityProcess, utilityProcess } from "electron";
 import { isDeviceToken } from "./device-token.js";
+import { backendEnvironment } from "./media-tools.js";
 
 const startupTimeoutMs = 20_000;
 const shutdownTimeoutMs = 5_000;
@@ -32,7 +33,13 @@ export class LocalBackend {
 		this.child = utilityProcess.fork(
 			join(appPath, "backend-process.mjs"),
 			[backendPath, join(profileDir, "backend"), join(cacheDir, "backend")],
-			{ serviceName: "Mihako Backend", stdio: ["ignore", "pipe", "pipe"] },
+			{
+				env: app.isPackaged
+					? backendEnvironment(process.resourcesPath, process.env)
+					: process.env,
+				serviceName: "Mihako Backend",
+				stdio: ["ignore", "pipe", "pipe"],
+			},
 		);
 		this.child.stdout?.pipe(process.stdout, { end: false });
 		this.child.stderr?.setEncoding("utf8").on("data", (chunk: string) => {

@@ -119,6 +119,30 @@ jobs:
             echo "Built $file"
           done
 
+      - name: Verify desktop media tools
+        shell: bash
+        working-directory: apps/desktop/release
+        run: |
+          case "$RUNNER_OS" in
+            Linux)
+              dpkg-deb -f ./*.deb Depends | tr ',' '\n' | grep -w ffmpeg
+              rpm -qpR ./*.rpm | grep -Fx /usr/bin/ffmpeg
+              rpm -qpR ./*.rpm | grep -Fx /usr/bin/ffprobe
+              dpkg-deb -c ./*.deb > deb-files.txt
+              rpm -qpl ./*.rpm > rpm-files.txt
+              if grep -F '/resources/media-tools/' deb-files.txt rpm-files.txt; then exit 1; fi
+              ./*.AppImage --appimage-extract 'resources/media-tools/*'
+              tools=squashfs-root/resources/media-tools
+              ;;
+            Windows) tools=win-unpacked/resources/media-tools ;;
+            macOS) tools=mac-arm64/Mihako.app/Contents/Resources/media-tools ;;
+          esac
+          for tool in ffmpeg ffprobe; do
+            "$tools/$tool" -version | grep -E "^$tool version n?9[.]1[- ]"
+          done
+          "$tools/ffmpeg" -v error -f lavfi -i color=size=128x72 -frames:v 1 -c:v libx264 -y test.mkv
+          "$tools/ffprobe" -v error -show_entries stream=codec_name -of csv=p=0 test.mkv | grep -E '^h264[[:space:]]*$'
+
       - name: Upload desktop packages
         uses: actions/upload-artifact@v4
         with:

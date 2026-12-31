@@ -1,0 +1,44 @@
+{
+	"win32-x64": [
+		{
+			"url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.7z",
+			"sha256": "1a86f2c8b51b4990ae9a0b0f8bd4f345f5c79389d293ac3fda128a58ec507b16"
+		}
+	],
+	"linux-x64": [
+		{
+			"url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-31-12-43/ffmpeg-n9.1-70-g8012bd6348-linux64-gpl-9.1.tar.xz",
+			"sha256": "ccf33a202987e869a76ae369baf12e5d98d4f585086f460f8980ce51e51e9943"
+		}
+	],
+	"linux-arm64": [
+		{
+			"url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-31-12-43/ffmpeg-n9.1-70-g8012bd6348-linuxarm64-gpl-9.1.tar.xz",
+			"sha256": "90db90eeb38bb8b73bf41649ad4fa115882515e9ae2a7901d6bb6c32da9fdf27"
+		}
+	],
+	"darwin-x64": [
+		{
+			"url": "https://ffmpeg.martin-riedl.de/download/macos/amd64/1795212433_9.1/ffmpeg.zip",
+			"sha256": "35b3d82cccc2c1d644d49d15f5e57eb913a08ef68f798042c90eecec62c51f1e"
+		},
+		{
+			"url": "https://ffmpeg.martin-riedl.de/download/macos/amd64/1795212433_9.1/ffprobe.zip",
+			"sha256": "41ca7b7cba7992e33f1da3f1bf54db8ec103a4d387b1bfac3162062e8b1074ad"
+		}
+	],
+	"darwin-arm64": [
+		{
+			"url": "https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/ffmpeg.zip",
+			"sha256": "1f66e9a690a7f1c9e60b012379f8869c11818d1797f45b21dbb2f2564ba61ae1"
+		},
+		{
+			"url": "https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/ffprobe.zip",
+			"sha256": "6ef2df5f575042923a28537ab37adf936f28bf3e7b85de23a1447ed447ec1dbd"
+		}
+	],
+	"macLicense": {
+		"url": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/n9.1/COPYING.GPLv3",
+		"sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+	}
+}

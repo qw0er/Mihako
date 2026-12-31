@@ -76,7 +76,7 @@ Builds are unsigned, and the macOS build is not notarized.
 3. Open your library to start watching. In **Account** settings, enable local
    tracking or connect a tracking account.
 
-Install FFmpeg and FFprobe separately for media probing and transcoding.
+Windows, macOS and AppImage builds include FFmpeg and FFprobe. DEB and RPM packages require them as system dependencies.
 To connect to an existing server, see the [desktop guide](apps/desktop/README.md).
 
 ### Self-hosted server

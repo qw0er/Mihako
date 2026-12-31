@@ -16,7 +16,7 @@ On Linux, make the `.AppImage` executable before launching it. Builds are unsign
 
 Start with a fresh profile and server data directory. Earlier database formats cannot be opened in place.
 
-Install **FFmpeg** and **FFprobe** separately for media probing and transcoding. If the executables are outside `PATH`, set `MIHAKO_FFMPEG_PATH` and `MIHAKO_FFPROBE_PATH` to their absolute paths in the desktop application's environment and restart Mihako.
+Windows, macOS and AppImage builds include **FFmpeg** and **FFprobe**. Install DEB and RPM packages using a package manager to resolve the required system tools. To override either executable, set `MIHAKO_FFMPEG_PATH` and `MIHAKO_FFPROBE_PATH` to their absolute paths in the desktop application's environment and restart Mihako.
 
 ## Local vs external server
 

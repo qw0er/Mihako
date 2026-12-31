@@ -13,7 +13,7 @@
 		"start": "electron .",
 		"typecheck": "tsc --noEmit && tsc -p tsconfig.renderer.json",
 		"test": "vitest run",
-		"package": "npm run build && node prepare-package.mjs && electron-builder --projectDir dist/package"
+		"package": "npm run build && node prepare-package.mjs"
 	},
 	"dependencies": {
 		"@mihako/client-core": "1.0.0",

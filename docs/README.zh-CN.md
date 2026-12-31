@@ -68,7 +68,7 @@ Windows · macOS · Linux · Web · Docker
 2. 前往 **设置 → 媒体库 → 资源目录**，添加存放动画的文件夹。
 3. 打开媒体库即可观看。在账户设置中启用本地追踪，或关联追番平台账号。
 
-媒体探测和转码需要单独安装 FFmpeg 和 FFprobe。连接已有服务器的步骤见[桌面端指南](../apps/desktop/README.md)。
+Windows、macOS 和 AppImage 版本内置 FFmpeg 和 FFprobe，DEB 和 RPM 包通过系统依赖安装这两个工具。连接已有服务器的步骤见[桌面端指南](../apps/desktop/README.md)。
 
 ### 自托管服务器
 

@@ -1,8 +1,10 @@
+import { execFileSync } from "node:child_process";
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
+import { prepareMediaTools } from "./package-media-tools.mjs";
 
 const desktopDir = dirname(fileURLToPath(import.meta.url));
 const rootDir = join(desktopDir, "../..");
@@ -102,58 +104,109 @@ await cp(
 	join(desktopDir, "assets/linux-icon.png"),
 	join(stagingDir, "dist/linux-icon.png"),
 );
-await writeFile(
-	join(stagingDir, "package.json"),
-	`${JSON.stringify(
-		{
-			name: "mihako-desktop",
-			productName: "Mihako",
-			desktopName: "app.mihako.desktop.desktop",
-			version: rootPackage.version,
-			description: "Mihako desktop client",
-			author: { name: rootPackage.author, email: "m15517892713@gmail.com" },
-			homepage: "https://github.com/qw0er/Mihako",
-			license: rootPackage.license,
-			type: "module",
-			main: "dist/main/index.js",
-			dependencies: {
-				...backendRuntimeDependencies,
-				...desktopMainDependencies,
-			},
-			build: {
-				appId: "app.mihako.desktop",
-				artifactName: `mihako-desktop-\${version}-\${arch}.\${ext}`,
-				electronVersion,
-				// better-sqlite3 ships Node-API prebuilds for the release targets.
-				npmRebuild: false,
-				directories: { output: join(desktopDir, "release") },
-				files: [
-					"dist/**/*",
-					"!dist/icon.icns",
-					"!dist/icon.ico",
-					"!dist/linux-icon.png",
-					"backend-process.mjs",
-					"assets/**/*",
-					"!assets/app-icon.*",
-					"!assets/linux-icon.png",
-				],
-				asarUnpack: ["**/*.node", "**/node_modules/@img/**"],
-				linux: {
-					target: ["AppImage", "deb", "rpm"],
-					category: "AudioVideo",
-					icon: "dist/linux-icon.png",
-					syncDesktopName: true,
-				},
-				win: { target: ["nsis"], icon: "dist/icon.ico" },
-				mac: { target: ["dmg"], icon: "dist/icon.icns" },
-			},
-		},
-		null,
-		2,
-	)}\n`,
-);
-console.info("desktop.package.prepared", {
+const manifest = {
+	name: "mihako-desktop",
+	productName: "Mihako",
+	desktopName: "app.mihako.desktop.desktop",
 	version: rootPackage.version,
-	electronVersion,
-	icons: ["png", "icns", "ico"],
-});
+	description: "Mihako desktop client",
+	author: { name: rootPackage.author, email: "m15517892713@gmail.com" },
+	homepage: "https://github.com/qw0er/Mihako",
+	license: rootPackage.license,
+	type: "module",
+	main: "dist/main/index.js",
+	dependencies: {
+		...backendRuntimeDependencies,
+		...desktopMainDependencies,
+	},
+	build: {
+		appId: "app.mihako.desktop",
+		artifactName: `mihako-desktop-\${version}-\${arch}.\${ext}`,
+		electronVersion,
+		// better-sqlite3 ships Node-API prebuilds for the release targets.
+		npmRebuild: false,
+		directories: { output: join(desktopDir, "release") },
+		files: [
+			"dist/**/*",
+			"!dist/icon.icns",
+			"!dist/icon.ico",
+			"!dist/linux-icon.png",
+			"backend-process.mjs",
+			"assets/**/*",
+			"!assets/app-icon.*",
+			"!assets/linux-icon.png",
+		],
+		asarUnpack: ["**/*.node", "**/node_modules/@img/**"],
+		linux: {
+			target: ["AppImage"],
+			category: "AudioVideo",
+			icon: "dist/linux-icon.png",
+			syncDesktopName: true,
+		},
+		// Append to electron-builder's default desktop dependencies.
+		deb: { fpm: ["-d", "ffmpeg"] },
+		rpm: { fpm: ["-d", "/usr/bin/ffmpeg", "-d", "/usr/bin/ffprobe"] },
+		win: { target: ["nsis"], icon: "dist/icon.ico" },
+		mac: { target: ["dmg"], icon: "dist/icon.icns" },
+	},
+};
+const args = process.argv.slice(2);
+async function packageDesktop(build) {
+	await writeFile(
+		join(stagingDir, "package.json"),
+		JSON.stringify({ ...manifest, build }, null, 2),
+	);
+	console.info("desktop.package.building", {
+		platform: process.platform,
+		bundledMediaTools: Boolean(build.extraResources),
+	});
+	execFileSync(
+		process.execPath,
+		[
+			require.resolve("electron-builder/cli.js"),
+			"--projectDir",
+			stagingDir,
+			...args,
+		],
+		{ stdio: "inherit" },
+	);
+}
+
+// All targets in one builder invocation share the same unpacked resources.
+// Split explicit --linux selections too, so a DEB-only build stays offline for FFmpeg.
+if (process.platform === "linux") {
+	const targets = [];
+	for (let i = 0; i < args.length; ) {
+		const arg = args[i];
+		if (arg === "--linux" || arg === "-l") {
+			args.splice(i, 1);
+			while (args[i] && !args[i].startsWith("-"))
+				targets.push(args.splice(i, 1)[0]);
+		} else if (arg.startsWith("--linux=")) {
+			targets.push(args.splice(i, 1)[0].slice("--linux=".length));
+		} else i++;
+	}
+	if (!targets.length)
+		targets.push(
+			...(args.includes("--dir") ? ["dir"] : ["deb", "rpm", "AppImage"]),
+		);
+	const system = targets.filter((target) =>
+		["deb", "rpm"].includes(target.split(":")[0]),
+	);
+	const bundled = targets.filter((target) => !system.includes(target));
+	const linuxBuild = (target) => ({
+		...manifest.build,
+		linux: { ...manifest.build.linux, target },
+	});
+	if (system.length) await packageDesktop(linuxBuild(system));
+	if (bundled.length)
+		await packageDesktop({
+			...linuxBuild(bundled),
+			extraResources: [await prepareMediaTools(join(desktopDir, "dist"))],
+		});
+} else {
+	await packageDesktop({
+		...manifest.build,
+		extraResources: [await prepareMediaTools(join(desktopDir, "dist"))],
+	});
+}

@@ -140,9 +140,25 @@ compatibility library `libcrypt.so.1`. Install it with
 `sudo dnf install libxcrypt-compat` before packaging if it is not already present.
 
 The package includes Electron, the Mihako backend, SQLite and database
-migrations. It runs without system Node.js. Install FFmpeg and FFprobe
-separately for media probing and transcoding. If the executables are outside
-PATH, set `MIHAKO_FFMPEG_PATH` and `MIHAKO_FFPROBE_PATH` to their absolute
+migrations. It runs without system Node.js. Windows, macOS and AppImage builds
+bundle FFmpeg and FFprobe from the 9.1 release line under `resources/media-tools`.
+
+| Target | Build | Packaging prerequisite |
+| --- | --- | --- |
+| Windows x64 | [Gyan Full](https://github.com/GyanD/codexffmpeg/releases/tag/9.1) | 7-Zip (`7z.exe` on PATH) |
+| macOS | [Martin Riedl](https://ffmpeg.martin-riedl.de/) | `unzip` |
+| AppImage | [FFmpeg-Builds static GPL](https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/tag/autobuild-2026-12-31-12-43) | `tar` with XZ support |
+
+Packaging verifies SHA-256 hashes from `media-tools.json`, caches downloads
+in `dist/media-cache` and checks both executables before bundling. Update
+the pinned URLs and hashes together. Check the license and corresponding
+source for each build before distribution. Builds with `--enable-nonfree`
+are rejected.
+
+DEB requires the `ffmpeg` package and RPM requires providers for
+`/usr/bin/ffmpeg` and `/usr/bin/ffprobe`. These targets and development
+use system versions without a 9.1 requirement.
+To override the defaults, set `MIHAKO_FFMPEG_PATH` and `MIHAKO_FFPROBE_PATH` to their absolute
 paths in the desktop application's environment and restart Mihako. Media
 tools are detected when a feature first needs them. If the bundled backend
 fails to start, check the diagnostic log shown in the error dialog.
