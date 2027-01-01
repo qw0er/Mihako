@@ -17,7 +17,7 @@ Watch local files, track shows or share a library across devices. Set up downloa
 
 [**Get started**](#getting-started) ·
 [Download desktop app](https://github.com/qw0er/Mihako/releases/latest) ·
-[Self-host](#self-hosted-server) ·
+[Self-host](https://qw0er.github.io/Mihako/download/#self-host) ·
 [User guide](docs/guide/README.md) ·
 [FAQ](#faq) ·
 [Changelog](CHANGELOG.md)
@@ -58,7 +58,7 @@ Airing times and viewing progress are illustrative. Mihako does not supply anime
 ## Getting started
 
 - **Watch on this computer.** [Download Desktop](#desktop-app) and add a folder of videos. No Docker required.
-- **Watch on multiple devices.** [Deploy Mihako](#self-hosted-server) on a NAS or server to share your library and playback progress across computers, phones and tablets.
+- **Watch on multiple devices.** [Deploy Mihako](https://qw0er.github.io/Mihako/download/#self-host) on a NAS or server to share your library and playback progress across computers, phones and tablets.
 
 Already have a Mihako server? Open its address in a browser or [connect the desktop app](docs/guide/desktop.md#local-vs-external-server).
 
@@ -87,23 +87,21 @@ To connect to an existing server, see the [desktop guide](docs/guide/desktop.md#
 
 ### Self-hosted server
 
-This command starts only Web and Backend on `127.0.0.1:3000` with a managed media volume.
-For a NAS, configure [network access](docs/guide/deployment.md#network-and-reverse-proxy) and use `--media` to [mount existing files](docs/guide/deployment.md#media-directories) before installing.
-You need Docker with Compose v2 and Python 3.9+.
+[**Generate a deployment command**](https://qw0er.github.io/Mihako/download/#self-host) for your network, media folders and optional download services. Run it on your NAS or server, then follow the installer prompts to find the initial password and sign in.
+
+<details>
+<summary>Try Docker Compose on this computer only</summary>
+
+Requires Docker with Compose v2 and Python 3.9+. This command starts only Web and Backend on `127.0.0.1:3000` with a managed volume. It does not mount existing media folders.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/qw0er/Mihako/main/scripts/install.pyz -o /tmp/mihako-install.pyz
 python3 /tmp/mihako-install.pyz install --engine docker --deploy-dir "$HOME/mihako"
 ```
 
-The installer prints the address and
-management commands for the deployment. Read the initial password from the Backend
-logs, then add your media and configure services in Settings.
+</details>
 
-For host media directories, rootless Podman Quadlet, optional qBittorrent and
-Jackett services, or a backend-only deployment, see the
-[deployment guide](docs/guide/deployment.md). From a source checkout, you can run
-`python3 scripts/install.pyz install` instead.
+See the [deployment guide](docs/guide/deployment.md) for manual installation, reconfiguration and Backend-only deployments.
 
 ## Integrations
 

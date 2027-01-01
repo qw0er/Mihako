@@ -17,7 +17,7 @@
 
 [**快速开始**](#快速开始) ·
 [下载桌面端](https://github.com/qw0er/Mihako/releases/latest) ·
-[自托管部署](#自托管服务器) ·
+[自托管部署](https://qw0er.github.io/Mihako/zh-cn/download/#self-host) ·
 [使用指南](guide/README.md) ·
 [常见问题](#常见问题) ·
 [更新日志](../CHANGELOG.md)
@@ -53,7 +53,7 @@ Windows · macOS · Linux · Web · Docker
 ## 快速开始
 
 - **在这台电脑上观看**　[下载桌面端](#桌面端)，添加存放动画的文件夹即可观看，无需安装 Docker。
-- **在多台设备上观看**　在 NAS 或服务器上[部署 Mihako](#自托管服务器)，在电脑、手机和平板上共享媒体库和播放进度。
+- **在多台设备上观看**　在 NAS 或服务器上[部署 Mihako](https://qw0er.github.io/Mihako/zh-cn/download/#self-host)，在电脑、手机和平板上共享媒体库和播放进度。
 
 已有 Mihako 服务器？用浏览器打开服务器地址，或[连接桌面端](guide/desktop.md#local-vs-external-server)。
 
@@ -80,16 +80,21 @@ Windows、macOS 和 AppImage 版本内置 FFmpeg 和 FFprobe，DEB 和 RPM 包�
 
 ### 自托管服务器
 
-以下命令仅启动网页端和后端，监听 `127.0.0.1:3000`，使用托管媒体卷。在 NAS 上部署时，请先配置[网络访问](guide/deployment.md#network-and-reverse-proxy)，并用 `--media` [挂载已有目录](guide/deployment.md#media-directories)。需要 Docker、Compose v2 和 Python 3.9 或更高版本。
+[**生成部署命令**](https://qw0er.github.io/Mihako/zh-cn/download/#self-host)，选择访问方式、已有媒体目录和可选的下载服务。将生成的命令复制到 NAS 或服务器上执行，然后按照安装器提示获取初始密码并登录。
+
+<details>
+<summary>仅在本机试用 Docker Compose</summary>
+
+需要 Docker、Compose v2 和 Python 3.9 或更高版本。以下命令仅启动网页端和后端，监听 `127.0.0.1:3000`，使用托管媒体卷，不会挂载已有目录。
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/qw0er/Mihako/main/scripts/install.pyz -o /tmp/mihako-install.pyz
 python3 /tmp/mihako-install.pyz install --engine docker --deploy-dir "$HOME/mihako"
 ```
 
-安装完成后会显示访问地址和管理命令。从后端日志中获取初始密码，登录后在设置中添加媒体并配置服务。
+</details>
 
-如需挂载宿主机目录、使用无根模式的 Podman Quadlet、启用 qBittorrent 和 Jackett，或仅部署后端，请参阅[部署指南](guide/deployment.md)。从源码安装也可以直接运行 `python3 scripts/install.pyz install`。
+手动安装、修改已有部署或仅部署后端，请参阅[部署指南](guide/deployment.md)。
 
 ## 服务集成
 
