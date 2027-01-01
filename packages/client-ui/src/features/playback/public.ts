@@ -20,4 +20,10 @@ export interface PlaybackUiSlots {
 		onRecheck(): void;
 		onAssetsChanged(): void;
 	}): ReactNode;
+	renderPreparationGuidance?(input: {
+		fileId: string;
+		source: PlaybackSource | null;
+		fileSizeBytes?: number | null;
+		onOpenOptions?(): void;
+	}): ReactNode;
 }

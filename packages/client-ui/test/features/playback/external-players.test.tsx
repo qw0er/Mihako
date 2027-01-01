@@ -4,7 +4,10 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { DesktopExternalPlayerSettings } from "../../../../../apps/desktop/src/renderer/settings/external-player-settings.js";
 import { WebExternalPlayerSettings } from "../../../../../apps/web/src/settings/external-player-settings.js";
 import * as playbackApi from "../../../src/features/playback/player/api.js";
-import { PlaybackActionsMenu } from "../../../src/features/playback/player/components/external-player-menu.js";
+import {
+	ExternalPlayerMenu,
+	PlaybackActionsMenu,
+} from "../../../src/features/playback/player/components/external-player-menu.js";
 import * as resourceApi from "../../../src/features/resources/resource-access/api.js";
 import {
 	detectClientPlatform,
@@ -426,4 +429,31 @@ test("failed media validation disables handoff and retry rechecks access", async
 			screen.getByRole("menuitem", { name: "IINA" }).getAttribute("href"),
 		).toContain("iina://"),
 	);
+});
+
+test("ExternalPlayerMenu launches a configured player directly", async () => {
+	const preset: CommandPlayer = { ...commandPlayer, id: "preset:mpv" };
+	const host = commandHost(preset);
+	const launch = vi.mocked(host.launch);
+	vi.spyOn(testPlatform, "externalPlayers", "get").mockReturnValue(host);
+	render(<ExternalPlayerMenu fileId="file_123" />, { wrapper: HashRouter });
+	fireEvent.click(
+		screen.getByRole("button", { name: "Open in external player" }),
+	);
+	const item = await screen.findByRole("menuitem", { name: "mpv" });
+	fireEvent.click(item);
+	await waitFor(() =>
+		expect(launch).toHaveBeenCalledWith(preset, {
+			url: `${window.location.origin}/api/media/file_123?access_token=test-token`,
+			mimeType: "video/mp4",
+		}),
+	);
+});
+
+test("ExternalPlayerMenu links to playback settings when no players are configured", () => {
+	vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Linux X11");
+	vi.spyOn(navigator, "platform", "get").mockReturnValue("Linux x86_64");
+	render(<ExternalPlayerMenu fileId="file_123" />, { wrapper: HashRouter });
+	const link = screen.getByRole("link", { name: "Set up external player" });
+	expect(link.getAttribute("href")).toBe("#/settings?section=playback");
 });

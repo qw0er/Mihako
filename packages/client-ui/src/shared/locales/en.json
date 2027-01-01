@@ -269,6 +269,7 @@
 	},
 	"externalPlayers": {
 		"open": "Open in external player",
+		"setup": "Set up external player",
 		"moreActions": "More playback options",
 		"manage": "Manage custom players",
 		"title": "External players",
@@ -361,6 +362,7 @@
 			"unknown": "Playback failed. Retry playback or check the selected media version."
 		},
 		"versionsUnavailable": "Available playback versions could not be refreshed. Current playback is unchanged.",
+		"copyModesHint": "Pre-transcoding creates a reusable server copy. Download video saves a standalone file, and Desktop offline cache stays inside Mihako without the server.",
 		"unavailableTrack": "Requested track unavailable",
 		"continuation": {
 			"label": "Next episode",
@@ -558,6 +560,13 @@
 		},
 		"open": "Show preparation options",
 		"pretranscode": "Pre-transcode",
+		"manageCopies": "Manage prepared copies",
+		"recoveryHint": "Pre-transcoding creates a reusable server copy and takes time.",
+		"recoveryHintWithSize": "Pre-transcoding creates a reusable server copy and takes time (original file: {{size}}).",
+		"runningBackground": "{{status}} in the background.",
+		"runningProgress": "{{status}} ({{percent}}%) in the background.",
+		"readyHint": "A prepared copy is ready. Open Playback options to switch versions.",
+		"readyHintWithSize": "A prepared copy is ready ({{size}}). Open Playback options to switch versions.",
 		"configure": "Set transcode profile",
 		"monitor": "Transcoding tasks",
 		"activeCount_one": "{{count}} active",

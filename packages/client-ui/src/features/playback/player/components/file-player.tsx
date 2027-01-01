@@ -20,7 +20,10 @@ import { directoryPath } from "../../../../shared/navigation.js";
 import type { NextEpisodeAction, PlaybackUiSlots } from "../../public.js";
 import { usePlaybackController } from "../hooks/use-playback-controller.js";
 
-import { PlaybackActionsMenu } from "./external-player-menu.js";
+import {
+	ExternalPlayerMenu,
+	PlaybackActionsMenu,
+} from "./external-player-menu.js";
 import { PlaybackVersionSelection } from "./version-selection.js";
 import VideoPlayer from "./video-player.js";
 
@@ -112,6 +115,12 @@ export default function FilePlayer({
 		onAssetsChanged,
 		showLabel: true,
 	});
+	const preparationGuidance = slots?.renderPreparationGuidance?.({
+		fileId: data.file.id,
+		source,
+		fileSizeBytes: data.file.sizeBytes,
+		onOpenOptions: () => setOptionsOpen(true),
+	});
 	return (
 		<section
 			className="flex min-w-0 flex-col gap-3 sm:gap-4"
@@ -159,7 +168,9 @@ export default function FilePlayer({
 							{t("player.assets.original")}
 						</Button>
 						{preparationAction}
+						<ExternalPlayerMenu fileId={data.file.id} />
 					</div>
+					{preparationGuidance}
 				</section>
 			)}
 			{active && source && (
@@ -192,6 +203,22 @@ export default function FilePlayer({
 										onPlaybackRecovered={selection.recovered}
 										onReselect={recheck}
 										onAudioChange={selectAudio}
+										renderCompatibilityRecovery={(retryButton) => (
+											<div className="flex max-w-lg flex-col items-center gap-3">
+												<div className="flex flex-wrap items-center justify-center gap-2">
+													{retryButton}
+													{preparationAction}
+													<ExternalPlayerMenu fileId={data.file.id} />
+													<Button
+														variant="outline"
+														onClick={() => setOptionsOpen(true)}
+													>
+														{t("player.options")}
+													</Button>
+												</div>
+												{preparationGuidance}
+											</div>
+										)}
 									/>
 								</QueryScope>
 							</div>
@@ -289,6 +316,10 @@ export default function FilePlayer({
 						/>
 					)}
 					<div className="action-row">{!blocked && preparationAction}</div>
+					{preparationGuidance}
+					<p className="text-xs text-muted-foreground">
+						{t("player.copyModesHint")}
+					</p>
 				</DialogContent>
 			</Dialog>
 		</section>

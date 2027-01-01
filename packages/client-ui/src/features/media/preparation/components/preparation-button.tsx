@@ -93,7 +93,9 @@ export function PreparationButton({
 					? "preparation.checking"
 					: task?.status === "ready"
 						? "preparation.status.ready"
-						: "preparation.pretranscode",
+						: task?.status === "failed" || task?.status === "cancelled"
+							? "preparation.retry"
+							: "preparation.pretranscode",
 	);
 	const disabled = pending
 		? busy || task?.status === "cancelling"

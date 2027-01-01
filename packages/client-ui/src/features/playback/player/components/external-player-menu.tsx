@@ -12,7 +12,10 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { useQueryScope } from "../../../../shared/api/queries.js";
-import { Button } from "../../../../shared/components/ui/button.js";
+import {
+	Button,
+	buttonStyles,
+} from "../../../../shared/components/ui/button.js";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -31,9 +34,8 @@ import { CacheMenuItem } from "../../offline/public.js";
 import { resolveMediaLink } from "../media-link.js";
 import MediaLink from "./media-link.js";
 
-function ExternalPlayerSubmenu({ fileId }: { fileId: string }) {
+function useExternalPlayerLauncher(fileId: string, open: boolean) {
 	const { t } = useTranslation();
-	const [open, setOpen] = useState(false);
 	const client = useQueryClient();
 	const scope = useQueryScope();
 	const catalog = useExternalPlayers();
@@ -80,10 +82,128 @@ function ExternalPlayerSubmenu({ fileId }: { fileId: string }) {
 				title: t("player.mediaLinkError"),
 			});
 	}, [open, media.error, fileId, t]);
+	return { catalog, players, media, target, launchingId, launch };
+}
+
+function ExternalPlayerItems({
+	open,
+	launcher,
+}: {
+	open: boolean;
+	launcher: ReturnType<typeof useExternalPlayerLauncher>;
+}) {
+	const { t } = useTranslation();
+	const { catalog, players, media, target, launchingId, launch } = launcher;
+	return (
+		<>
+			{players.map((player) => {
+				const launching = launchingId === player.id;
+				const disabled = !target || launchingId !== null;
+				const content = (
+					<>
+						{launching ? (
+							<Spinner />
+						) : (
+							<ExternalLink size={16} aria-hidden="true" />
+						)}
+						<span className="min-w-0 break-all">{player.name}</span>
+					</>
+				);
+				return catalog.mode === "command" ? (
+					<DropdownMenuItem
+						key={player.id}
+						disabled={disabled}
+						label={player.name}
+						onClick={() => void launch(player)}
+					>
+						{content}
+					</DropdownMenuItem>
+				) : (
+					<DropdownMenuItem
+						key={player.id}
+						disabled={disabled}
+						label={player.name}
+						render={
+							<ExternalPlayerLink
+								href={target ? catalog.link?.(player, target) : undefined}
+								onLaunch={target ? () => void launch(player) : undefined}
+							/>
+						}
+					>
+						{content}
+					</DropdownMenuItem>
+				);
+			})}
+			{open && media.error && (
+				<DropdownMenuItem
+					closeOnClick={false}
+					onClick={() => void media.refetch()}
+				>
+					<RefreshCw size={16} aria-hidden="true" />
+					{t("actions.retry")}
+				</DropdownMenuItem>
+			)}
+			<DropdownMenuItem
+				render={<Link to="/settings?section=playback" />}
+				onClick={() =>
+					console.info("[Playback] External player settings requested.")
+				}
+			>
+				<Settings size={16} aria-hidden="true" />
+				{t("externalPlayers.manage")}
+			</DropdownMenuItem>
+		</>
+	);
+}
+
+export function ExternalPlayerMenu({
+	fileId,
+	variant = "outline",
+}: {
+	fileId: string;
+	variant?: "outline" | "secondary";
+}) {
+	const { t } = useTranslation();
+	const [open, setOpen] = useState(false);
+	const launcher = useExternalPlayerLauncher(fileId, open);
+	if (launcher.players.length === 0)
+		return (
+			<Link
+				className={buttonStyles(variant)}
+				to="/settings?section=playback"
+				onClick={() =>
+					console.info("[Playback] External player settings requested.")
+				}
+			>
+				<ExternalLink className="size-4" aria-hidden="true" />
+				{t("externalPlayers.setup")}
+			</Link>
+		);
+	return (
+		<DropdownMenu open={open} onOpenChange={setOpen}>
+			<DropdownMenuTrigger render={<Button variant={variant} />}>
+				{launcher.media.isFetching ? (
+					<Spinner />
+				) : (
+					<ExternalLink className="size-4" aria-hidden="true" />
+				)}
+				{t("externalPlayers.open")}
+			</DropdownMenuTrigger>
+			<DropdownMenuContent>
+				<ExternalPlayerItems open={open} launcher={launcher} />
+			</DropdownMenuContent>
+		</DropdownMenu>
+	);
+}
+
+function ExternalPlayerSubmenu({ fileId }: { fileId: string }) {
+	const { t } = useTranslation();
+	const [open, setOpen] = useState(false);
+	const launcher = useExternalPlayerLauncher(fileId, open);
 	return (
 		<DropdownMenuSub open={open} onOpenChange={setOpen}>
 			<DropdownMenuSubTrigger>
-				{media.isFetching ? (
+				{launcher.media.isFetching ? (
 					<Spinner />
 				) : (
 					<ExternalLink size={16} aria-hidden="true" />
@@ -92,62 +212,7 @@ function ExternalPlayerSubmenu({ fileId }: { fileId: string }) {
 				<ChevronRight className="ml-auto size-4" aria-hidden="true" />
 			</DropdownMenuSubTrigger>
 			<DropdownMenuContent submenu>
-				{players.map((player) => {
-					const launching = launchingId === player.id;
-					const disabled = !target || launchingId !== null;
-					const content = (
-						<>
-							{launching ? (
-								<Spinner />
-							) : (
-								<ExternalLink size={16} aria-hidden="true" />
-							)}
-							<span className="min-w-0 break-all">{player.name}</span>
-						</>
-					);
-					return catalog.mode === "command" ? (
-						<DropdownMenuItem
-							key={player.id}
-							disabled={disabled}
-							label={player.name}
-							onClick={() => void launch(player)}
-						>
-							{content}
-						</DropdownMenuItem>
-					) : (
-						<DropdownMenuItem
-							key={player.id}
-							disabled={disabled}
-							label={player.name}
-							render={
-								<ExternalPlayerLink
-									href={target ? catalog.link?.(player, target) : undefined}
-									onLaunch={target ? () => void launch(player) : undefined}
-								/>
-							}
-						>
-							{content}
-						</DropdownMenuItem>
-					);
-				})}
-				{open && media.error && (
-					<DropdownMenuItem
-						closeOnClick={false}
-						onClick={() => void media.refetch()}
-					>
-						<RefreshCw size={16} aria-hidden="true" />
-						{t("actions.retry")}
-					</DropdownMenuItem>
-				)}
-				<DropdownMenuItem
-					render={<Link to="/settings?section=playback" />}
-					onClick={() =>
-						console.info("[Playback] External player settings requested.")
-					}
-				>
-					<Settings size={16} aria-hidden="true" />
-					{t("externalPlayers.manage")}
-				</DropdownMenuItem>
+				<ExternalPlayerItems open={open} launcher={launcher} />
 			</DropdownMenuContent>
 		</DropdownMenuSub>
 	);

@@ -8,6 +8,7 @@ import type {
 import {
 	type CSSProperties,
 	lazy,
+	type ReactNode,
 	Suspense,
 	useCallback,
 	useEffect,
@@ -64,6 +65,15 @@ interface VideoPlayerProps {
 	onPlaybackRecovered(): void;
 	onAudioChange(index: number | null): void;
 	onReselect(): void;
+	renderCompatibilityRecovery?:
+		| ((retryButton: ReactNode) => ReactNode)
+		| undefined;
+}
+
+function isCompatibilityFailure(
+	reason: "restore" | PlaybackFailure["reason"] | undefined,
+): boolean {
+	return reason === "engine" || reason === "unknown";
 }
 
 export default function VideoPlayer(props: VideoPlayerProps) {
@@ -137,6 +147,7 @@ function VideoAttempt({
 	onPlaybackFailure,
 	onPlaybackRecovered,
 	onReselect,
+	renderCompatibilityRecovery,
 	retry,
 	audioParam,
 	sourceVersion,
@@ -248,6 +259,7 @@ function VideoAttempt({
 				reason,
 				httpStatus,
 				operation,
+				compatibilityFailure: isCompatibilityFailure(reason),
 			});
 			setFailure(reason);
 			setFailedSession(error.sessionId);
@@ -399,11 +411,19 @@ function VideoAttempt({
 				/>
 			</div>
 			{failureLabel && (
-				<div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-black/90 p-4 text-center text-white">
+				<div className="dark absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 overflow-y-auto bg-black/90 p-4 text-center text-white">
 					<p role="alert">{failureLabel}</p>
-					<Button variant="secondary" onClick={() => void retryPlayback()}>
-						{t("actions.retry")}
-					</Button>
+					{isCompatibilityFailure(failure) && renderCompatibilityRecovery ? (
+						renderCompatibilityRecovery(
+							<Button variant="secondary" onClick={() => void retryPlayback()}>
+								{t("actions.retry")}
+							</Button>,
+						)
+					) : (
+						<Button variant="secondary" onClick={() => void retryPlayback()}>
+							{t("actions.retry")}
+						</Button>
+					)}
 				</div>
 			)}
 		</>

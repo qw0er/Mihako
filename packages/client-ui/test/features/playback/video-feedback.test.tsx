@@ -430,3 +430,43 @@ test("unmounting captures live player snapshot even without a recent timeupdate"
 		expect.anything(),
 	);
 });
+
+test.each([
+	{ reason: "engine" as const, expected: true },
+	{ reason: "unknown" as const, expected: true },
+	{ reason: "server" as const, expected: false },
+	{ reason: "network" as const, expected: false },
+])(
+	"renders compatibility recovery only for engine/unknown failures ($reason)",
+	async ({ reason, expected }) => {
+		const input = props();
+		const view = render(
+			<VideoPlayer
+				{...input}
+				renderCompatibilityRecovery={(retryButton) => (
+					<div data-testid="compatibility-recovery">
+						{retryButton}
+						<button type="button">Pre-transcode</button>
+					</div>
+				)}
+			/>,
+		);
+		const player = await mounted();
+		await act(() =>
+			player.error({
+				fatal: true,
+				operation: "playback",
+				reason,
+				message: "Playback error.",
+			}),
+		);
+		if (expected) {
+			expect(view.getByTestId("compatibility-recovery")).toBeTruthy();
+			expect(view.getByRole("button", { name: "Pre-transcode" })).toBeTruthy();
+			expect(view.getByRole("button", { name: "Retry" })).toBeTruthy();
+		} else {
+			expect(view.queryByTestId("compatibility-recovery")).toBeNull();
+			expect(view.getByRole("button", { name: "Retry" })).toBeTruthy();
+		}
+	},
+);
