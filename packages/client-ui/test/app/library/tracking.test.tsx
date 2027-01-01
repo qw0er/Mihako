@@ -309,7 +309,9 @@ test("Library filters allow All works before local setup and disable viewing sta
 			}),
 		).toBe(true),
 	);
-	await screen.findByText(/No associated anime yet/);
+	await screen.findByText(
+		"Add a folder on the server using its filesystem path, or discover shows to track without files.",
+	);
 });
 
 test("schedule groups local days, separates unconfirmed times and keeps the schedule return path", async () => {

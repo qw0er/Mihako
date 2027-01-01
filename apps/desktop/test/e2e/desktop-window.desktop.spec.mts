@@ -19,7 +19,10 @@ async function launchWindowTest(profile: string) {
 }
 
 async function openDesktopSettings(page: Page) {
-	await page.getByRole("link", { name: "Settings", exact: true }).click();
+	await page
+		.getByRole("navigation", { name: "Primary navigation" })
+		.getByRole("link", { name: "Settings", exact: true })
+		.click();
 	await page.getByRole("link", { name: "Desktop", exact: true }).click();
 }
 
