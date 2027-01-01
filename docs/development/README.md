@@ -5,6 +5,7 @@ Start with [Architecture](architecture.md) for system and module boundaries and
 
 - [Client hosts and device sessions](clients.md), [UI design](design-system.md), and [Playback](playback.md)
 - [Acquisition](acquisition.md), [Database](database-design.md), and [Persistent data](persistent-data.md)
+- [Built-in rqbit and external torrent clients](torrent-clients.md) (proposed)
 - [Legacy compatibility](legacy-compatibility.md) and [Operations](../guide/operations.md)
 - [New user experience and usability audit](usability-audit.md)
 

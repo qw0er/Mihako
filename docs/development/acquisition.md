@@ -2,6 +2,10 @@
 
 [Architecture](architecture.md) · [Watching automation](../guide/watching-automation.md) · [Acquisition profiles](../guide/acquisition-profiles.md) · [Jackett setup](../guide/jackett-setup.md)
 
+This page describes the current qBittorrent integration. The [torrent client
+proposal](torrent-clients.md) covers replacing bundled qBittorrent with rqbit,
+transfer ownership and scan exclusions for incomplete downloads.
+
 [Composition](../../apps/server/src/app/composition/sources.ts) passes the
 Sources request budget and a public torrent reader factory to Jackett. Each
 connection closes its own reader. Redirects share origin and indexer limits
