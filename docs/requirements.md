@@ -179,8 +179,18 @@ Cross-database correspondence and offline ID mapping (M14) recommend candidate t
 | ID | Item | Delivery | Status | Details | First release |
 | --- | --- | --- | --- | --- | --- |
 | S15 | Upgrade an existing episode to a preferred release | Not started | Optional | — | — |
+| S16 | Search for torrents directly in Mihako | Not started | Planned | [Built-in torrent search](#built-in-torrent-search-s16) | — |
 
-See [resource search and release selection (S09)](implemented-requirements.md#resource-search-and-release-selection-s09).
+#### Built-in Torrent Search (S16)
+
+Users can find torrent releases for a work or episode without installing or
+configuring Jackett. Users can enable Nyaa and AnimeGarden together, add an
+external Jackett instance and keep custom RSS feeds. Search results from
+enabled providers are merged and deduplicated before the existing
+[resource search and release selection (S09)](implemented-requirements.md#resource-search-and-release-selection-s09)
+workflow ranks releases for individual downloads and subscriptions. If one
+source fails, users can still see results from the others and tell that coverage
+is partial. See the [torrent search proposal](development/torrent-search.md).
 
 ### 2.6 Downloads and Automatic Ingestion
 
@@ -190,6 +200,15 @@ See [resource search and release selection (S09)](implemented-requirements.md#re
 | D11 | Configure seeding policies | Not started | Optional | — | — |
 | D12 | Configure download bandwidth schedules | Not started | Optional | — | — |
 | D13 | Configure download storage policies | Not started | Optional | — | — |
+| D15 | Replace bundled qBittorrent with built-in rqbit | Not started | Planned | [Built-in downloads](#built-in-downloads-d15) | — |
+
+#### Built-in Downloads (D15)
+
+Desktop and server installations use rqbit as the sole built-in torrent client
+by default. Users can download individual episodes and selected files from
+season packs without configuring a separate downloader. Incomplete files stay
+out of the library. Users can still connect an external qBittorrent instance.
+See the [torrent client proposal](development/torrent-clients.md).
 
 ### 2.7 Desktop and Other Clients
 

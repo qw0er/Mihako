@@ -2,7 +2,9 @@
 
 [Architecture](architecture.md) · [Watching automation](../guide/watching-automation.md) · [Acquisition profiles](../guide/acquisition-profiles.md) · [Jackett setup](../guide/jackett-setup.md)
 
-This page describes the current qBittorrent integration. The [torrent client
+This page describes the current Jackett and qBittorrent integrations.
+The [torrent search proposal](torrent-search.md) covers combining built-in
+providers with external indexers and custom RSS feeds. The [torrent client
 proposal](torrent-clients.md) covers replacing bundled qBittorrent with rqbit,
 transfer ownership and scan exclusions for incomplete downloads.
 
