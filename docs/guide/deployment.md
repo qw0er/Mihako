@@ -30,7 +30,7 @@ to change mounts or services. Switching mounts does not move your files.
    installation. For Desktop over HTTP, also [enable device access](#device-access-over-http).
 3. Run the installation. For Docker Compose, open the deployment directory
    (`cd "$HOME/mihako"` with the example below) and run
-   `docker compose logs backend` to read the initial password.
+   `docker compose logs --no-color backend | grep -F 'Initial password:'` to read the initial password.
 4. From a second device, open the server address and sign in. Check **Files**
    for a known video and play it. If the page loads but files are missing,
    check [media mounts](#media-directories) and use the container path in
@@ -324,6 +324,19 @@ Run Docker commands from the deployment folder (with Docker socket access or `su
 | Start all | `docker compose up -d` | `systemctl --user start mihako.target` |
 
 For `--test` Quadlet deployments, use `mihako-test.target` and `mihako-test-*.service`.
+
+### Finding the initial password
+
+Ask the server owner for the password if someone else installed Mihako.
+For a new installation, run the command printed by the installer on the server.
+For the default rootless Quadlet deployment use
+`journalctl --user -u mihako-backend.service --no-pager -g 'Initial password:' -n 1`.
+
+Backend prints the generated password once at first startup. If startup is
+still in progress, retry shortly. Restarting does not generate a new password.
+After changing the password, the original log entry no longer works.
+If the logs are gone and you have lost the current password, follow the reset
+steps below. Resetting and restarting signs out all devices and revokes media links.
 
 ### Resetting the password
 

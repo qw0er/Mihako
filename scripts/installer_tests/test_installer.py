@@ -1072,6 +1072,7 @@ class InstallerTests(unittest.TestCase):
         self.assertTrue(all(call["tag"] is None for call in compose_calls))
         self.assertTrue(all(call["profiles"] is None for call in compose_calls))
         self.assertTrue(all("--profile" not in call["args"] for call in compose_calls))
+        self.assertIn("logs --no-color backend | grep -F 'Initial password:'", result.stderr)
         self.assertIn(
             f"Services started. Open http://127.0.0.1:{port} ",
             (fixture.target / "install.log").read_text(encoding="utf-8"),

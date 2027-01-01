@@ -175,6 +175,11 @@ test("previews local, NAS, and proxy installations and rejects invalid configura
 	});
 	await serveBuild(page);
 	await page.goto(`${base}download/`);
+	assert.ok(
+		(await page.locator("#logs").textContent()).includes(
+			"grep -F 'Initial password:'",
+		),
+	);
 	const control = (name) => page.locator(`[name="${name}"]`);
 	const command = () => page.locator("#install-command").textContent();
 	const invalid = async () => {
@@ -239,6 +244,11 @@ test("previews local, NAS, and proxy installations and rejects invalid configura
 	await invalid();
 	await control("port").fill("3000");
 	assert.match(await command(), /--engine podman/);
+	assert.ok(
+		(await page.locator("#logs").textContent()).includes(
+			"-g 'Initial password:' -n 1",
+		),
+	);
 	assert.doesNotMatch(
 		await command(),
 		/--media|--qbit|--jackett|--bind|--allow-device-http/,

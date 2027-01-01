@@ -1113,6 +1113,11 @@
 	},
 	"auth": {
 		"login": {
+			"help": "First sign-in or forgot your password?",
+			"first": "Ask the server owner for the password. If you installed Mihako, run the matching command on the server after the first startup.",
+			"compose": "Docker Compose · in the deployment directory",
+			"forgot": "The logs only show the original password. If you lost the current password or the logs are gone, the server owner can reset it.",
+			"resetGuide": "Password reset instructions",
 			"title": "Sign in to Mihako",
 			"description": "Enter your server’s access password.",
 			"password": "Password",

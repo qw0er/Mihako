@@ -5,17 +5,46 @@ import { ApiClientError, isRequestCancelled } from "../../shared/api/client.js";
 import { getClientRuntime } from "../../shared/api/connection.js";
 import { BrandMark } from "../../shared/components/brand-mark.js";
 import { Button } from "../../shared/components/ui/button.js";
+import { ExternalLink } from "../../shared/components/ui/external-link.js";
 import { FieldError } from "../../shared/components/ui/field.js";
 import { Spinner } from "../../shared/components/ui/spinner.js";
 import { PasswordField } from "./password-field.js";
 import { loginReturnPath } from "./return-path.js";
 
 export function SignInPanel({ children }: { children: ReactNode }) {
+	const { t } = useTranslation();
 	return (
 		<main className="grid min-h-screen place-items-center bg-background p-6">
-			<div className="w-full max-w-sm space-y-5 rounded-2xl border bg-card p-6 shadow-surface sm:p-7">
+			<div className="min-w-0 w-full max-w-sm space-y-5 rounded-2xl border bg-card p-6 shadow-surface sm:p-7">
 				<BrandMark className="mx-auto size-11 text-foreground" />
 				{children}
+				<details className="text-sm text-muted-foreground">
+					<summary className="cursor-pointer text-foreground">
+						{t("auth.login.help")}
+					</summary>
+					<div className="mt-3 space-y-3">
+						<p>{t("auth.login.first")}</p>
+						<p>{t("auth.login.compose")}</p>
+						<code className="block break-words text-xs select-all">
+							{
+								"docker compose logs --no-color backend | grep -F 'Initial password:'"
+							}
+						</code>
+						<p>Podman Quadlet</p>
+						<code className="block break-words text-xs select-all">
+							{
+								"journalctl --user -u mihako-backend.service --no-pager -g 'Initial password:' -n 1"
+							}
+						</code>
+						<p>{t("auth.login.forgot")}</p>
+						<ExternalLink
+							className="inline-block underline underline-offset-4"
+							href="https://github.com/qw0er/Mihako/blob/main/docs/guide/deployment.md#resetting-the-password"
+						>
+							{t("auth.login.resetGuide")}
+						</ExternalLink>
+					</div>
+				</details>
 			</div>
 		</main>
 	);

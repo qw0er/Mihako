@@ -173,8 +173,8 @@ export function planInstall(data: FormData, zh: boolean) {
 		'rm -f "$installer"',
 	].join("\n");
 	const logs = podman
-		? "journalctl --user -u mihako-backend.service"
-		: `cd ${shellPath(dir)} && docker compose logs backend`;
+		? "journalctl --user -u mihako-backend.service --no-pager -g 'Initial password:' -n 1"
+		: `cd ${shellPath(dir)} && docker compose logs --no-color backend | grep -F 'Initial password:'`;
 	return {
 		command,
 		logs,

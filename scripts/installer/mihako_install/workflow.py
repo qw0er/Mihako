@@ -574,11 +574,10 @@ class Installer:
             compose(settings.engine, settings.stack, settings.deploy_dir, ["pull"])
             LOG.phase = "starting Compose services"
             compose(settings.engine, settings.stack, settings.deploy_dir, ["up", "-d"])
-            log(
-                "Read the initial password with: "
-                f"{settings.engine} compose --project-name {settings.stack} "
-                f"--env-file \"{settings.deploy_dir / '.env'}\" "
-                f"-f \"{settings.deploy_dir / 'compose.yaml'}\" logs backend"
+            password_command = (
+                f"cd {shlex.quote(str(settings.deploy_dir))} && "
+                f"docker compose --project-name {settings.stack} logs --no-color backend "
+                "| grep -F 'Initial password:'"
             )
         else:
             LOG.phase = "installing rootless Quadlet units"
@@ -642,11 +641,14 @@ class Installer:
                     ]
                 )
             report_linger()
-            log(
-                "Read the initial password with: "
-                f"journalctl --user -u {settings.stack}-backend.service"
+            password_command = (
+                f"journalctl --user -u {settings.stack}-backend.service "
+                "--no-pager -g 'Initial password:' -n 1"
             )
 
+        if not self.reconfigure:
+            log(f"Find the first-start password on the server: {password_command}")
+            log("If startup is still in progress, retry shortly. Use your current password if changed.")
         wildcard = settings.bind_address == "0.0.0.0"
         host = "127.0.0.1" if wildcard else settings.bind_address
         address = settings.public_origin or f"http://{host}:{settings.app_port}"
@@ -670,7 +672,7 @@ class Installer:
             log("Start: docker compose up -d")
             log("Stop: docker compose down --remove-orphans")
             app_services = "backend web" if settings.web else "backend"
-            log(f"Logs / initial password: docker compose logs -f --tail=100 {app_services}")
+            log(f"Logs: docker compose logs -f --tail=100 {app_services}")
             log(
                 f"Update application: docker compose pull {app_services} && "
                 f"docker compose up -d --no-deps {app_services}"
@@ -691,7 +693,7 @@ class Installer:
         log(f"Enable boot startup: systemctl --user enable --now {settings.stack}.target")
         log(f"Disable boot startup: systemctl --user disable {settings.stack}.target")
         log(
-            f"Logs / initial password: journalctl --user -u {settings.stack}-backend.service "
+            f"Logs: journalctl --user -u {settings.stack}-backend.service "
             + (f"-u {settings.stack}-web.service " if settings.web else "") + "-f"
         )
         services = ["backend"] + (["web"] if settings.web else [])
