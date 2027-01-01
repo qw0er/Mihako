@@ -21,6 +21,12 @@
 		"save": "all"
 	},
 	{
+		"label": "Run Website",
+		"command": "npm run dev:website",
+		"hide": "on_success",
+		"save": "all"
+	},
+	{
 		"label": "Example task",
 		"command": "for i in {1..5}; do echo \"Hello $i/5\"; sleep 1; done",
 		//"args": [],

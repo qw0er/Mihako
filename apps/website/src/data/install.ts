@@ -102,13 +102,19 @@ export function planInstall(data: FormData, zh: boolean) {
 			),
 		};
 
+	const accessValue = value("access", "local");
+	const access: "local" | "lan" | "proxy" =
+		accessValue === "lan" || accessValue === "proxy" ? accessValue : "local";
+	const storage: "managed" | "host" =
+		value("storage") === "host" ? "host" : "managed";
+	const qbit = data.has("qbit");
 	const args = [
 		`--engine ${podman ? "podman" : "docker"}`,
 		`--deploy-dir ${shellPath(dir)}`,
 	];
 	let bind = "127.0.0.1";
 	let origin = "";
-	if (value("access") === "lan") {
+	if (access === "lan") {
 		bind = value("bind");
 		if (!lanAddress(bind))
 			return {
@@ -118,7 +124,7 @@ export function planInstall(data: FormData, zh: boolean) {
 				),
 			};
 		args.push(`--bind ${bind}`, "--allow-device-http");
-	} else if (value("access") === "proxy") {
+	} else if (access === "proxy") {
 		origin = value("origin").replace(/\/$/, "");
 		if (!origin.startsWith("https://") || !httpsOrigin(origin))
 			return {
@@ -129,10 +135,18 @@ export function planInstall(data: FormData, zh: boolean) {
 			};
 		args.push(`--public-origin '${origin}'`);
 	}
-	const mappings = media.map((path, index) => {
-		args.push(`${index ? "--extra-media" : "--media"} ${shellPath(path)}`);
-		return `${path} → ${index ? `/data/extra/${index}` : "/data/media"}`;
-	});
+	const mappings =
+		storage === "host"
+			? media.map((path, index) => {
+					args.push(
+						`${index ? "--extra-media" : "--media"} ${shellPath(path)}`,
+					);
+					if (index) return `${path} → /data/extra/${index}`;
+					return qbit
+						? `${path} → /data/media (Mihako + qBittorrent)`
+						: `${path} → /data/media`;
+				})
+			: [];
 	if (!web) args.push("--no-web");
 	for (const service of ["qbit", "jackett"])
 		if (data.has(service)) args.push(`--${service}`);
@@ -183,5 +197,6 @@ export function planInstall(data: FormData, zh: boolean) {
 		listener,
 		address: origin || `http://${listener}`,
 		web,
+		storage,
 	};
 }

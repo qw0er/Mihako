@@ -56,8 +56,10 @@ rm -f "$installer"
 - **Engine & defaults:** If only one container engine is installed, it is detected automatically; if both are present, pass `--engine docker` or `--engine podman` (Podman uses rootless Quadlet). Defaults: `~/mihako` (`~/mihako-test` with `--test`), bind `127.0.0.1:3000`, tag `latest`, managed media volume, and log level `info` (`debug` with `--test`) to `stdout`.
 - **Native management:** After installation, manage the stack with native `docker compose` or `systemctl --user` commands (printed by the installer). No Python runtime or management script is needed for daily operations.
 - **Startup:** Once the service start commands succeed, the installer prints
-  the Web address when Web is enabled. To verify Backend readiness, check
-  `/api/health` on the deployment or inspect the Backend logs.
+  the Web address when Web is enabled and probes `/api/health` (plus bundled
+  qBittorrent/Jackett ports when selected), clearly distinguishing a successful
+  start command from a confirmed healthy service. When `--allow-device-http` is
+  set, it also checks for the `X-Mihako-Device-HTTP: enabled` header.
 
 ### Media directories
 
@@ -72,6 +74,15 @@ python3 scripts/install.pyz install \
   --qbit --jackett
 ```
 
+Each process sees its own path:
+
+| Host / NAS path | Mihako container path | qBittorrent container path |
+| --- | --- | --- |
+| Primary `--media` (or managed volume) | `/data/media` | `/data/media` (bundled) or matching completed path (external) |
+| Each `--extra-media` | `/data/extra/1`, `/data/extra/2`, … | Not mounted (Mihako only) |
+
+- Always configure **container paths** (such as `/data/media`) in **Settings → Library**. Entering a host/NAS path in Settings cannot create a container mount.
+- Scanning and playback work on read-only folders. Moving/deleting files and automatic downloads require **write access**. The installer reports readability, writability, free space, and (for Docker Compose) whether the folder owner differs from UID `1000`.
 - Relative paths resolve from the current working directory.
 - Additional directories mount inside Backend at `/data/extra/1`, `/data/extra/2`, etc. For new setups, they are added to initial resource roots automatically; for existing installations, add those container paths in **Settings** after reconfiguration.
 - The bundled downloader always writes completed downloads to the primary `--media` location (or managed volume).

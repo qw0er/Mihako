@@ -15,6 +15,7 @@ from .config import (
     inherit_configuration,
     saved_configuration,
 )
+from .diagnostics import report_media_mounts, report_startup_diagnostics
 from .errors import InstallerError
 from .log import LOG, log
 from .render import (
@@ -113,6 +114,7 @@ class Installer:
 
         self.settings = self._collect_settings()
         self.settings.report_plan()
+        report_media_mounts(self.settings)
 
         if not self.generate_only:
             LOG.phase = "checking runtime prerequisites"
@@ -349,14 +351,22 @@ class Installer:
     def _resolve_media(value: str) -> str:
         candidate = absolute_input(value)
         path = Path(candidate)
-        if (
-            not valid_path(candidate)
-            or not path.is_dir()
-            or not os.access(path, os.R_OK | os.X_OK)
-        ):
+        if not valid_path(candidate):
             raise InstallerError(
-                "Media directory must be an existing readable/traversable "
-                f"directory: {value}"
+                f"Media directory contains unsupported configuration characters: {value}"
+            )
+        if not exists(path):
+            raise InstallerError(
+                f"Media directory does not exist on the host: {value}"
+            )
+        if not path.is_dir():
+            raise InstallerError(
+                f"Media path is not a directory: {value}"
+            )
+        if not os.access(path, os.R_OK | os.X_OK):
+            raise InstallerError(
+                "Media directory is not readable/traversable (check permissions): "
+                f"{value}"
             )
         resolved = os.path.realpath(path)
         if not valid_path(resolved):
@@ -661,6 +671,12 @@ class Installer:
                 f"From another device, use http://SERVER_IP:{settings.app_port} "
                 "with the server's LAN IP in place of SERVER_IP."
             )
+        report_startup_diagnostics(
+            settings,
+            address=address,
+            password_command=password_command,
+            reconfigure=self.reconfigure,
+        )
 
     def _report_management(self) -> None:
         """Print native commands for the actual deployment namespace and images."""

@@ -31,6 +31,43 @@ const portLabels = {
 </p>
 <form id="installer" hidden autocomplete="off">
 	<fieldset>
+		<legend>{t("Quick presets", "快捷场景")}</legend>
+		<div class="choices presets">
+			<button
+				type="button"
+				class="preset-btn"
+				data-preset="try-local"
+				aria-pressed="true"
+			>
+				{t("Try on this computer", "本机试用")}
+			</button>
+			<button
+				type="button"
+				class="preset-btn"
+				data-preset="home-nas"
+				aria-pressed="false"
+			>
+				{t("Share a home NAS", "共享家庭 NAS")}
+			</button>
+			<button
+				type="button"
+				class="preset-btn"
+				data-preset="public-proxy"
+				aria-pressed="false"
+			>
+				{t("Use a public hostname", "公网域名访问")}
+			</button>
+			<button
+				type="button"
+				class="preset-btn"
+				data-preset="auto-downloads"
+				aria-pressed="false"
+			>
+				{t("Add automatic downloads", "启用自动下载")}
+			</button>
+		</div>
+	</fieldset>
+	<fieldset>
 		<legend>{t("Access", "访问方式")}</legend>
 		<div class="choices">
 			<label
@@ -200,6 +237,13 @@ const portLabels = {
 		<code id="listener">{initial.listener}</code>
 	</p>
 	<div id="mappings"></div>
+	<a
+		hidden
+		id="mount-guide"
+		class="text-link"
+		href={`${deployment}#media-directories`}
+		>{t("Container paths and permissions →", "查看容器路径与权限说明 →")}</a
+	>
 	<p id="peer-note" hidden>
 		{t(
 			"qBittorrent peer port on all interfaces (TCP/UDP)",
@@ -247,9 +291,67 @@ const form = required<HTMLFormElement>("#installer");
 const copy = required<HTMLButtonElement>("[data-copy-command]");
 const folders = required("#folders");
 const add = required<HTMLButtonElement>("#add-folder");
+const presetButtons = Array.from(
+	form.querySelectorAll<HTMLButtonElement>("[data-preset]"),
+);
+function setRadio(name: string, value: string) {
+	const input = form.querySelector<HTMLInputElement>(
+		`input[name="${name}"][value="${value}"]`,
+	);
+	if (input) input.checked = true;
+}
+function setCheckbox(name: string, checked: boolean) {
+	const input = form.querySelector<HTMLInputElement>(`input[name="${name}"]`);
+	if (input) input.checked = checked;
+}
+function applyPreset(preset: string) {
+	const data = new FormData(form);
+	if (preset === "try-local") {
+		setRadio("access", "local");
+		setRadio("storage", "managed");
+		setCheckbox("qbit", false);
+		setCheckbox("jackett", false);
+	} else if (preset === "home-nas") {
+		setRadio("access", "lan");
+		setRadio("storage", "host");
+		update();
+		const bind = form.querySelector<HTMLInputElement>('input[name="bind"]');
+		const media = form.querySelector<HTMLInputElement>('input[name="media"]');
+		if (bind && !bind.value.trim()) bind.focus();
+		else if (media && !media.value.trim()) media.focus();
+		return;
+	} else if (preset === "public-proxy") {
+		setRadio("access", "proxy");
+		update();
+		const origin = form.querySelector<HTMLInputElement>('input[name="origin"]');
+		if (origin && !origin.value.trim()) origin.focus();
+		return;
+	} else if (preset === "auto-downloads") {
+		const enable = !(data.has("qbit") && data.has("jackett"));
+		setCheckbox("qbit", enable);
+		setCheckbox("jackett", enable);
+	}
+	update();
+}
 function update() {
 	const data = new FormData(form);
 	const result = planInstall(data, document.documentElement.lang === "zh-CN");
+	const access = String(data.get("access") ?? "local");
+	const storage = String(data.get("storage") ?? "managed");
+	const hasAuto = data.has("qbit") && data.has("jackett");
+	for (const button of presetButtons) {
+		const key = button.dataset.preset;
+		const active =
+			(key === "try-local" &&
+				access === "local" &&
+				storage === "managed" &&
+				!data.has("qbit") &&
+				!data.has("jackett")) ||
+			(key === "home-nas" && access === "lan" && storage === "host") ||
+			(key === "public-proxy" && access === "proxy") ||
+			(key === "auto-downloads" && hasAuto);
+		button.setAttribute("aria-pressed", String(active));
+	}
 	for (const field of form.querySelectorAll<HTMLElement>("[data-show]")) {
 		const key = field.dataset.show ?? "";
 		field.hidden = !(
@@ -275,6 +377,7 @@ function update() {
 	required("#logs").textContent = result.logs;
 	required("#web-next").hidden = !result.web;
 	required("#api-next").hidden = result.web;
+	required("#mount-guide").hidden = result.storage !== "host";
 	required("#service-guide").hidden = !data.has("qbit") && !data.has("jackett");
 	required("#services").textContent = [
 		result.web && "Web",
@@ -285,6 +388,11 @@ function update() {
 		.filter(Boolean)
 		.join(" + ");
 	required("#mappings").textContent = result.mappings.join("\n");
+}
+for (const button of presetButtons) {
+	button.addEventListener("click", () => {
+		if (button.dataset.preset) applyPreset(button.dataset.preset);
+	});
 }
 add.addEventListener("click", () => {
 	const template = required<HTMLTemplateElement>("#extra-folder");
@@ -394,6 +502,27 @@ select {
 .extra button {
 	margin-bottom: 18px;
 }
+#installer .preset-btn {
+	border: 1px solid var(--line-strong);
+	background: var(--bg-elevated);
+	color: inherit;
+	border-radius: 999px;
+	padding: 6px 14px;
+	font: inherit;
+	font-size: 14px;
+	font-weight: 550;
+	line-height: 1.3;
+	transition:
+		border-color 0.15s ease,
+		color 0.15s ease;
+}
+#installer .preset-btn[aria-pressed="true"] {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+.presets {
+	gap: 8px 10px;
+}
 #installer button,
 summary {
 	border: 0;
@@ -415,6 +544,7 @@ summary {
 	overflow-wrap: anywhere;
 }
 #install-plan p,
+#mount-guide,
 #service-guide {
 	margin: 14px 0 4px;
 }

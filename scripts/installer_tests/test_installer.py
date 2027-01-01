@@ -170,6 +170,7 @@ class Fixture:
             "XDG_CONFIG_HOME": str(self.config),
             "INSTALL_TEST_TRACE": str(self.trace),
             "INSTALL_TEST_SELINUX": "Disabled",
+            "MIHAKO_INSTALL_HEALTH_TIMEOUT": "0.2",
         }
         environment.update(env or {})
         return subprocess.run(
@@ -430,18 +431,23 @@ class RenderTests(unittest.TestCase):
 
 
 class InstallerTests(unittest.TestCase):
-    def health_server(self) -> int:
+    def health_server(self, headers: dict[str, str] | None = None) -> int:
+        extra_headers = headers or {}
+
+        def handle_get(handler: BaseHTTPRequestHandler) -> None:
+            handler.send_response(200)
+            for key, value in extra_headers.items():
+                handler.send_header(key, value)
+            handler.end_headers()
+            handler.wfile.write(b"ok")
+
         server = ThreadingHTTPServer(
             ("127.0.0.1", 0),
             type(
                 "HealthHandler",
                 (BaseHTTPRequestHandler,),
                 {
-                    "do_GET": lambda self: (
-                        self.send_response(200),
-                        self.end_headers(),
-                        self.wfile.write(b"ok"),
-                    ),
+                    "do_GET": handle_get,
                     "log_message": lambda self, *args: None,
                 },
             ),
@@ -1300,6 +1306,103 @@ class InstallerTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("1024 or higher", result.stderr)
         self.assertFalse(fixture.target.exists())
+
+    def test_media_mount_diagnostics_report_permissions_and_readonly_warning(self) -> None:
+        fixture = Fixture(self)
+        writable_dir = fixture.directory / "media-rw"
+        writable_dir.mkdir()
+        result = self.generate(
+            fixture,
+            "--engine",
+            "docker",
+            "--deploy-dir",
+            str(fixture.target),
+            "--media",
+            str(writable_dir),
+            "--qbit",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Mihako: /data/media · qBittorrent: /data/media", result.stderr)
+        self.assertIn("readable, writable,", result.stderr)
+        self.assertIn("free)", result.stderr)
+        self.assertIn("Container path reminder:", result.stderr)
+
+        ro_fixture = Fixture(self)
+        readonly_dir = ro_fixture.directory / "media-ro"
+        readonly_dir.mkdir()
+        readonly_dir.chmod(0o555)
+        self.addCleanup(lambda: readonly_dir.chmod(0o755))
+        ro_result = self.generate(
+            ro_fixture,
+            "--engine",
+            "docker",
+            "--deploy-dir",
+            str(ro_fixture.target),
+            "--media",
+            str(readonly_dir),
+        )
+        self.assertEqual(ro_result.returncode, 0, ro_result.stderr)
+        self.assertIn("readable, read-only,", ro_result.stderr)
+        self.assertIn("is read-only. Scanning and playback work", ro_result.stderr)
+
+        missing_fixture = Fixture(self)
+        missing_dir = missing_fixture.directory / "does-not-exist"
+        missing_result = self.generate(
+            missing_fixture,
+            "--engine",
+            "docker",
+            "--deploy-dir",
+            str(missing_fixture.target),
+            "--media",
+            str(missing_dir),
+        )
+        self.assertNotEqual(missing_result.returncode, 0)
+        self.assertIn("does not exist on the host", missing_result.stderr)
+
+    def test_startup_diagnostics_confirm_healthy_backend_and_device_http(self) -> None:
+        fixture = Fixture(self)
+        port = self.health_server(headers={"X-Mihako-Device-HTTP": "enabled"})
+        result = self.install(
+            fixture,
+            "--engine",
+            "docker",
+            "--deploy-dir",
+            str(fixture.target),
+            "--bind",
+            "127.0.0.1",
+            "--port",
+            str(port),
+            "--allow-device-http",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        output = (fixture.target / "install.log").read_text(encoding="utf-8")
+        self.assertIn(f"Startup check: Backend is healthy (HTTP 200 at http://127.0.0.1:{port}/api/health).", output)
+        self.assertIn("X-Mihako-Device-HTTP: enabled", output)
+        self.assertIn("Next step:", output)
+
+    def test_startup_diagnostics_distinguish_start_command_from_unhealthy_backend(self) -> None:
+        import socket
+
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+            probe.bind(("127.0.0.1", 0))
+            unused_port = probe.getsockname()[1]
+
+        fixture = Fixture(self)
+        result = self.install(
+            fixture,
+            "--engine",
+            "docker",
+            "--deploy-dir",
+            str(fixture.target),
+            "--bind",
+            "0.0.0.0",
+            "--port",
+            str(unused_port),
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        output = (fixture.target / "install.log").read_text(encoding="utf-8")
+        self.assertIn("Startup check warning: start command succeeded, but Backend did not confirm readiness", output)
+        self.assertIn("from a second device, open", output)
 
     def test_packaged_pyz_runs_and_matches_sources(self) -> None:
         self.assertTrue(ARTIFACT.is_file(), f"Missing packaged installer: {ARTIFACT}")
