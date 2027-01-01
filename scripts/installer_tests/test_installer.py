@@ -1073,9 +1073,40 @@ class InstallerTests(unittest.TestCase):
         self.assertTrue(all(call["profiles"] is None for call in compose_calls))
         self.assertTrue(all("--profile" not in call["args"] for call in compose_calls))
         self.assertIn(
-            "Services started.",
+            f"Services started. Open http://127.0.0.1:{port} ",
             (fixture.target / "install.log").read_text(encoding="utf-8"),
         )
+
+    def test_startup_reports_client_address(self) -> None:
+        cases = [
+            (["--bind", "192.168.1.10"], "Open http://192.168.1.10:8088", False),
+            (["--bind", "0.0.0.0"], "Open http://127.0.0.1:8088", True),
+            (
+                ["--bind", "0.0.0.0", "--public-origin", "https://anime.example.com:8443"],
+                "Open https://anime.example.com:8443 and",
+                False,
+            ),
+            (
+                ["--bind", "192.168.1.10", "--no-web"],
+                "API address: http://192.168.1.10:8088",
+                False,
+            ),
+        ]
+        for flags, expected, lan_hint in cases:
+            with self.subTest(flags=flags):
+                fixture = Fixture(self)
+                result = self.install(
+                    fixture, "--engine", "docker", "--deploy-dir", str(fixture.target),
+                    "--port", "8088", *flags, artifact=True,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                output = (fixture.target / "install.log").read_text(encoding="utf-8")
+                self.assertIn(expected, output)
+                self.assertEqual("http://SERVER_IP:8088" in output, lan_hint)
+                self.assertNotIn("http://0.0.0.0", output)
+                self.assertNotIn("http://localhost", output)
+                if "--no-web" in flags:
+                    self.assertNotIn("Services started. Open", output)
 
     @unittest.skipUnless(sys.platform == "linux", "Quadlet startup requires Linux")
     @unittest.skipIf(os.geteuid() == 0, "rootless Quadlet requires a non-root user")

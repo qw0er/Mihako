@@ -647,18 +647,17 @@ class Installer:
                 f"journalctl --user -u {settings.stack}-backend.service"
             )
 
-        if not settings.web:
-            log("Backend service started; Web service is disabled.")
-            return
-        log(
-            "Services started. Open "
-            f"{settings.public_origin or f'http://localhost:{settings.app_port}'}; "
-            "configure external services in Settings."
-        )
-        if settings.bind_address == "0.0.0.0" and not settings.public_origin:
+        wildcard = settings.bind_address == "0.0.0.0"
+        host = "127.0.0.1" if wildcard else settings.bind_address
+        address = settings.public_origin or f"http://{host}:{settings.app_port}"
+        if settings.web:
+            log(f"Services started. Open {address} and configure external services in Settings.")
+        else:
+            log(f"Backend service started. API address: {address} (Web UI disabled).")
+        if wildcard and not settings.public_origin:
             log(
-                f"LAN access: open http://SERVER_IP:{settings.app_port} "
-                "from another device."
+                f"From another device, use http://SERVER_IP:{settings.app_port} "
+                "with the server's LAN IP in place of SERVER_IP."
             )
 
     def _report_management(self) -> None:
