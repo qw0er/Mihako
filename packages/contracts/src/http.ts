@@ -129,6 +129,9 @@ export type CatalogSourceResponse = Static<typeof schemas.CatalogSourceSchema>;
 export type LocalWorkDetailResponse = Static<
 	typeof schemas.LocalWorkDetailSchema
 >;
+export type CatalogReviewSummaryResponse = Static<
+	typeof schemas.CatalogReviewSummarySchema
+>;
 export type CatalogReviewResponse = Static<
 	typeof schemas.CatalogReviewListSchema
 >;

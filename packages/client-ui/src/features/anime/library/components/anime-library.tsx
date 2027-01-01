@@ -105,7 +105,12 @@ export function AnimeLibrary({
 	const noResults = filtered ? (
 		<EmptyState
 			icon={<SearchX size={24} />}
-			title={t("anime.noResults")}
+			title={t(query.hiddenByWatching ? "anime.noWatching" : "anime.noResults")}
+			description={
+				query.hiddenByWatching
+					? t("anime.hiddenByWatching", { count: query.hiddenByWatching })
+					: ""
+			}
 			actions={
 				<Button
 					variant="outline"
@@ -120,7 +125,7 @@ export function AnimeLibrary({
 						)
 					}
 				>
-					{t("anime.clear")}
+					{t(query.hiddenByWatching ? "anime.showAllStatuses" : "anime.clear")}
 				</Button>
 			}
 		/>

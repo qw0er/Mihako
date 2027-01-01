@@ -10,6 +10,7 @@ export {
 } from "./identification-status.js";
 export { AnimeLibrary } from "./library/components/anime-library.js";
 export { ReviewPage } from "./review/components/review-page.js";
+export { ScanSummary } from "./review/components/scan-summary.js";
 export { SchedulePage } from "./schedule/components/schedule-page.js";
 export { TrackingAccountSettings } from "./tracking/account-settings.js";
 export { TrackingOperationMonitor } from "./tracking/operation-monitor.js";

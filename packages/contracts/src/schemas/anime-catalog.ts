@@ -311,6 +311,7 @@ export const CatalogReviewGroupSchema = Type.Object({
 	),
 });
 export const CatalogReviewSummarySchema = Type.Object({
+	confirmed: Type.Integer({ minimum: 0 }),
 	pending: Type.Integer({ minimum: 0 }),
 });
 export const CatalogPreviewRequestSchema = Type.Object(

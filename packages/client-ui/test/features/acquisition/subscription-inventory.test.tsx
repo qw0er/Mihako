@@ -45,11 +45,13 @@ function item(
 		},
 	};
 }
-function fixture() {
-	let rows = [
-		item("Frieren", "watching", "discovery_unavailable"),
-		item("Dungeon Meshi", "manual"),
-	];
+function fixture(empty = false) {
+	let rows = empty
+		? []
+		: [
+				item("Frieren", "watching", "discovery_unavailable"),
+				item("Dungeon Meshi", "manual"),
+			];
 	const watching = {
 		enabled: true,
 		reason: "ready",
@@ -115,6 +117,19 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
+test("empty subscriptions lead to discovery and keep the library available", async () => {
+	fixture(true);
+	show();
+	expect(
+		(await screen.findByRole("link", { name: "Browse works" })).getAttribute(
+			"href",
+		),
+	).toBe("/discover");
+	expect(
+		screen.getByRole("link", { name: "Library" }).getAttribute("href"),
+	).toBe("/");
+	expect(screen.getByText(/Watching automation:/)).toBeTruthy();
+});
 test("inventory uses its existing summaries, with specific issues and lazy details", async () => {
 	const request = fixture();
 	show();

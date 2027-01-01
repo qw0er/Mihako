@@ -1,6 +1,18 @@
 import { queryOptions } from "@tanstack/react-query";
 import { boundedSignal } from "../../../shared/api/queries.js";
-import { getReview, getReviewGroup, getReviews } from "./api.js";
+import {
+	getReview,
+	getReviewGroup,
+	getReviewSummary,
+	getReviews,
+} from "./api.js";
+
+export const reviewSummaryQuery = (scope: string) =>
+	queryOptions({
+		queryKey: ["catalog", scope, "review-summary"],
+		queryFn: ({ signal }) =>
+			getReviewSummary({ signal: boundedSignal(signal) }),
+	});
 
 export const reviewsQuery = (
 	decision: string,

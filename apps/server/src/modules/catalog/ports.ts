@@ -14,6 +14,7 @@ import type {
 	MetadataLink,
 	Page,
 	ReviewRecord,
+	ReviewSummary,
 } from "./domain/model.js";
 import type { ReviewGroupCandidate } from "./domain/review-groups.js";
 
@@ -65,7 +66,7 @@ export interface CatalogStore extends SourceRegistry {
 			includeTotal?: boolean;
 		},
 	): Page<ReviewRecord>;
-	countPendingReviews(scopeIds: readonly string[]): number;
+	countReviews(scopeIds: readonly string[]): ReviewSummary;
 	reviewGroupCandidates(
 		scopeIds: readonly string[],
 		confirmedDirectory?: { scopeId: string; directory: string },

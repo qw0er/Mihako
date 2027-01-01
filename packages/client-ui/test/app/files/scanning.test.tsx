@@ -82,6 +82,16 @@ test("starts scanning, refreshes publications, and keeps lightweight status poll
 	expect(
 		screen.getByText("Library scan completed with 1 warning."),
 	).toBeTruthy();
+	expect(screen.getByText("Videos found · 1")).toBeTruthy();
+	expect(
+		screen.getByRole("link", { name: "Matched · 0" }).getAttribute("href"),
+	).toBe("/review?decision=confirmed");
+	expect(
+		screen.getByRole("link", { name: "Needs review · 1" }).getAttribute("href"),
+	).toBe("/review");
+	expect(
+		screen.getByRole("link", { name: "Scan warnings: 1" }).getAttribute("href"),
+	).toBe("/settings?section=library");
 	expect(screen.getByText(/An unreadable file was skipped\./)).toBeTruthy();
 	expect(screen.getByRole("link", { name: "Season 1" })).toBeTruthy();
 	expect(

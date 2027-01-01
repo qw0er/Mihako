@@ -51,6 +51,10 @@ export function useLibraryData(filters: LibraryFilters, enabled: boolean) {
 	return {
 		viewingEnabled,
 		activeFilters,
+		hiddenByWatching:
+			checkStatuses && !allStatuses.isPlaceholderData
+				? allStatuses.data?.total
+				: undefined,
 		checkingStatuses: checkStatuses && allStatuses.isLoading,
 		filtered:
 			filters.page > 1 ||

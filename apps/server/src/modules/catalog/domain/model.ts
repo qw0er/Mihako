@@ -80,6 +80,11 @@ export interface ReviewItem {
 	metadataStatus: IdentificationResult["metadataStatus"];
 	unresolved: string[];
 }
+export interface ReviewSummary {
+	pending: number;
+	confirmed: number;
+}
+
 /** Internal source membership; the HTTP projection retains its existing opaque rootId field. */
 export interface ReviewRecord
 	extends Omit<ReviewItem, "associations" | "recognizedWork"> {

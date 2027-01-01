@@ -6,6 +6,7 @@ import { fileReviewsQuery } from "../../../features/anime/public.js";
 import {
 	FileIdentification,
 	FileIdentificationMenu,
+	ScanSummary,
 } from "../../../features/anime/ui.js";
 import { directoryQuery } from "../../../features/resources/public.js";
 import {
@@ -115,14 +116,22 @@ function DirectoryContents({
 			scan={scan}
 			subNavigation={subNavigation}
 			identificationStatus={
-				reviews.error && (
-					<p role="alert">
-						{t("anime.identificationLoadFailed")}{" "}
-						<Button variant="outline" onClick={() => void reviews.refetch()}>
-							{t("actions.retry")}
-						</Button>
-					</p>
-				)
+				<>
+					{listing.directory.id === "root" &&
+						scan.library?.ready &&
+						!scan.library.stale &&
+						scan.library.scan?.status === "completed" && (
+							<ScanSummary scan={scan.library.scan} />
+						)}
+					{reviews.error && (
+						<p role="alert">
+							{t("anime.identificationLoadFailed")}{" "}
+							<Button variant="outline" onClick={() => void reviews.refetch()}>
+								{t("actions.retry")}
+							</Button>
+						</p>
+					)}
+				</>
 			}
 			renderFileActions={(state) => (
 				<FileActions

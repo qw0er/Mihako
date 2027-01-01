@@ -55,6 +55,19 @@ function EmptyLibrary() {
 				actions={files}
 			/>
 		);
+	const discoverAndDownload = (
+		<>
+			<Link className={buttonStyles("outline")} to="/discover">
+				{t("discover.title")}
+			</Link>
+			<Link
+				className={buttonStyles("outline")}
+				to="/settings?section=downloads"
+			>
+				{t("anime.setupDownloads")}
+			</Link>
+		</>
+	);
 	if (!settings.resourceRoots.length) {
 		const {
 			platform: { chooseDirectory },
@@ -74,9 +87,7 @@ function EmptyLibrary() {
 						) : (
 							directories
 						)}
-						<Link className={buttonStyles("outline")} to="/discover">
-							{t("discover.title")}
-						</Link>
+						{discoverAndDownload}
 						{chooseDirectory && serverConnectionPath && (
 							<div className="basis-full text-center">
 								<Link
@@ -144,6 +155,7 @@ function EmptyLibrary() {
 							</Button>
 						)}
 						{files}
+						{library.ready && !issues.length && !failed && discoverAndDownload}
 					</>
 				}
 			/>

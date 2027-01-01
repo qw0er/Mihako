@@ -20,6 +20,7 @@ import type {
 	ReviewGroup,
 	ReviewItem,
 	ReviewPage,
+	ReviewSummary,
 	WorkCard,
 } from "./domain/model.js";
 
@@ -91,7 +92,7 @@ export interface AnimeCatalogApi {
 		includeUnavailable?: boolean;
 	}): Promise<ReviewPage>;
 	reviewGroup(id: string, page?: number): Promise<ReviewGroup>;
-	reviewSummary(): Promise<{ pending: number }>;
+	reviewSummary(): Promise<ReviewSummary>;
 	preview(request: PreviewRequest): Promise<CatalogPreview>;
 	confirm(request: Confirmation): Promise<ConfirmationResult>;
 	reject(id: string, revision: number, reason: string): Promise<ReviewItem>;

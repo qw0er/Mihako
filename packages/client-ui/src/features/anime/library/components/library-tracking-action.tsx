@@ -29,7 +29,7 @@ export function LibraryTrackingAction({
 					variant="outline"
 					className="responsive-action"
 					aria-label={t("trackingList.connect")}
-					onClick={() => void navigate("/settings")}
+					onClick={() => void navigate("/settings?section=account")}
 				>
 					<Link2 className="size-4" aria-hidden="true" />
 					<span className="min-w-0">{t("trackingList.connect")}</span>

@@ -35,6 +35,8 @@ export const defaultAppFetch: typeof fetch = async (input, init) => {
 	)
 		return json({ tasks: appFixture.preparationTasks, hasMore: false });
 	if (path === "/api/catalog/file-reviews") return json([]);
+	if (path === "/api/catalog/reviews/summary")
+		return json({ pending: 1, confirmed: 0 });
 	if (path.startsWith("/api/catalog/reviews?"))
 		return json({ items: [], page: 1, perPage: 20, hasNextPage: false });
 	if (path.startsWith("/api/metadata/") && path.includes("/episodes"))

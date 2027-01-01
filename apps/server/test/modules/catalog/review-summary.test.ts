@@ -16,34 +16,34 @@ import {
 
 setupTestLifecycle();
 
-test("reviewSummary tracks pending available reviews across decisions, rescans, and root availability", async () => {
+test("reviewSummary counts available pending and confirmed files across decisions, rescans, and root availability", async () => {
 	const f = await fixture([
 		"Anime - 01.mkv",
 		"Anime - 02.mkv",
 		"Anime - 03.mkv",
 	]);
-	expect(await f.catalog.reviewSummary()).toEqual({ pending: 3 });
+	expect(await f.catalog.reviewSummary()).toEqual({ pending: 3, confirmed: 0 });
 
 	const firstBatch = await f.catalog.reviews({ decision: "pending" });
 	const rejected = required(firstBatch.items[0]);
 	await f.catalog.reject(rejected.id, rejected.revision, "Not anime");
-	expect(await f.catalog.reviewSummary()).toEqual({ pending: 2 });
+	expect(await f.catalog.reviewSummary()).toEqual({ pending: 2, confirmed: 0 });
 
 	const nextRow = required((await rows(f, ["1", "2", "3"]))[1]);
 	await confirm(f, Promise.resolve([nextRow]));
-	expect(await f.catalog.reviewSummary()).toEqual({ pending: 1 });
+	expect(await f.catalog.reviewSummary()).toEqual({ pending: 1, confirmed: 1 });
 
 	const remaining = required(
 		(await f.catalog.reviews({ decision: "pending" })).items[0],
 	);
 	await rm(join(f.root, remaining.relativePath));
 	await f.scan();
-	expect(await f.catalog.reviewSummary()).toEqual({ pending: 0 });
+	expect(await f.catalog.reviewSummary()).toEqual({ pending: 0, confirmed: 1 });
 });
 
 test("reviewSummary returns 0 when sources are unpublished, unconfigured, or lack a snapshot", async () => {
 	const f = await fixture(["Anime - 01.mkv", "Anime - 02.mkv"]);
-	expect(await f.catalog.reviewSummary()).toEqual({ pending: 2 });
+	expect(await f.catalog.reviewSummary()).toEqual({ pending: 2, confirmed: 0 });
 
 	const withoutSnapshot = new AnimeCatalogApplication({
 		store: f.database.catalog,
@@ -55,17 +55,20 @@ test("reviewSummary returns 0 when sources are unpublished, unconfigured, or lac
 		await withoutSnapshot.quiesce();
 		withoutSnapshot.close();
 	});
-	expect(await withoutSnapshot.reviewSummary()).toEqual({ pending: 0 });
+	expect(await withoutSnapshot.reviewSummary()).toEqual({
+		pending: 0,
+		confirmed: 0,
+	});
 
 	const scope = await f.library.sources.getScope();
 	await f.catalog.publish([], scope.ids);
-	expect(await f.catalog.reviewSummary()).toEqual({ pending: 0 });
+	expect(await f.catalog.reviewSummary()).toEqual({ pending: 0, confirmed: 0 });
 
 	await f.catalog.publish(f.automatic.getResults(), scope.ids);
-	expect(await f.catalog.reviewSummary()).toEqual({ pending: 2 });
+	expect(await f.catalog.reviewSummary()).toEqual({ pending: 2, confirmed: 0 });
 
 	await updateResourceSettings(f.library, { resourceRoots: [] });
-	expect(await f.catalog.reviewSummary()).toEqual({ pending: 0 });
+	expect(await f.catalog.reviewSummary()).toEqual({ pending: 0, confirmed: 0 });
 });
 
 test("GET /api/catalog/reviews/summary returns pending count with no-store caching", async () => {
@@ -83,7 +86,7 @@ test("GET /api/catalog/reviews/summary returns pending count with no-store cachi
 	});
 	expect(initial.statusCode).toBe(200);
 	expect(initial.headers["cache-control"]).toBe("no-store");
-	expect(initial.json()).toEqual({ pending: 2 });
+	expect(initial.json()).toEqual({ pending: 2, confirmed: 0 });
 
 	const item = required(
 		(await f.catalog.reviews({ decision: "pending" })).items[0],
@@ -96,5 +99,5 @@ test("GET /api/catalog/reviews/summary returns pending count with no-store cachi
 	});
 	expect(updated.statusCode).toBe(200);
 	expect(updated.headers["cache-control"]).toBe("no-store");
-	expect(updated.json()).toEqual({ pending: 1 });
+	expect(updated.json()).toEqual({ pending: 1, confirmed: 0 });
 });

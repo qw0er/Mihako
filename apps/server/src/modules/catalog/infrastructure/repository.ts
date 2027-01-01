@@ -278,21 +278,24 @@ export class CatalogRepository implements CatalogStore {
 			hasNextPage: rows.length > perPage,
 		};
 	}
-	countPendingReviews(scopeIds: readonly string[]): number {
-		if (scopeIds.length === 0) return 0;
-		const row = this.store
-			.select({ total: sql<number>`count(*)` })
-			.from(catalogReviews)
-			.innerJoin(mediaSources, eq(mediaSources.id, catalogReviews.id))
-			.where(
-				and(
-					inArray(mediaSources.rootId, [...scopeIds]),
-					eq(catalogReviews.decision, "pending"),
-					eq(catalogReviews.available, true),
-				),
-			)
-			.get();
-		return row?.total ?? 0;
+	countReviews(scopeIds: readonly string[]) {
+		if (!scopeIds.length) return { pending: 0, confirmed: 0 };
+		return (
+			this.store
+				.select({
+					pending: sql<number>`count(*) filter (where ${catalogReviews.decision} = 'pending')`,
+					confirmed: sql<number>`count(*) filter (where ${catalogReviews.decision} = 'confirmed')`,
+				})
+				.from(catalogReviews)
+				.innerJoin(mediaSources, eq(mediaSources.id, catalogReviews.id))
+				.where(
+					and(
+						inArray(mediaSources.rootId, [...scopeIds]),
+						eq(catalogReviews.available, true),
+					),
+				)
+				.get() ?? { pending: 0, confirmed: 0 }
+		);
 	}
 	reviewGroupCandidates(
 		...[scopeIds, confirmedDirectory]: Parameters<

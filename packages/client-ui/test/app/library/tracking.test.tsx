@@ -309,9 +309,7 @@ test("Library filters allow All works before local setup and disable viewing sta
 			}),
 		).toBe(true),
 	);
-	await screen.findByText(
-		"Add a folder on the server using its filesystem path, or discover shows to track without files.",
-	);
+	await screen.findByText(/Add a folder using its path on the server/);
 });
 
 test("schedule groups local days, separates unconfirmed times and keeps the schedule return path", async () => {
@@ -391,12 +389,50 @@ test("schedule groups local days, separates unconfirmed times and keeps the sche
 	);
 });
 
+test("the default Watching filter explains hidden works and can show them", async () => {
+	const fallback = requiredFetch(fetcher.getMockImplementation());
+	const work = animeFixture().work;
+	fetcher.mockImplementation(async (input, init) => {
+		const path = String(input);
+		if (path === "/api/tracking/account")
+			return json({
+				provider: trackingProvider,
+				generation: "fixture",
+				state: "connected",
+				account: { id: "anilist:7" },
+			});
+		if (path.startsWith("/api/anime/library?")) {
+			const watching = path.includes("viewingStatus=watching");
+			return json({
+				items: watching ? [] : [{ ...work, displayTitle: "Saved title" }],
+				page: 1,
+				perPage: 24,
+				total: watching ? 0 : 1,
+				hasNextPage: false,
+			});
+		}
+		return fallback(input, init);
+	});
+	renderApp("/");
+	expect(
+		await screen.findByText("Titles hidden by the Watching filter · 1"),
+	).toBeTruthy();
+	fireEvent.click(screen.getByRole("button", { name: "Show all statuses" }));
+	await screen.findByText("Saved title");
+	expect(screen.getByTestId("location").textContent).toContain(
+		"viewingStatus=all",
+	);
+});
+
 test("disconnected schedule keeps the standard page panel and links to tracking setup", async () => {
 	renderApp("/schedule");
 	const title = await screen.findByRole("heading", {
 		name: "Schedule unavailable",
 	});
 	expect(title.closest('[data-slot="card"]')).toBeTruthy();
+	expect(
+		screen.getByText(/Connect a cloud account or select Local/),
+	).toBeTruthy();
 	expect(
 		screen
 			.getByRole("heading", { name: "Airing schedule" })
@@ -409,42 +445,52 @@ test("disconnected schedule keeps the standard page panel and links to tracking 
 	).toBe("/settings?section=account");
 });
 
-test("schedule with no announced broadcasts offers the library inside its empty state", async () => {
-	const fallback = requiredFetch(fetcher.getMockImplementation());
-	const account = {
-		provider: trackingProvider,
-		generation: "fixture",
-		state: "connected",
-		account: { id: "anilist:7" },
-	};
-	fetcher.mockImplementation(async (input, init) => {
-		const path = String(input);
-		if (path === "/api/tracking/account") return json(account);
-		if (path.startsWith("/api/anime/schedule?"))
-			return json({
-				activeCount: 1,
-				works: {},
-				rows: [],
-				tracking: {
-					...account,
-					accountId: account.account.id,
-					fetchedAt: Date.now(),
-					stale: false,
-					refreshing: false,
-					error: null,
-				},
-			});
-		return fallback(input, init);
-	});
-	renderApp("/schedule");
-	const empty = await screen.findByRole("region", {
-		name: "No upcoming broadcasts",
-	});
-	expect(
-		within(empty).getByRole("link", { name: "Library" }).getAttribute("href"),
-	).toBe("/");
-	expect(screen.getByRole("button", { name: "Refresh schedule" })).toBeTruthy();
-});
+test.each([0, 1])(
+	"empty schedule offers Discover only with no active works (active count %i)",
+	async (activeCount) => {
+		const fallback = requiredFetch(fetcher.getMockImplementation());
+		const account = {
+			provider: trackingProvider,
+			generation: "fixture",
+			state: "connected",
+			account: { id: "anilist:7" },
+		};
+		fetcher.mockImplementation(async (input, init) => {
+			const path = String(input);
+			if (path === "/api/tracking/account") return json(account);
+			if (path.startsWith("/api/anime/schedule?"))
+				return json({
+					activeCount,
+					works: {},
+					rows: [],
+					tracking: {
+						...account,
+						accountId: account.account.id,
+						fetchedAt: Date.now(),
+						stale: false,
+						refreshing: false,
+						error: null,
+					},
+				});
+			return fallback(input, init);
+		});
+		renderApp("/schedule");
+		const empty = await screen.findByRole("region", {
+			name: "No upcoming broadcasts",
+		});
+		expect(
+			within(empty).getByRole("link", { name: "Library" }).getAttribute("href"),
+		).toBe("/");
+		const discover = within(empty).queryByRole("link", { name: "Discover" });
+		if (activeCount === 0) {
+			expect(discover?.getAttribute("href")).toBe("/discover");
+			expect(within(empty).getByText(/choose Edit progress/)).toBeTruthy();
+		} else expect(discover).toBeNull();
+		expect(
+			screen.getByRole("button", { name: "Refresh schedule" }),
+		).toBeTruthy();
+	},
+);
 
 test("schedule includes repeated broadcasts through day fourteen and excludes the following midnight", async () => {
 	const fallback = requiredFetch(fetcher.getMockImplementation());

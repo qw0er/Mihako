@@ -11,6 +11,7 @@ import type {
 	ReviewGroupSummary,
 	ReviewItem,
 	ReviewPage,
+	ReviewSummary,
 } from "../domain/model.js";
 import {
 	type ReviewGroupCandidate,
@@ -399,15 +400,18 @@ export class ReviewApplication {
 			...(suggestedWork ? { suggestedWork } : {}),
 		};
 	}
-	async summary(): Promise<{ pending: number }> {
+	async summary(): Promise<ReviewSummary> {
 		const scope = await this.context.scope();
-		// Rely on persisted availability rather than stat-ing every file so periodic badge polling does not wake idle storage.
-		const pending =
-			scope.ids.length === 0 || !this.context.options.sources.hasSnapshot
-				? 0
-				: this.context.options.store.countPendingReviews(scope.ids);
+		// Use persisted availability so badge polling never wakes idle storage.
+		const counts = this.context.options.sources.hasSnapshot
+			? this.context.options.store.countReviews(scope.ids)
+			: { pending: 0, confirmed: 0 };
 		this.context.options.sources.assertAccessRevision(scope.revision);
-		return { pending };
+		this.context.options.logger.debug(
+			{ event: "catalog.review_summary_loaded", ...counts },
+			"Available review counts loaded.",
+		);
+		return counts;
 	}
 	reject(id: string, revision: number, reason: string) {
 		return this.decision(id, revision, reason, false);

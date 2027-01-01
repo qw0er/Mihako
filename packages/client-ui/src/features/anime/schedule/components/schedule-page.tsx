@@ -217,10 +217,17 @@ export function SchedulePage() {
 					data?.activeCount ? "schedule.empty" : "schedule.watching",
 				)}
 				actions={
-					<Link className={buttonStyles("outline")} to="/">
-						<Library size={16} aria-hidden="true" />
-						{t("app.library")}
-					</Link>
+					<>
+						{!data?.activeCount && (
+							<Link className={buttonStyles()} to="/discover">
+								{t("discover.title")}
+							</Link>
+						)}
+						<Link className={buttonStyles("outline")} to="/">
+							<Library size={16} aria-hidden="true" />
+							{t("app.library")}
+						</Link>
+					</>
 				}
 			/>
 		);

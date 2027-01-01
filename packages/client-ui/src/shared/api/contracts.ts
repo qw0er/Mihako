@@ -14,6 +14,7 @@ export type {
 	CatalogReviewGroupResponse,
 	CatalogReviewItem,
 	CatalogReviewResponse,
+	CatalogReviewSummaryResponse,
 	CatalogSourceResponse,
 	DirectoryResponse,
 	DirectorySearchResponse,

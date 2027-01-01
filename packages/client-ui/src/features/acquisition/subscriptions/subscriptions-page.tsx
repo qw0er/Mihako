@@ -291,6 +291,7 @@ export function SubscriptionsPage() {
 						<EmptyState
 							embedded
 							icon={<Rss />}
+							description={filtered ? "" : t("acquisition.manager.emptyHelp")}
 							title={t(
 								filtered
 									? "acquisition.manager.empty"
@@ -302,14 +303,14 @@ export function SubscriptionsPage() {
 										{t("acquisition.manager.clearFilters")}
 									</Button>
 								) : (
-									<div className="space-y-3 text-center">
-										<p className="text-sm text-muted-foreground">
-											{t("acquisition.manager.emptyHelp")}
-										</p>
-										<Link className={buttonStyles("outline")} to="/">
+									<>
+										<Link className={buttonStyles()} to="/discover">
 											{t("acquisition.manager.browse")}
 										</Link>
-									</div>
+										<Link className={buttonStyles("outline")} to="/">
+											{t("app.library")}
+										</Link>
+									</>
 								)
 							}
 						/>

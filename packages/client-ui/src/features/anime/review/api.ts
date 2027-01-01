@@ -7,8 +7,14 @@ import type {
 	CatalogReviewGroupResponse,
 	CatalogReviewItem,
 	CatalogReviewResponse,
+	CatalogReviewSummaryResponse,
 	IdentificationStatusResponse,
 } from "../../../shared/api/contracts.js";
+
+export const getReviewSummary = (
+	options?: RequestOptions,
+): Promise<CatalogReviewSummaryResponse> =>
+	request("/api/catalog/reviews/summary", "GET", options);
 
 export const getReviews = (
 	decision: string,
