@@ -65,6 +65,8 @@ export function WatchingSettings({
 	);
 	return (
 		<Card
+			id={management ? undefined : "download-watching"}
+			tabIndex={-1}
 			className={
 				management ? "border-0 shadow-none" : "settings-section lg:grid"
 			}

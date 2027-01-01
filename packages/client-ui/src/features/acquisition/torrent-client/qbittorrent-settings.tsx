@@ -25,7 +25,11 @@ export function QbittorrentSettings() {
 			)
 		: null;
 	return (
-		<Card className="settings-section lg:grid">
+		<Card
+			id="download-client"
+			tabIndex={-1}
+			className="settings-section lg:grid"
+		>
 			<CardHeader>
 				<CardTitle>{t("acquisition.webui.title")}</CardTitle>
 				{connectionStatus && (

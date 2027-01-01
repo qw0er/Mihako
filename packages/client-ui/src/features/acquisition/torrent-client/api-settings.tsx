@@ -39,6 +39,9 @@ import {
 
 const qbittorrentConnectionKey = ["acquisition", "qbittorrent"] as const;
 
+export const connectionCheckKey = (generation?: string) =>
+	[...qbittorrentConnectionKey, "check", generation] as const;
+
 export function useQbittorrentConnection() {
 	return useQuery({
 		queryKey: qbittorrentConnectionKey,
@@ -209,6 +212,7 @@ function ConnectionForm({
 		},
 	});
 	const check = useMutation({
+		mutationKey: connectionCheckKey(settings.generation),
 		mutationFn: () => checkQbittorrentConnection(settings.generation),
 		onSuccess: (value) => {
 			toast.add({

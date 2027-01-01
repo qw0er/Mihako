@@ -9,6 +9,13 @@ Open **Settings → Downloads**. For a new deployment, you can
 [include qBittorrent and Jackett](deployment.md#optional-services) with
 `--qbit --jackett`. Check that setup has finished before creating a subscription.
 
+Use **Download setup** to review the saved settings. Select a row to open
+the corresponding controls. **Refresh status** reloads the server settings
+without testing external services or starting a download. Use **Test connection**
+to check qBittorrent. The Jackett count shows selected sites. Run a diagnostic
+search to check that a site responds. For an RSS subscription, add the feed
+directly to the work.
+
 1. **Downloader.** Check the bundled qBittorrent connection or enter your
    existing WebUI address and credentials, save and test the connection.
    The address must be reachable from Mihako. Inside a container, `localhost`

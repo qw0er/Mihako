@@ -20,15 +20,19 @@ import {
 	saveDownloadDestination,
 	validateDownloadDestination,
 } from "./downloads-api.js";
-export function DownloadDestinationSettings() {
-	const { t } = useTranslation();
-	const id = useId(),
-		client = useQueryClient();
-	const query = useQuery({
+export function useDestinationSettings() {
+	return useQuery({
 		queryKey: [...downloadKeys, "settings"],
 		queryFn: ({ signal }) =>
 			getDownloadSettings({ signal: boundedSignal(signal) }),
 	});
+}
+
+export function DownloadDestinationSettings() {
+	const { t } = useTranslation();
+	const id = useId(),
+		client = useQueryClient();
+	const query = useDestinationSettings();
 	useRefreshError(
 		"download-destination",
 		query.data ? query.error : null,
@@ -97,6 +101,8 @@ export function DownloadDestinationSettings() {
 		);
 	return (
 		<form
+			id="download-target"
+			tabIndex={-1}
 			className="flex flex-col gap-4 border-t pt-4"
 			onSubmit={(event) => {
 				event.preventDefault();

@@ -1124,6 +1124,22 @@
 		}
 	},
 	"acquisition": {
+		"readiness": {
+			"title": "下载准备状态",
+			"refresh": "刷新状态",
+			"loading": "加载中…",
+			"unavailable": "不可用",
+			"configured": "已配置",
+			"passed": "连接测试通过",
+			"failed": "连接测试失败",
+			"directory": "设置下载目标",
+			"sites": "已选择 {{count}} 个站点",
+			"pending": "正在初始化…",
+			"configure": "配置 Jackett",
+			"select": "选择站点",
+			"watching": "自动追番（可选）",
+			"rss": "使用 RSS 时，在单部作品的订阅中添加订阅源即可，无需配置 Jackett。"
+		},
 		"api": {
 			"ariaConnection": "qBittorrent API 连接",
 			"connection": "API 连接",

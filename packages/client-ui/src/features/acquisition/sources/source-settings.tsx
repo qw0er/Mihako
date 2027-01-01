@@ -51,9 +51,8 @@ function sourceConnectionKey(settings: SourceConnectorSettings): string {
 	return "acquisition.connection.unconfigured";
 }
 
-export function SourceSettings() {
-	const { t } = useTranslation();
-	const query = useQuery<SourceConnectorSettings>({
+export function useSourceSettings() {
+	return useQuery<SourceConnectorSettings>({
 		queryKey: sourceSettingsKey,
 		staleTime: 5 * 60_000,
 		refetchOnWindowFocus: true,
@@ -64,6 +63,11 @@ export function SourceSettings() {
 		queryFn: ({ signal }) =>
 			getSourceConnector({ signal: boundedSignal(signal) }),
 	});
+}
+
+export function SourceSettings() {
+	const { t } = useTranslation();
+	const query = useSourceSettings();
 	useRefreshError(
 		"source-settings",
 		query.data ? query.error : null,
@@ -71,7 +75,11 @@ export function SourceSettings() {
 		() => void query.refetch(),
 	);
 	return (
-		<Card className="settings-section lg:grid">
+		<Card
+			className="settings-section lg:grid"
+			id="download-sites"
+			tabIndex={-1}
+		>
 			<CardHeader>
 				<CardTitle>{t("acquisition.sources.title")}</CardTitle>
 				{query.data && (

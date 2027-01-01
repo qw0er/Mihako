@@ -1145,6 +1145,22 @@
 		}
 	},
 	"acquisition": {
+		"readiness": {
+			"title": "Download setup",
+			"refresh": "Refresh status",
+			"loading": "Loading…",
+			"unavailable": "Unavailable",
+			"configured": "Configured",
+			"passed": "Connection test passed",
+			"failed": "Connection test failed",
+			"directory": "Set a destination",
+			"sites": "{{count}} selected",
+			"pending": "Setting up…",
+			"configure": "Set up Jackett",
+			"select": "Select sites",
+			"watching": "Watching automation · optional",
+			"rss": "For RSS, add a feed to an individual subscription. Jackett is optional."
+		},
 		"api": {
 			"ariaConnection": "qBittorrent API connection",
 			"connection": "API connection",

@@ -12,6 +12,7 @@ import { type ReactNode, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
 import {
+	DownloadReadiness,
 	QbittorrentSettings,
 	RssSettings,
 	SourceSettings,
@@ -216,10 +217,11 @@ export function SettingsPage({
 						className={activeSection === "downloads" ? "stack-page" : "hidden"}
 						data-settings-section="downloads"
 					>
-						<WatchingSettings />
-						<RssSettings />
-						<SourceSettings />
+						{activeSection === "downloads" && <DownloadReadiness />}
 						<QbittorrentSettings />
+						<SourceSettings />
+						<RssSettings />
+						<WatchingSettings />
 					</div>
 					<div
 						className={activeSection === "account" ? "stack-page" : "hidden"}
