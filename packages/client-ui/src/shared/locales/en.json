@@ -759,6 +759,7 @@
 		"nextUp": "Next up",
 		"scheduleInfo": "Schedule & info",
 		"addFolder": "Add folder",
+		"connectServer": "Connect to an existing server",
 		"localSetup": "Choose a folder to scan, or discover shows to track without files.",
 		"serverSetup": "Add a folder on the server using its filesystem path, or discover shows to track without files.",
 		"scanning": "Scanning your folders…",

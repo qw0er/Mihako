@@ -49,7 +49,10 @@ function EmptyLibrary() {
 			/>
 		);
 	if (!settings.resourceRoots.length) {
-		const { chooseDirectory } = getClientRuntime().platform;
+		const {
+			platform: { chooseDirectory },
+			serverConnectionPath,
+		} = getClientRuntime();
 		return (
 			<EmptyState
 				icon={<FolderPlus size={24} />}
@@ -67,6 +70,17 @@ function EmptyLibrary() {
 						<Link className={buttonStyles("outline")} to="/discover">
 							{t("discover.title")}
 						</Link>
+						{chooseDirectory && serverConnectionPath && (
+							<div className="basis-full text-center">
+								<Link
+									className={buttonStyles("ghost", undefined, "sm")}
+									to={serverConnectionPath}
+									state={{ canGoBack: true }}
+								>
+									{t("anime.connectServer")}
+								</Link>
+							</div>
+						)}
 					</>
 				}
 			/>

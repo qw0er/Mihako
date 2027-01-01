@@ -172,6 +172,13 @@ test("cancels then adds a folder from the empty library and scans it", async () 
 				return { canceled, filePaths: canceled ? [] : [folder] };
 			};
 		}, folder);
+		const server = page.getByRole("link", {
+			name: "Connect to an existing server",
+		});
+		await server.click();
+		await expect(page.locator("#server-origin")).toHaveValue("");
+		await page.getByRole("button", { name: "Cancel", exact: true }).click();
+		await expect(server).toBeVisible();
 		const add = page.getByRole("button", { name: "Add folder" });
 		await add.click();
 		await expect(add).toBeEnabled();
@@ -186,6 +193,7 @@ test("cancels then adds a folder from the empty library and scans it", async () 
 			}),
 		).toBeVisible();
 		await expect(add).toHaveCount(0);
+		await expect(server).toHaveCount(0);
 	} finally {
 		await close();
 	}

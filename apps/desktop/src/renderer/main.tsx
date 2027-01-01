@@ -95,7 +95,7 @@ async function start() {
 				showSecuritySettings: client.server.kind === "external",
 				loginElement: (
 					<DesktopLoginPage
-						origin={origin}
+						origin={client.server.kind === "external" ? origin : ""}
 						switchToLocal={
 							client.server.kind === "external"
 								? desktop.useLocalBackend

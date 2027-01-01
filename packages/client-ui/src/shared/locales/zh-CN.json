@@ -541,6 +541,7 @@
 		"nextUp": "下一话",
 		"scheduleInfo": "放送与简介",
 		"addFolder": "添加文件夹",
+		"connectServer": "连接已有服务器",
 		"localSetup": "选择本机文件夹开始扫描，或前往发现添加想看的作品。",
 		"serverSetup": "请使用服务器上的路径添加文件夹，也可以前往发现添加想看的作品。",
 		"scanning": "正在扫描文件夹…",
