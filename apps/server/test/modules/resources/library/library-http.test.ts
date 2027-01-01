@@ -230,6 +230,7 @@ test("unavailable roots keep HTTP available, reject scan before work, and recove
 		revision: 0,
 		scan: null,
 		error: { code: "RESOURCE_ROOT_UNAVAILABLE" },
+		roots: [{ available: false, error: { reason: "missing" } }],
 		stale: false,
 	});
 	const rejected = await app.inject({
@@ -247,6 +248,11 @@ test("unavailable roots keep HTTP available, reject scan before work, and recove
 	expect((await app.inject({ url: "/api/health", headers })).statusCode).toBe(
 		200,
 	);
+	await writeFile(root, "not a folder");
+	expect(await library()).toMatchObject({
+		roots: [{ available: false, error: { reason: "notDirectory" } }],
+	});
+	await rm(root);
 	await mkdir(root);
 	await scan();
 	await libraryApp.waitForCompletion();

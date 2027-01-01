@@ -46,6 +46,7 @@ export interface SourceCatalog {
 	getFile(id: string): FileInfo & { relativePath: string; scopeId?: string };
 }
 export interface RootIssue {
+	reason?: "missing" | "notDirectory" | "permission";
 	code: "RESOURCE_ROOT_NOT_CONFIGURED" | "RESOURCE_ROOT_UNAVAILABLE";
 	message: string;
 }

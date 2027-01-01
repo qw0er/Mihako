@@ -356,7 +356,11 @@ test("Files shows root entries and an offline warning while healthy roots remain
 				id: "scope-a",
 				name: "Disk A",
 				available: false,
-				error: { code: "RESOURCE_ROOT_UNAVAILABLE", message: "Unavailable" },
+				error: {
+					code: "RESOURCE_ROOT_UNAVAILABLE",
+					reason: "permission",
+					message: "Unavailable",
+				},
 			},
 			{ id: "scope-b", name: "Disk B", available: true, error: null },
 		],
@@ -384,7 +388,7 @@ test("Files shows root entries and an offline warning while healthy roots remain
 	});
 	renderApp();
 	await screen.findByText(
-		"Disk A is unavailable. Its previous index is retained; other directories can still be used.",
+		"Access denied to Disk A. Grant the account running Mihako permission to read and enter the folder.",
 	);
 	fireEvent.click(await screen.findByRole("link", { name: "Disk B" }));
 	await screen.findByRole("link", { name: "Episode 01.mp4" });

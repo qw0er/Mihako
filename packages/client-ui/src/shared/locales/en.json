@@ -198,6 +198,16 @@
 		}
 	},
 	"scan": {
+		"diagnosis": {
+			"missing": "{{name}} was not found. Check the path and any mounted drives or container volumes.",
+			"permission": "Access denied to {{name}}. Grant the account running Mihako permission to read and enter the folder.",
+			"notDirectory": "{{name}} is not a folder. Check each part of the path.",
+			"unavailable": "Cannot read {{name}}. Check permissions and mounts.",
+			"noVideos": "No supported videos found",
+			"emptyFolder": "No entries found. Check the folder contents and any container mounts.",
+
+			"retry": "Check again"
+		},
 		"title": "Library scan",
 		"completed": "Library scan completed.",
 		"completedWithWarnings_one": "Library scan completed with {{count}} warning.",
@@ -210,7 +220,6 @@
 		"warningDirectory": "A directory could not be scanned; its contents were skipped.",
 		"warningFile": "A video file could not be read and was skipped.",
 		"stale": "Showing the previous scan results.",
-		"directoryUnavailable": "{{name}} is unavailable. Its previous index is retained; other directories can still be used.",
 		"monitor": {
 			"starting": "Starting filesystem monitoring…",
 			"watching": "Filesystem monitoring is active. Changes update automatically.",
@@ -763,7 +772,7 @@
 		"localSetup": "Choose a folder to scan, or discover shows to track without files.",
 		"serverSetup": "Add a folder on the server using its filesystem path, or discover shows to track without files.",
 		"scanning": "Scanning your folders…",
-		"checkFolders": "Check folder access, video files and server mounts"
+		"checkFolders": "Some folders are unavailable"
 	},
 	"review": {
 		"title": "Review",
@@ -1114,11 +1123,8 @@
 	},
 	"auth": {
 		"login": {
-			"help": "First sign-in or forgot your password?",
-			"first": "Ask the server owner for the password. If you installed Mihako, run the matching command on the server after the first startup.",
-			"compose": "Docker Compose · in the deployment directory",
-			"forgot": "The logs only show the original password. If you lost the current password or the logs are gone, the server owner can reset it.",
-			"resetGuide": "Password reset instructions",
+			"initialGuide": "Find initial password",
+			"resetGuide": "Forgot password?",
 			"title": "Sign in to Mihako",
 			"description": "Enter your server’s access password.",
 			"password": "Password",

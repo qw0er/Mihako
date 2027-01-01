@@ -100,8 +100,10 @@ test("settings sections are deep-linked and keep inactive panels mounted", async
 	fireEvent.change(draft, { target: { value: "http://draft:9117/" } });
 	const downloads = within(nav).getByRole("link", { name: "Downloads" });
 	expect(downloads.getAttribute("aria-current")).toBe("page");
-	expect(await screen.findByText("Jackett sources")).toBeTruthy();
-	expect(screen.getByText("qBittorrent")).toBeTruthy();
+	expect(
+		await screen.findByRole("heading", { name: "Jackett sources" }),
+	).toBeTruthy();
+	expect(screen.getByRole("heading", { name: "qBittorrent" })).toBeTruthy();
 
 	fireEvent.click(within(nav).getByRole("link", { name: "Library" }));
 	await waitFor(() =>

@@ -12,6 +12,13 @@ export const ScanWarningSummaryDtoSchema = Type.Object(
 );
 export const LibraryIssueDtoSchema = Type.Object(
 	{
+		reason: Type.Optional(
+			Type.Union([
+				Type.Literal("missing"),
+				Type.Literal("notDirectory"),
+				Type.Literal("permission"),
+			]),
+		),
 		code: Type.Union([
 			Type.Literal("RESOURCE_ROOT_NOT_CONFIGURED"),
 			Type.Literal("RESOURCE_ROOT_UNAVAILABLE"),

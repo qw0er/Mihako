@@ -329,8 +329,19 @@ For `--test` Quadlet deployments, use `mihako-test.target` and `mihako-test-*.se
 
 Ask the server owner for the password if someone else installed Mihako.
 For a new installation, run the command printed by the installer on the server.
-For the default rootless Quadlet deployment use
-`journalctl --user -u mihako-backend.service --no-pager -g 'Initial password:' -n 1`.
+You can also use the matching command below on the server.
+
+**Docker Compose** — run in the deployment directory.
+
+```sh
+docker compose logs --no-color backend | grep -F 'Initial password:'
+```
+
+**Rootless Quadlet** — run as the user who installed Mihako.
+
+```sh
+journalctl --user -u mihako-backend.service --no-pager -g 'Initial password:' -n 1
+```
 
 Backend prints the generated password once at first startup. If startup is
 still in progress, retry shortly. Restarting does not generate a new password.

@@ -198,6 +198,16 @@
 		}
 	},
 	"scan": {
+		"diagnosis": {
+			"missing": "找不到 {{name}}。请检查路径、磁盘或容器挂载。",
+			"permission": "无权访问 {{name}}。请为运行 Mihako 的账户授予目录读取和进入权限。",
+			"notDirectory": "{{name}} 不是目录，请检查路径中的各级文件夹。",
+			"unavailable": "无法读取 {{name}}，请检查权限和挂载。",
+			"noVideos": "未找到支持的视频文件",
+			"emptyFolder": "目录中没有可见条目，请检查文件夹内容和容器挂载。",
+
+			"retry": "重新检查"
+		},
 		"title": "媒体库扫描",
 		"completed": "媒体库扫描完成。",
 		"completedWithWarnings_other": "媒体库扫描完成，有 {{count}} 条警告。",
@@ -209,7 +219,6 @@
 		"warningDirectory": "无法扫描某个目录，已跳过其内容。",
 		"warningFile": "无法读取某个视频文件，已跳过。",
 		"stale": "正在显示上次扫描的结果。",
-		"directoryUnavailable": "{{name}} 不可用。已保留其先前的索引；其他目录仍可使用。",
 		"monitor": {
 			"starting": "正在启动文件系统监控…",
 			"watching": "文件系统监控已启用，变更会自动更新。",
@@ -545,7 +554,7 @@
 		"localSetup": "选择本机文件夹开始扫描，或前往发现添加想看的作品。",
 		"serverSetup": "请使用服务器上的路径添加文件夹，也可以前往发现添加想看的作品。",
 		"scanning": "正在扫描文件夹…",
-		"checkFolders": "请检查目录访问权限、视频文件和服务器挂载"
+		"checkFolders": "有目录无法访问"
 	},
 	"review": {
 		"title": "审核",
@@ -1093,11 +1102,8 @@
 	},
 	"auth": {
 		"login": {
-			"help": "首次登录或忘记密码？",
-			"first": "请向服务器管理员获取密码。如果是自己部署的，请在首次启动完成后，在服务器上执行对应命令。",
-			"compose": "Docker Compose · 在部署目录中执行",
-			"forgot": "日志只记录初始密码。若忘记修改后的密码或日志已丢失，请联系管理员重置。",
-			"resetGuide": "查看密码重置步骤",
+			"initialGuide": "获取初始密码",
+			"resetGuide": "忘记密码？",
 			"title": "登录 Mihako",
 			"description": "请输入服务器访问密码。",
 			"password": "密码",

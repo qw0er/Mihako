@@ -26,6 +26,7 @@ export type ScanState =
 	| (ScanStateFields & { status: "cancelled"; finishedAt: Timestamp });
 
 export interface LibraryIssue {
+	reason?: "missing" | "notDirectory" | "permission";
 	code:
 		| "RESOURCE_ROOT_NOT_CONFIGURED"
 		| "RESOURCE_ROOT_UNAVAILABLE"

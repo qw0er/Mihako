@@ -18,33 +18,20 @@ export function SignInPanel({ children }: { children: ReactNode }) {
 			<div className="min-w-0 w-full max-w-sm space-y-5 rounded-2xl border bg-card p-6 shadow-surface sm:p-7">
 				<BrandMark className="mx-auto size-11 text-foreground" />
 				{children}
-				<details className="text-sm text-muted-foreground">
-					<summary className="cursor-pointer text-foreground">
-						{t("auth.login.help")}
-					</summary>
-					<div className="mt-3 space-y-3">
-						<p>{t("auth.login.first")}</p>
-						<p>{t("auth.login.compose")}</p>
-						<code className="block break-words text-xs select-all">
-							{
-								"docker compose logs --no-color backend | grep -F 'Initial password:'"
-							}
-						</code>
-						<p>Podman Quadlet</p>
-						<code className="block break-words text-xs select-all">
-							{
-								"journalctl --user -u mihako-backend.service --no-pager -g 'Initial password:' -n 1"
-							}
-						</code>
-						<p>{t("auth.login.forgot")}</p>
-						<ExternalLink
-							className="inline-block underline underline-offset-4"
-							href="https://github.com/qw0er/Mihako/blob/main/docs/guide/deployment.md#resetting-the-password"
-						>
-							{t("auth.login.resetGuide")}
-						</ExternalLink>
-					</div>
-				</details>
+				<div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+					<ExternalLink
+						className="hover:text-foreground hover:underline underline-offset-4"
+						href="https://qw0er.github.io/Mihako/docs/deployment/#finding-the-initial-password"
+					>
+						{t("auth.login.initialGuide")}
+					</ExternalLink>
+					<ExternalLink
+						className="hover:text-foreground hover:underline underline-offset-4"
+						href="https://qw0er.github.io/Mihako/docs/deployment/#resetting-the-password"
+					>
+						{t("auth.login.resetGuide")}
+					</ExternalLink>
+				</div>
 			</div>
 		</main>
 	);

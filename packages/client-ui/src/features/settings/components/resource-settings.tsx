@@ -2,20 +2,32 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useFetcher } from "react-router";
 import { getClientRuntime } from "../../../shared/api/connection.js";
-import type { SettingsResponse } from "../../../shared/api/contracts.js";
+import type {
+	LibraryResponse,
+	SettingsResponse,
+} from "../../../shared/api/contracts.js";
 import { ActionButton } from "../../../shared/components/ui/action-button.js";
+import { Button } from "../../../shared/components/ui/button.js";
 import {
 	Card,
 	CardContent,
 	CardHeader,
 	CardTitle,
 } from "../../../shared/components/ui/card.js";
+import {
+	directoryIssues,
+	scanDetails,
+} from "../../../shared/lib/scan-diagnostics.js";
 import { ResourcePathList } from "./resource-path-list.js";
 
 export default function ResourceSettings({
+	library,
+	reload,
 	settings,
 	disabled,
 }: {
+	library: LibraryResponse | null;
+	reload: () => void;
 	settings: SettingsResponse;
 	disabled: boolean;
 }) {
@@ -24,6 +36,8 @@ export default function ResourceSettings({
 	const fetcher = useFetcher<{
 		error: string | null;
 	}>();
+	const issues = directoryIssues(library);
+	const scan = library?.scan;
 	const saving = fetcher.state !== "idle";
 	const rootsKey = JSON.stringify(settings.resourceRoots);
 	const [dirtyState, setDirtyState] = useState<{
@@ -39,6 +53,24 @@ export default function ResourceSettings({
 					<CardTitle>{t("settingsPage.resourceDirectory")}</CardTitle>
 				</CardHeader>
 				<CardContent className="flex min-w-0 flex-col gap-4 lg:max-w-2xl">
+					{!dirty && issues.length > 0 && (
+						<div className="space-y-2 text-sm" role="status">
+							{issues.map((issue) => (
+								<p className="field-error break-words" key={issue}>
+									{issue}
+								</p>
+							))}
+							<Button variant="outline" size="sm" onClick={reload}>
+								{t("scan.diagnosis.retry")}
+							</Button>
+						</div>
+					)}
+					{!dirty && scan && settings.resourceRoots.length > 0 && (
+						<p className="supporting-text">
+							{scan.status === "failed" && t("errors.api.SCAN_FAILED")}{" "}
+							{library?.stale && t("scan.stale")} {scanDetails(scan)}
+						</p>
+					)}
 					<fetcher.Form
 						method="post"
 						action="/settings"

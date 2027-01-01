@@ -3,20 +3,24 @@ import { expect } from "@playwright/test";
 import { sampleName, test } from "../../../../tests/e2e/fixtures.mts";
 import { signIn } from "../../../../tests/e2e/playback-helpers.mts";
 
-test("shows password help on demand before signing in", async ({
+test("links directly to password guides before signing in", async ({
 	page,
 	backend,
 }) => {
 	await page.setViewportSize({ width: 320, height: 720 });
 	await page.goto("/");
-	const command = page.getByText(/docker compose logs --no-color backend/);
-	await expect(command).toBeHidden();
-	await page.getByText("First sign-in or forgot your password?").click();
-	await expect(command).toBeVisible();
-	await expect(page.getByText(/journalctl --user/)).toBeVisible();
-	await expect(
-		page.getByRole("link", { name: "Password reset instructions" }),
-	).toHaveAttribute("href", /#resetting-the-password$/);
+	await expect(page.locator("main code")).toHaveCount(0);
+	for (const [name, anchor] of [
+		["Find initial password", "finding-the-initial-password"],
+		["Forgot password?", "resetting-the-password"],
+	] as const) {
+		const link = page.getByRole("link", { name });
+		await expect(link).toBeVisible();
+		await expect(link).toHaveAttribute(
+			"href",
+			`https://qw0er.github.io/Mihako/docs/deployment/#${anchor}`,
+		);
+	}
 	expect(
 		await page.evaluate(() => document.documentElement.scrollWidth),
 	).toBeLessThanOrEqual(320);

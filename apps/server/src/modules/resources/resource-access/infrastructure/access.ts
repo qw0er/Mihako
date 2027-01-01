@@ -75,7 +75,8 @@ async function resolveResourceRoot(
 		if (settings.resourceRoots.length !== 1)
 			throw new Error("A specific resource directory is required.");
 		const root = await realpath(settings.resourceRoots[0] as string);
-		if (!(await stat(root)).isDirectory()) throw new Error("Not a directory");
+		if (!(await stat(root)).isDirectory())
+			throw Object.assign(new Error("Not a directory"), { code: "ENOTDIR" });
 		await access(root, constants.R_OK | constants.X_OK);
 		return root;
 	} catch (cause) {
@@ -101,7 +102,23 @@ export async function checkResourceRoot(
 				error.code !== "RESOURCE_ROOT_UNAVAILABLE")
 		)
 			throw error;
-		return { code: error.code, message: error.message };
+		const issue: RootIssue = { code: error.code, message: error.message };
+		const cause = error.cause;
+		if (cause instanceof Error && "code" in cause) {
+			switch (cause.code) {
+				case "ENOENT":
+					issue.reason = "missing";
+					break;
+				case "ENOTDIR":
+					issue.reason = "notDirectory";
+					break;
+				case "EACCES":
+				case "EPERM":
+					issue.reason = "permission";
+					break;
+			}
+		}
+		return issue;
 	}
 }
 

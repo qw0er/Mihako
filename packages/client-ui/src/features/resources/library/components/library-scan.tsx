@@ -5,6 +5,7 @@ import { Button } from "../../../../shared/components/ui/button.js";
 import { RefreshButton } from "../../../../shared/components/ui/refresh-button.js";
 import { Spinner } from "../../../../shared/components/ui/spinner.js";
 import { useDelayedPending } from "../../../../shared/hooks/use-delayed-pending.js";
+import { directoryIssues } from "../../../../shared/lib/scan-diagnostics.js";
 import type { LibraryScanState } from "../public.js";
 
 type LibraryScanProps = Pick<
@@ -98,13 +99,11 @@ export default function LibraryScan({
 						</p>
 					)}
 				{library?.stale && <p>{t("scan.stale")}</p>}
-				{library?.roots
-					?.filter((root) => !root.available)
-					.map((root) => (
-						<p key={root.id} role="status">
-							{t("scan.directoryUnavailable", { name: root.name })}
-						</p>
-					))}
+				{directoryIssues(library).map((issue) => (
+					<p key={issue} role="status" className="break-words">
+						{issue}
+					</p>
+				))}
 			</div>
 		</section>
 	);

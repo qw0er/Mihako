@@ -1,3 +1,5 @@
+import { mkdir, rmdir } from "node:fs/promises";
+import { join } from "node:path";
 import { expect } from "@playwright/test";
 import { sampleName, test } from "../../../../tests/e2e/fixtures.mts";
 import {
@@ -50,4 +52,39 @@ test("adds the first resource directory and plays a file after the automatic sca
 	await expect(original).toBeFocused();
 	await original.click();
 	await startPlayback(page);
+});
+
+test("distinguishes an empty folder from a missing mount and rechecks it", async ({
+	page,
+	backend,
+}) => {
+	const path = join(backend.directory, "empty-media");
+	await mkdir(path);
+	await signIn(page, "/", backend.password);
+	await page.goto("/settings?section=library");
+	await page.getByLabel("New resource directory path").fill(path);
+	await page
+		.getByRole("button", { name: "Add directory", exact: true })
+		.click();
+	await page
+		.getByRole("button", { name: "Save directories", exact: true })
+		.click();
+	await expect(page).toHaveURL(/directories\/root$/);
+	await page.goto("/");
+	await expect(
+		page.getByRole("heading", { name: "No supported videos found" }),
+	).toBeVisible();
+	await expect(page.getByText(/No entries found/).first()).toBeVisible();
+	await rmdir(path);
+	await page.reload();
+	await expect(
+		page.getByText(/empty-media was not found/).first(),
+	).toBeVisible();
+	await page.getByRole("link", { name: "Resource directories" }).click();
+	await expect(
+		page.getByText(/empty-media was not found/).first(),
+	).toBeVisible();
+	await mkdir(path);
+	await page.getByRole("button", { name: "Check again" }).click();
+	await expect(page.getByText(/empty-media was not found/)).toHaveCount(0);
 });

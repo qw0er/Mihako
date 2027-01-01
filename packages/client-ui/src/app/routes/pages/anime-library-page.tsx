@@ -8,6 +8,10 @@ import { getClientRuntime } from "../../../shared/api/connection.js";
 import { EmptyState } from "../../../shared/components/empty-state.js";
 import { LoadFailure } from "../../../shared/components/load-failure.js";
 import { Button, buttonStyles } from "../../../shared/components/ui/button.js";
+import {
+	directoryIssues,
+	scanDetails,
+} from "../../../shared/lib/scan-diagnostics.js";
 import { useAppRuntime } from "../../runtime/context.js";
 
 export function AnimeLibraryPage() {
@@ -45,6 +49,9 @@ function EmptyLibrary() {
 			<EmptyState
 				icon={<ScanLine size={24} />}
 				title={t("anime.scanning")}
+				description={
+					library?.scan?.status === "running" ? scanDetails(library.scan) : ""
+				}
 				actions={files}
 			/>
 		);
@@ -95,9 +102,13 @@ function EmptyLibrary() {
 			/>
 		);
 	const paths = settings.resourceRoots.join(" · ");
+	const issues = directoryIssues(library);
+	const scan = library.scan;
+	const failed = scan?.status === "failed";
 	if (
 		!library.ready ||
-		library.scan?.status === "failed" ||
+		issues.length > 0 ||
+		failed ||
 		(library.scan?.status === "completed" &&
 			!library.scan.matchedCount &&
 			!library.stale)
@@ -105,12 +116,29 @@ function EmptyLibrary() {
 		return (
 			<EmptyState
 				icon={<FolderPlus size={24} />}
-				title={t("anime.checkFolders")}
-				description={paths}
+				title={t(
+					!library.ready || issues.length
+						? "anime.checkFolders"
+						: failed
+							? "errors.api.SCAN_FAILED"
+							: "scan.diagnosis.noVideos",
+				)}
+				description={[
+					...issues,
+					paths,
+					scan && !library.stale && scanDetails(scan),
+					library.stale && t("scan.stale"),
+				]
+					.filter(Boolean)
+					.join(" · ")}
 				actions={
 					<>
 						{directories}
-						{library.ready && (
+						{issues.length > 0 || !library.ready ? (
+							<Button variant="outline" onClick={reload}>
+								{t("scan.diagnosis.retry")}
+							</Button>
+						) : (
 							<Button variant="outline" onClick={startScan}>
 								{t("scan.start")}
 							</Button>

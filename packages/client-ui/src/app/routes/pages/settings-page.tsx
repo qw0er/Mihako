@@ -96,7 +96,7 @@ export function SettingsPage({
 	const activeSection: SettingsSection = hasExplicitSection
 		? (requestedSection as SettingsSection)
 		: "library";
-	const { settings, scanning, scanPending } = useAppRuntime();
+	const { settings, library, reload, scanning, scanPending } = useAppRuntime();
 	return settings ? (
 		<div className="stack-page">
 			<div className={hasExplicitSection ? "max-lg:hidden" : undefined}>
@@ -202,6 +202,8 @@ export function SettingsPage({
 					>
 						<MetadataSourceSettings />
 						<ResourceSettings
+							library={library}
+							reload={reload}
 							settings={settings}
 							disabled={scanning || scanPending}
 						/>
