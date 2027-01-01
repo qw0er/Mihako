@@ -2,7 +2,7 @@
 	"name": "mihako",
 	"license": "AGPL-3.0-only",
 	"author": "QWER",
-	"version": "4.2.1",
+	"version": "4.3.0",
 	"private": true,
 	"workspaces": [
 		"apps/desktop",

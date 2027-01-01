@@ -1,5 +1,45 @@
 # Changelog
 
+## 4.3.0
+
+### Added
+
+- Bundle FFmpeg and FFprobe in the desktop app and declare Linux package
+  dependencies.
+- Add opt-in HTTP device connections (`--allow-device-http` /
+  `MIHAKO_ALLOW_DEVICE_HTTP`) for trusted local networks, confirmed via
+  `X-Mihako-Device-HTTP: enabled` on `/api/health`.
+- Add an interactive deployment command generator with quick presets (local,
+  home NAS, public HTTPS proxy, automatic downloads) on the project website.
+- Add installer mount permission, UID `1000` ownership advisory, read-only
+  warning, and free-space diagnostics, plus post-startup `/api/health` and
+  bundled service port checks.
+- Surface compatibility failure recovery actions (retry, pre-transcode or retry
+  preparation, external player launch/setup, playback options, and preparation
+  guidance) directly in the player overlay for `engine` and `unknown` errors.
+- Show a download setup readiness overview in **Settings → Downloads** with
+  direct links to relevant configuration sections.
+- Support direct folder selection and server connection from the empty library
+  on Desktop, and add library scan diagnostics and directory recovery actions.
+
+### Changed
+
+- Improve first-use guidance across empty libraries, empty subscriptions
+  (routing to **Discover** with **Library** as secondary), tracking/history/
+  metadata explanations, Watching filter feedback, and Files scan summaries.
+- Simplify mobile episode list headers, playback actions, and status controls.
+- Simplify project website layouts, organize guides around user tasks, and
+  document container path mappings, read/write requirements, and readiness
+  checks in `docs/guide/deployment.md`.
+- Simplify initial password retrieval and sign-in guidance, and run Desktop
+  Electron E2E tests in the background across platforms.
+
+### Fixed
+
+- Report the actual client access address after installation instead of a
+  generic wildcard or loopback address.
+- Fix library empty-state and desktop settings test assertions.
+
 ## 4.2.1
 
 ### Fixed
